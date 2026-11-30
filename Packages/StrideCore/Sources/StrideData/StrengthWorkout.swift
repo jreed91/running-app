@@ -1,26 +1,27 @@
 import Foundation
 import SwiftData
+import StrideCore
 
 @Model
-final class StrengthWorkout {
+public final class StrengthWorkout {
     #Index<StrengthWorkout>([\.id], [\.date])
 
-    var id: UUID = UUID()
-    var date: Date = Date()
-    var durationSeconds: Double = 0
-    var notes: String?
+    public var id: UUID = UUID()
+    public var date: Date = Date()
+    public var durationSeconds: Double = 0
+    public var notes: String?
     /// HealthKit workout UUID string, set after syncing from HealthKit.
-    var healthKitWorkoutID: String?
+    public var healthKitWorkoutID: String?
     /// JSON-encoded `[CompletedStrengthSet]` — the sets actually logged during the session.
-    var completedSetsData: Data?
+    public var completedSetsData: Data?
 
     /// Back-reference to the ``ScheduledWorkout`` this strength session fulfilled, if any.
     /// The inverse is declared on ``ScheduledWorkout/completedStrengthWorkout``; SwiftData infers it here.
-    var scheduledWorkout: ScheduledWorkout?
+    public var scheduledWorkout: ScheduledWorkout?
     /// Scalar backup for CloudKit relationship repair.
-    var linkedScheduledWorkoutID: UUID?
+    public var linkedScheduledWorkoutID: UUID?
 
-    init(date: Date, durationSeconds: Double, notes: String? = nil) {
+    public init(date: Date, durationSeconds: Double, notes: String? = nil) {
         self.id = UUID()
         self.date = date
         self.durationSeconds = durationSeconds
@@ -28,13 +29,13 @@ final class StrengthWorkout {
         self.createdAt = date
     }
 
-    var createdAt: Date = Date()
+    public var createdAt: Date = Date()
 }
 
 // MARK: - Computed helpers
 
 extension StrengthWorkout {
-    var completedSets: [CompletedStrengthSet] {
+    public var completedSets: [CompletedStrengthSet] {
         get { completedSetsData?.decode([CompletedStrengthSet].self) ?? [] }
         set { completedSetsData = newValue.isEmpty ? nil : .encoded(newValue, keeping: completedSetsData) }
     }
@@ -50,7 +51,7 @@ extension StrengthWorkout {
     /// plan by index; one whose plan is gone, or whose index no longer exists in it, is
     /// left out rather than guessed. A text weight from before weights were numbers is
     /// read in `unit` when it has no unit of its own.
-    func sessionLog(unit: UnitPreference) -> StrengthSessionLog {
+    public func sessionLog(unit: UnitPreference) -> StrengthSessionLog {
         let planExercises = scheduledWorkout?.strengthPlan?.exercises ?? []
         let sets = completedSets.compactMap { set -> LoggedStrengthSet? in
             let name = set.exerciseName
@@ -70,7 +71,7 @@ extension StrengthWorkout {
 
 extension StrengthWorkout {
     /// The session as ``StrengthImportMerge`` reads it.
-    var mergeSession: StrengthImportMerge.Session {
+    public var mergeSession: StrengthImportMerge.Session {
         StrengthImportMerge.Session(
             id: id,
             healthKitWorkoutID: healthKitWorkoutID,

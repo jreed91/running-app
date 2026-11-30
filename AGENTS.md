@@ -64,7 +64,7 @@ The Xcode project is generated from `project.yml` using XcodeGen. Edit `project.
   `HeartRateZoneService`, the spoken cues, `UnitPreference`, `Double` formatting and
   `LocationQualityFilter`; and, in `Models/`, `Services/` and `Extensions/`, the shared enums
   (`Enums.swift`), the value types (`ValueTypes.swift`: `Split`, `Lap`, `Coordinate`,
-  `WorkoutWeather`, the strength types) and every pure service that needs no SwiftData model
+  `WorkoutWeather`, the strength types) and every pure service that needs no SwiftData model, and the coach insight types a run stores
   (pace calculator, training load, best efforts, route heatmap and privacy, splits and laps,
   the strength library and progression, custom workouts, training breaks, trend and volume
   series, coach prompt helpers). What stays in the app reads `RunWorkout`, `ScheduledWorkout`,
@@ -78,6 +78,14 @@ The Xcode project is generated from `project.yml` using XcodeGen. Edit `project.
   public struct the app builds needs an explicit `public init`; public types state `Sendable`.
   A test that touches only StrideCore types belongs in `Packages/StrideCore/Tests`, not
   `StrideTests`.
+- **StrideData** (`Packages/StrideCore/Sources/StrideData`, a second target of the same
+  package, linked by the iPhone app only) holds the SwiftData `@Model` classes: `RunWorkout`,
+  `StrengthWorkout`, `ScheduledWorkout`, `TrainingPlan`, `TrainingWeek`, `UserProfile`,
+  `SavedRoute`, `SavedWorkout`, `DeletedWorkout` and `Shoe`. `StrideSchema` (the model list,
+  store URL and CloudKit container) stays in the app. Same rules as StrideCore, except it
+  imports SwiftData; it is left out of the package on Linux. SwiftData names an entity after
+  the bare class name, so the module move did not rename any entity or CloudKit record type.
+  When you add a stored property, still add the field to `cloudkit/Stride.ckdb`.
 - App Group `group.com.running.stride` is the only channel between the app and the extension —
   a widget runs in its own process with its own container. Both targets declare it; see
   "Widget data flow" below.
@@ -121,7 +129,7 @@ Business logic belongs in services or repositories, not directly in SwiftUI view
 | Path | Contents |
 | --- | --- |
 | `Stride/App/` | `@main` app entry point, `AppContainer`, UI testing support |
-| `Stride/Core/Models/` | SwiftData `@Model` classes, shared enums, codable value types |
+| `Stride/Core/Models/` | `StrideSchema`, app settings, release notes, Live Activity attributes (the `@Model` classes are in StrideData) |
 | `Stride/Core/Repositories/` | SwiftData and HealthKit CRUD behind protocols |
 | `Stride/Core/Services/` | Plan generation, pace math, workout tracking/sync, notifications, analytics, routes, weather, AI coach, migration, logging |
 | `Stride/Features/` | SwiftUI feature modules: Dashboard, Training, ActiveRun, ActiveStrength, History, Progress, Settings, Onboarding, AppIntents |

@@ -11,7 +11,7 @@ import PackageDescription
 // its *public* interface changes, and its own tests run with `swift test` on a Mac, with no
 // simulator and no app build at all.
 //
-// Rules for code in here:
+// Rules for code in the StrideCore target:
 // - Foundation only. No SwiftUI, SwiftData, HealthKit, CoreLocation or app types: the
 //   watch (watchOS 26) and the Linux toolchain both compile this package.
 // - Anything the app, the widgets or the watch reads is `public`, and a public struct the
@@ -29,10 +29,21 @@ let package = Package(
         // For `swift test` on a CI Mac, without a simulator.
         .macOS("15.0"),
     ],
-    products: [
-        .library(name: "StrideCore", targets: ["StrideCore"]),
-    ],
-    targets: [
+    products: products,
+    targets: targets,
+    swiftLanguageModes: [.v6]
+)
+
+var products: [Product] {
+    var products: [Product] = [.library(name: "StrideCore", targets: ["StrideCore"])]
+    #if canImport(Darwin)
+    products.append(.library(name: "StrideData", targets: ["StrideData"]))
+    #endif
+    return products
+}
+
+var targets: [Target] {
+    var targets: [Target] = [
         .target(
             name: "StrideCore",
             swiftSettings: sharedSwiftSettings
@@ -42,9 +53,25 @@ let package = Package(
             dependencies: ["StrideCore"],
             swiftSettings: sharedSwiftSettings
         ),
-    ],
-    swiftLanguageModes: [.v6]
-)
+    ]
+    // StrideData: the app's SwiftData @Model classes. Only the iPhone app links it (the
+    // watch and the widgets never open the store). SwiftData is Apple-only, so the target
+    // is left out on Linux, where `swift test` still runs StrideCoreTests.
+    //
+    // Moving the models here does not change the store or CloudKit: SwiftData names an
+    // entity after the bare class name (no module prefix), so the entities stay
+    // `RunWorkout` and friends and their CloudKit record types stay `CD_RunWorkout`.
+    #if canImport(Darwin)
+    targets.append(
+        .target(
+            name: "StrideData",
+            dependencies: ["StrideCore"],
+            swiftSettings: sharedSwiftSettings
+        )
+    )
+    #endif
+    return targets
+}
 
 // The behavioural half of the app's `SWIFT_APPROACHABLE_CONCURRENCY: YES` (project.yml),
 // so a `nonisolated async` function means the same thing in here as it does in the app.
