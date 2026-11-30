@@ -21,7 +21,6 @@ struct ProgressDashboardView: View {
     /// plot flat. 180 and 140 points at the default size.
     @ScaledMetric(relativeTo: .caption) private var mainChartHeight: CGFloat = 180
     @ScaledMetric(relativeTo: .caption) private var trendChartHeight: CGFloat = 140
-    @ScaledMetric(relativeTo: .caption) private var zoneChartHeight: CGFloat = 150
     /// The one filter every card follows, pinned at the top of the page.
     @State private var period: ProgressFilter.Period = .threeMonths
     @State private var runType: ProgressFilter.RunType = .all
@@ -45,6 +44,9 @@ struct ProgressDashboardView: View {
     /// Time in zones for the runs in scope, worked out off the main actor when the scope
     /// changes (see `zoneKey`), not on every pass of the page's body.
     @State private var zoneSlices: [HRZoneSlice] = []
+    /// The highest heart-rate sample among the runs in scope, read with `zoneSlices`, so
+    /// the card can say when the runner went past the max HR the zones are built on.
+    @State private var zonePeakBPM: Double?
 
     @State private var progressAppeared = false
     @State private var selectedTab: ProgressTab = .stats
@@ -798,13 +800,6 @@ struct ProgressDashboardView: View {
         )
     }
 
-    private func zoneSeries(_ slices: [HRZoneSlice]) -> ChartAccessibility.Series {
-        ChartAccessibility.Series(
-            points: slices.map { ChartAccessibility.Point(label: $0.zone.displayTitle, value: $0.seconds) },
-            valueAxisLabel: String(localized: "Time", comment: "Chart value axis")
-        ) { "\(Int(($0 / 60).rounded())) minutes" }
-    }
-
     // MARK: - Pace trend chart
 
     private var easyPaceTrend: ProgressPeriodStats.EasyPaceTrend {
@@ -1086,20 +1081,25 @@ struct ProgressDashboardView: View {
     private func loadZoneSlices() async {
         guard let maxHR = maxHeartRate else {
             zoneSlices = []
+            zonePeakBPM = nil
             return
         }
         let inputs = scopedWorkouts.compactMap { run -> (Data, Double)? in
             run.heartRateSamplesData.map { ($0, run.durationSeconds) }
         }
-        zoneSlices = await Task.detached(priority: .userInitiated) {
+        let result = await Task.detached(priority: .userInitiated) { () -> ([HRZoneSlice], Double?) in
+            var peak: Double?
             let perRun = inputs.compactMap { data, seconds -> [HRZoneSlice]? in
                 guard let samples = try? JSONDecoder().decode([Double].self, from: data), !samples.isEmpty else {
                     return nil
                 }
+                if let runPeak = samples.max() { peak = max(peak ?? 0, runPeak) }
                 return HeartRateZoneService.timeInZones(bpmSamples: samples, totalSeconds: seconds, maxHR: maxHR)
             }
-            return perRun.isEmpty ? [] : HeartRateZoneService.aggregate(perRun)
+            return (perRun.isEmpty ? [] : HeartRateZoneService.aggregate(perRun), peak)
         }.value
+        zoneSlices = result.0
+        zonePeakBPM = result.1
     }
 
     private var heartRateZoneChart: some View {
@@ -1124,32 +1124,10 @@ struct ProgressDashboardView: View {
                     emptyDataPlaceholder("No heart-rate zone data in this period")
                 }
             } else {
-                VStack(spacing: 10) {
-                    Chart(slices) { slice in
-                        BarMark(
-                            x: .value("Minutes", slice.seconds / 60),
-                            y: .value("Zone", slice.zone.shortName)
-                        )
-                        .foregroundStyle(slice.zone.color)
-                        .cornerRadius(AppRadius.xs)
-                    }
-                    .chartYScale(domain: HRZone.allCases.reversed().map(\.shortName))
-                    .chartXAxisLabel("minutes")
-                    .frame(height: zoneChartHeight)
-                    .chartAccessibility("Time in heart-rate zones chart", zoneSeries(slices))
-                    ForEach(slices.reversed()) { slice in
-                        let pct = total > 0 ? slice.seconds / total : 0
-                        HStack(spacing: 10) {
-                            Circle().fill(slice.zone.color).frame(width: 9, height: 9)
-                            Text(slice.zone.displayTitle).font(.dsCaption)
-                            Spacer()
-                            Text(slice.seconds.durationString).font(.dsCaption).monospacedDigit()
-                            Text("\(Int((pct * 100).rounded()))%")
-                                .font(.dsCaption2).foregroundStyle(.secondary)
-                                .frame(minWidth: 38, alignment: .trailing)
-                        }
-                    }
-                }
+                HeartRateZoneList(
+                    slices: slices,
+                    note: HeartRateZoneList.basisNote(profile: profile, maxHR: maxHeartRate, peakBPM: zonePeakBPM)
+                )
             }
         }
     }
