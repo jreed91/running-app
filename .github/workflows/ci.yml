@@ -254,9 +254,32 @@ jobs:
             -only-testing:${{ matrix.only }} \
             -skipMacroValidation \
             -skipPackagePluginValidation \
+            -showBuildTimingSummary \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
+            2>&1 \
+            | perl -MPOSIX -ne '$|=1; print strftime("%H:%M:%S ", gmtime), $_' \
+            | tee build-raw.log \
+            | sed -E 's/^[0-9:]{8} //' \
             | xcbeautify --renderer github-actions
+
+      # Where the build's time goes. xcbeautify holds its output back, so its log has no
+      # useful timestamps; this reads the raw, timestamped xcodebuild output instead.
+      # On 2026-11-30 a one-comment change compiled one file and still took 11.7 min in
+      # "Build for testing" (PR #554), so the time is not in compiling.
+      - name: Build timing
+        if: always() && steps.build.outcome != 'skipped'
+        run: |
+          [[ -f build-raw.log ]] || exit 0
+          echo "::group::Longest gaps between xcodebuild output lines (seconds, then the line after the gap)"
+          awk '{ split($1, t, ":"); now = t[1]*3600 + t[2]*60 + t[3];
+                 if (NR > 1 && now - prev >= 5) printf "%5d  %s\n", now - prev, substr($0, 1, 160);
+                 prev = now }' build-raw.log | sort -rn | head -25
+          echo "::endgroup::"
+          echo "::group::Build Timing Summary"
+          sed -n '/Build Timing Summary/,$p' build-raw.log | cut -c10- | head -60
+          echo "::endgroup::"
+          echo "First and last output: $(head -1 build-raw.log | cut -c1-8) to $(tail -1 build-raw.log | cut -c1-8)"
 
       # Saved as soon as the build succeeds, not at the end of the job. A combined
       # actions/cache step only saves when the whole job passes, so while any test
