@@ -7,6 +7,8 @@ import MusicKit
 /// from `MusicEnergyPolicy`'s genre table. This screen exists for the runner who disagrees
 /// with that table — which is the likelier case for music than for any of Stride's other
 /// policies, because the others are evidence and this one is taste.
+///
+/// `MusicEnergyPolicy` lives in the StrideCore package (`Packages/StrideCore`), with its tests.
 struct RunPlaylistSettingsView: View {
     @Environment(AppContainer.self) private var container
     @Environment(AppSettings.self) private var appSettings
