@@ -81,7 +81,11 @@ The Xcode project is generated from `project.yml` using XcodeGen. Edit `project.
 - **StrideData** (`Packages/StrideCore/Sources/StrideData`, a second target of the same
   package, linked by the iPhone app only) holds the SwiftData `@Model` classes: `RunWorkout`,
   `StrengthWorkout`, `ScheduledWorkout`, `TrainingPlan`, `TrainingWeek`, `UserProfile`,
-  `SavedRoute`, `SavedWorkout`, `DeletedWorkout` and `Shoe`. `StrideSchema` (the model list,
+  `SavedRoute`, `SavedWorkout`, `DeletedWorkout` and `Shoe`, and in `Services/` the
+  Foundation-only services that read them (`TrainingPlanService`, `ProgressStatsService`,
+  `StreakGoalService`, `WorkoutAnalyticsService`, `YearInRunning`, the backfills...). Their
+  tests are in `Packages/StrideCore/Tests/StrideDataTests` and run with the same
+  `swift test` on a Mac. `StrideSchema` (the model list,
   store URL and CloudKit container) stays in the app. Same rules as StrideCore, except it
   imports SwiftData; it is left out of the package on Linux. SwiftData names an entity after
   the bare class name, so the module move did not rename any entity or CloudKit record type.

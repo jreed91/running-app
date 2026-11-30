@@ -62,13 +62,20 @@ var targets: [Target] {
     // entity after the bare class name (no module prefix), so the entities stay
     // `RunWorkout` and friends and their CloudKit record types stay `CD_RunWorkout`.
     #if canImport(Darwin)
-    targets.append(
+    targets += [
         .target(
             name: "StrideData",
             dependencies: ["StrideCore"],
             swiftSettings: sharedSwiftSettings
-        )
-    )
+        ),
+        // Tests of the services that read the models. They build the models as plain
+        // objects (no ModelContainer), so they need no simulator either.
+        .testTarget(
+            name: "StrideDataTests",
+            dependencies: ["StrideData"],
+            swiftSettings: sharedSwiftSettings
+        ),
+    ]
     #endif
     return targets
 }
