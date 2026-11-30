@@ -1,39 +1,40 @@
 import Foundation
 import SwiftData
+import StrideCore
 
 @Model
-final class UserProfile {
+public final class UserProfile {
     #Index<UserProfile>([\.id], [\.createdAt], [\.updatedAt])
 
-    var id: UUID = UUID()
-    var name: String = ""
+    public var id: UUID = UUID()
+    public var name: String = ""
     /// Raw-backed storage for `goalRace` to keep CloudKit fields primitive.
-    var goalRaceRaw: String = RaceType.fiveK.rawValue
-    var goalFinishTime: TimeInterval = 0      // seconds
+    public var goalRaceRaw: String = RaceType.fiveK.rawValue
+    public var goalFinishTime: TimeInterval = 0      // seconds
     /// User-defined goal distance in meters when `goalRace == .custom`; nil otherwise.
-    var customDistanceMeters: Double?
-    var raceName: String?
-    var raceDate: Date?
-    var weeklyRunDays: Int = 3
+    public var customDistanceMeters: Double?
+    public var raceName: String?
+    public var raceDate: Date?
+    public var weeklyRunDays: Int = 3
     /// Raw-backed storage for `fitnessLevel` to keep CloudKit fields primitive.
-    var fitnessLevelRaw: String = FitnessLevel.beginner.rawValue
+    public var fitnessLevelRaw: String = FitnessLevel.beginner.rawValue
     /// Raw-backed storage for `gender` to keep CloudKit fields primitive.
-    var genderRaw: String = Gender.preferNotToShare.rawValue
+    public var genderRaw: String = Gender.preferNotToShare.rawValue
     /// Absorbs the old CloudKit `gender` field so migration can recover it.
     @Attribute(originalName: "gender")
-    var genderLegacy: String? = nil
+    public var genderLegacy: String? = nil
     /// Absorbs the old CloudKit `goalRace` field so migration can recover it.
     @Attribute(originalName: "goalRace")
-    var goalRaceLegacy: String? = nil
+    public var goalRaceLegacy: String? = nil
     /// Absorbs the old CloudKit `fitnessLevel` field so migration can recover it.
     @Attribute(originalName: "fitnessLevel")
-    var fitnessLevelLegacy: String? = nil
-    var currentEstimated5KTimeSeconds: Double?
+    public var fitnessLevelLegacy: String? = nil
+    public var currentEstimated5KTimeSeconds: Double?
     /// Optional age, used only to suggest a max HR (Tanaka). Nil when the user hasn't entered it.
-    var age: Int?
+    public var age: Int?
     /// User's max heart rate in bpm, driving the HR-zone breakdowns (A6). Nil until set; a value
     /// entered by the user overrides the age-based estimate.
-    var maxHeartRateBPM: Int?
+    public var maxHeartRateBPM: Int?
     /// Body mass in kilograms, driving the coach's fuelling amounts.
     ///
     /// Always kilograms on disk whatever the runner's unit preference — every rate in
@@ -41,34 +42,34 @@ final class UserProfile {
     /// stored number changed meaning when they flipped the toggle. Nil until HealthKit
     /// supplies one or the runner types one in Settings, and the cards quote guideline
     /// ranges until then rather than disappearing.
-    var bodyMassKilograms: Double?
+    public var bodyMassKilograms: Double?
     /// JSON-encoded `[Int]` backing store for preferred run weekdays.
     /// Access via the `preferredRunDayIndices` extension property — never persist `[Int]` directly.
-    var preferredRunDayIndicesData: Data?
+    public var preferredRunDayIndicesData: Data?
     /// Estimated due date, set when the runner is building a pregnancy plan. Nil otherwise —
     /// it is what makes `PregnancyPlanService` able to run at all.
-    var dueDate: Date?
+    public var dueDate: Date?
     /// When the runner confirmed the contraindication screen and that they have discussed
     /// running with their maternity provider. `PregnancyPlanService.generatePlan` refuses to
     /// build a plan while this is nil; it is the app's record that the gate was passed, not
     /// a clinical clearance, and it is re-confirmed every time a plan is built.
-    var pregnancyClearedAt: Date?
+    public var pregnancyClearedAt: Date?
     /// Weekly running minutes before pregnancy. A pregnancy plan tapers from *this*, not from
     /// a VDOT-derived volume, because what a runner was actually doing is the only defensible
     /// starting point for a percentage taper.
-    var prePregnancyWeeklyRunMinutes: Int?
+    public var prePregnancyWeeklyRunMinutes: Int?
     /// Whether the runner habitually did vigorous-intensity running before pregnancy. ACOG
     /// Committee Opinion 804 keys its "may continue" allowance on exactly this, so it is
     /// stored as its own answer rather than inferred from `fitnessLevel`.
-    var pregnancyHabituallyVigorous: Bool?
+    public var pregnancyHabituallyVigorous: Bool?
     /// JSON-encoded `[String]` of `StrengthEquipment` rawValues the user owns.
-    var selectedEquipmentData: Data?
+    public var selectedEquipmentData: Data?
     /// Raw-backed storage for `strengthFocus` to keep CloudKit fields primitive.
-    var strengthFocusRaw: String?
-    var createdAt: Date = Date()
-    var updatedAt: Date = Date()
+    public var strengthFocusRaw: String?
+    public var createdAt: Date = Date()
+    public var updatedAt: Date = Date()
 
-    init(
+    public init(
         name: String,
         goalRace: RaceType,
         goalFinishTime: TimeInterval,
@@ -102,17 +103,17 @@ final class UserProfile {
 // Defined in an extension so @Model does not treat these as persistent attributes.
 
 extension UserProfile {
-    var goalRace: RaceType {
+    public var goalRace: RaceType {
         get { RaceType(rawValue: goalRaceRaw) ?? .fiveK }
         set { goalRaceRaw = newValue.rawValue }
     }
 
-    var fitnessLevel: FitnessLevel {
+    public var fitnessLevel: FitnessLevel {
         get { FitnessLevel(rawValue: fitnessLevelRaw) ?? .beginner }
         set { fitnessLevelRaw = newValue.rawValue }
     }
 
-    var gender: Gender {
+    public var gender: Gender {
         get { Gender(rawValue: genderRaw) ?? .preferNotToShare }
         set { genderRaw = newValue.rawValue }
     }
@@ -122,10 +123,10 @@ extension UserProfile {
     /// Onboarding and Settings both display an age-derived max HR before `age` is set, and
     /// they have to assume the same number or they show the runner two different values for
     /// the same field (S7).
-    static let assumedAge = 30
+    public static let assumedAge = 30
 
     /// Tanaka (2001) age-predicted maximum heart rate: 208 − 0.7·age.
-    static func estimatedMaxHeartRate(forAge age: Int) -> Int {
+    public static func estimatedMaxHeartRate(forAge age: Int) -> Int {
         Int((208.0 - 0.7 * Double(age)).rounded())
     }
 
@@ -137,7 +138,7 @@ extension UserProfile {
     /// (187 bpm) as the runner's max HR, so Progress then asked them to "set your max HR"
     /// next to a Settings screen that already showed one. Use the number on screen.
     /// Optional still, so callers keep handling a profile with nothing to go on.
-    var effectiveMaxHeartRate: Int? {
+    public var effectiveMaxHeartRate: Int? {
         if let maxHeartRateBPM, maxHeartRateBPM > 0 { return maxHeartRateBPM }
         if let age, age > 0 { return Self.estimatedMaxHeartRate(forAge: age) }
         return Self.estimatedMaxHeartRate(forAge: Self.assumedAge)
@@ -148,14 +149,14 @@ extension UserProfile {
     /// Onboarding computes and *shows* this number ("VDOT 36 · base fitness") and builds the
     /// plan's pace zones from it, so a screen that reports `--` until the first logged run
     /// reads as data loss rather than as "not measured yet" (S8).
-    var baselineVDOT: Double? {
+    public var baselineVDOT: Double? {
         guard let time = currentEstimated5KTimeSeconds, time > 0 else { return nil }
         let value = PaceCalculatorService.vdot(distanceMeters: 5_000, timeSeconds: time)
         return value.isFinite && value > 20 ? value : nil
     }
 
     /// The goal race distance in meters, honoring a user-defined custom distance.
-    var effectiveRaceDistanceMeters: Double {
+    public var effectiveRaceDistanceMeters: Double {
         if goalRace.usesCustomDistance, let custom = customDistanceMeters, custom > 0 {
             return custom
         }
@@ -164,12 +165,12 @@ extension UserProfile {
 
     /// Weekday indices (0 = Monday … 6 = Sunday) the user prefers to run.
     /// Empty means "spread evenly based on weeklyRunDays".
-    var preferredRunDayIndices: [Int] {
+    public var preferredRunDayIndices: [Int] {
         get { preferredRunDayIndicesData?.decode([Int].self) ?? [] }
         set { preferredRunDayIndicesData = newValue.isEmpty ? nil : .encoded(newValue, keeping: preferredRunDayIndicesData) }
     }
 
-    var selectedEquipment: [StrengthEquipment] {
+    public var selectedEquipment: [StrengthEquipment] {
         get {
             guard let data = selectedEquipmentData,
                   let rawValues = data.decode([String].self) else { return [] }
@@ -180,7 +181,7 @@ extension UserProfile {
         }
     }
 
-    var strengthFocus: StrengthFocus {
+    public var strengthFocus: StrengthFocus {
         get { strengthFocusRaw.flatMap { StrengthFocus(rawValue: $0) } ?? .runningSpecific }
         set { strengthFocusRaw = newValue.rawValue }
     }

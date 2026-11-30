@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import StrideCore
 
 // MARK: - SavedWorkout
 
@@ -20,31 +21,31 @@ import SwiftData
 /// structure travels as JSON in one `Data` field (`CD_SavedWorkout` in
 /// `cloudkit/Stride.ckdb`).
 @Model
-final class SavedWorkout {
+public final class SavedWorkout {
     #Index<SavedWorkout>([\.id], [\.updatedAt])
 
-    var id: UUID = UUID()
+    public var id: UUID = UUID()
     /// What the runner called it. ``CustomWorkoutRules`` keeps it non-empty and short.
-    var name: String = ""
+    public var name: String = ""
     /// Optional free text, for example "on the track" or "hill by the park".
-    var notes: String?
-    var createdAt: Date = Date()
+    public var notes: String?
+    public var createdAt: Date = Date()
     /// Bumped on every edit; the library lists the most recently changed first.
-    var updatedAt: Date = Date()
+    public var updatedAt: Date = Date()
     /// When it was last started or put on a plan day, so the Watch can be sent the ones
     /// the runner actually uses. `nil` until then.
-    var lastUsedAt: Date?
+    public var lastUsedAt: Date?
 
     /// JSON-encoded ``WorkoutStructure``. Optional only because CloudKit-backed SwiftData
     /// needs every attribute to be; a saved workout without one is not offered to run.
-    var structureData: Data?
+    public var structureData: Data?
 
-    var structure: WorkoutStructure? {
+    public var structure: WorkoutStructure? {
         get { structureData?.decode(WorkoutStructure.self) }
         set { structureData = newValue.flatMap { Data.encoded($0, keeping: structureData) } }
     }
 
-    init(name: String, structure: WorkoutStructure, notes: String? = nil, now: Date = Date()) {
+    public init(name: String, structure: WorkoutStructure, notes: String? = nil, now: Date = Date()) {
         self.id = UUID()
         self.name = name
         self.notes = notes
@@ -55,7 +56,7 @@ final class SavedWorkout {
     }
 
     /// Replaces the workout's content and marks it changed.
-    func update(name: String, structure: WorkoutStructure, notes: String?, now: Date = Date()) {
+    public func update(name: String, structure: WorkoutStructure, notes: String?, now: Date = Date()) {
         self.name = name
         self.structure = structure
         self.notes = notes
@@ -63,7 +64,7 @@ final class SavedWorkout {
     }
 
     /// Notes that the runner started it or put it on a plan day.
-    func markUsed(now: Date = Date()) {
+    public func markUsed(now: Date = Date()) {
         lastUsedAt = now
     }
 }

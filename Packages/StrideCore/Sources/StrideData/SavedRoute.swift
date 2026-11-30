@@ -1,6 +1,6 @@
 import Foundation
-import CoreLocation
 import SwiftData
+import StrideCore
 
 // MARK: - SavedRoute
 
@@ -20,40 +20,40 @@ import SwiftData
 /// optimisation, keeping large blobs out of the SQLite row; it is simply not a
 /// sync-correctness fix. `RunWorkout`'s five blob fields are in the same position.
 @Model
-final class SavedRoute {
+public final class SavedRoute {
     #Index<SavedRoute>([\.id], [\.createdAt])
 
     // MARK: Scalar fields
 
-    var id: UUID = UUID()
-    var name: String = ""
-    var createdAt: Date = Date()
+    public var id: UUID = UUID()
+    public var name: String = ""
+    public var createdAt: Date = Date()
     /// Raw-backed storage for `routeType` to keep CloudKit fields primitive.
-    var routeTypeRaw: String = RouteType.loop.rawValue
+    public var routeTypeRaw: String = RouteType.loop.rawValue
     /// Absorbs the old CloudKit `routeType` field so migration can recover it.
     @Attribute(originalName: "routeType")
-    var routeTypeLegacy: String? = nil
+    public var routeTypeLegacy: String? = nil
     /// Distance the user originally requested, in metres.
-    var requestedDistanceMeters: Double = 0
+    public var requestedDistanceMeters: Double = 0
     /// Actual route distance returned by the routing service, in metres.
-    var actualDistanceMeters: Double = 0
+    public var actualDistanceMeters: Double = 0
     /// Estimated running duration in seconds.
-    var estimatedDurationSeconds: Double = 0
+    public var estimatedDurationSeconds: Double = 0
 
     // MARK: Start coordinate (scalar to avoid another blob for a single point)
 
-    var startLatitude: Double = 0
-    var startLongitude: Double = 0
+    public var startLatitude: Double = 0
+    public var startLongitude: Double = 0
 
     // MARK: Large payload
 
-    var coordinatesData: Data?
+    public var coordinatesData: Data?
 
-    var stepsData: Data?
+    public var stepsData: Data?
 
     // MARK: Init
 
-    init(
+    public init(
         name: String,
         routeType: RouteType,
         requestedDistanceMeters: Double,
@@ -83,23 +83,23 @@ final class SavedRoute {
 extension SavedRoute {
 
     /// Decode/encode the route path as ``Coordinate`` array.
-    var coordinates: [Coordinate] {
+    public var coordinates: [Coordinate] {
         get { coordinatesData?.decode([Coordinate].self) ?? [] }
         set { coordinatesData = .encoded(newValue, keeping: coordinatesData) }
     }
 
     /// Decode/encode the turn-by-turn step list.
-    var steps: [RouteStep] {
+    public var steps: [RouteStep] {
         get { stepsData?.decode([RouteStep].self) ?? [] }
         set { stepsData = .encoded(newValue, keeping: stepsData) }
     }
 
     /// Convenience accessor for the starting coordinate.
-    var startCoordinate: Coordinate {
-        Coordinate(CLLocationCoordinate2D(latitude: startLatitude, longitude: startLongitude))
+    public var startCoordinate: Coordinate {
+        Coordinate(latitude: startLatitude, longitude: startLongitude)
     }
 
-    var routeType: RouteType {
+    public var routeType: RouteType {
         get { RouteType(rawValue: routeTypeRaw) ?? .loop }
         set { routeTypeRaw = newValue.rawValue }
     }

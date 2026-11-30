@@ -218,6 +218,9 @@ targets:
       # an "Embed Watch Content" phase, which is what installs it alongside the iPhone app.
       - target: StrideWatch
       - package: StrideCore
+      # The SwiftData @Model classes. Only the iPhone app opens the store.
+      - package: StrideCore
+        product: StrideData
       - package: Pulse
         product: Pulse
       - package: Pulse

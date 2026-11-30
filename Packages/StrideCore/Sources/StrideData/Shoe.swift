@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import StrideCore
 
 // MARK: - Shoe
 
@@ -17,33 +18,33 @@ import SwiftData
 /// Every stored property has a default, as CloudKit requires. Adding this type is a
 /// schema change: see `docs/CLOUDKIT_VALIDATION.md` before it ships.
 @Model
-final class Shoe {
+public final class Shoe {
     #Index<Shoe>([\.id])
 
-    var id: UUID = UUID()
+    public var id: UUID = UUID()
     /// What the runner calls the pair, e.g. "Pegasus 41" or "Race shoes".
-    var name: String = ""
-    var createdAt: Date = Date()
+    public var name: String = ""
+    public var createdAt: Date = Date()
     /// When the pair went into use. The default shoe is only put on runs from this day
     /// on, so a retroactive HealthKit import cannot credit last year's runs to this
     /// year's shoes.
-    var startDate: Date = Date()
+    public var startDate: Date = Date()
     /// Distance the pair had already covered before it was added to Stride, in metres.
-    var startingDistanceMeters: Double = 0
+    public var startingDistanceMeters: Double = 0
     /// The distance at which the runner wants to hear the pair is worn out, in metres.
-    var replacementDistanceMeters: Double = 800_000
+    public var replacementDistanceMeters: Double = 800_000
     /// Set while this is the pair new runs are put on. A date rather than a flag so two
     /// devices that each chose a default before syncing still agree on one: the most
     /// recent choice wins (`ShoeWearPolicy.defaultShoe`).
-    var defaultSetAt: Date?
+    public var defaultSetAt: Date?
     /// Set once the pair is out of rotation. Retired shoes keep their runs and their
     /// mileage but are never offered for a new run and never nudge.
-    var retiredAt: Date?
+    public var retiredAt: Date?
 
-    var isDefault: Bool { defaultSetAt != nil }
-    var isRetired: Bool { retiredAt != nil }
+    public var isDefault: Bool { defaultSetAt != nil }
+    public var isRetired: Bool { retiredAt != nil }
 
-    init(
+    public init(
         name: String,
         startDate: Date = Date(),
         startingDistanceMeters: Double = 0,
