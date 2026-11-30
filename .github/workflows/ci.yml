@@ -247,14 +247,21 @@ jobs:
           # `-only-testing`: each runner builds the app and only its own test bundle.
           # StrideTests is ~180 files that `@testable import Stride`, so any change to
           # the app's interface recompiles all of them; the UI runners don't need it.
+          # `generic/platform=iOS Simulator`, not the booted simulator's id: building
+          #   needs no device, and naming one cost about 5 minutes before xcodebuild
+          #   printed anything (PR #554: 4.8, 5.2 and 6.3 min on the three runners, while
+          #   the Release job's generic destination built in 2.5 min all told). The
+          #   runners are Apple silicon, so `ARCHS=arm64` keeps it to the one slice the
+          #   simulator runs; test-without-building still targets the booted simulator.
           xcodebuild build-for-testing \
             -scheme "$SCHEME" \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -destination "generic/platform=iOS Simulator" \
             -derivedDataPath ~/Library/Developer/Xcode/DerivedData \
             -only-testing:${{ matrix.only }} \
             -skipMacroValidation \
             -skipPackagePluginValidation \
             -showBuildTimingSummary \
+            ARCHS=arm64 \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 \
