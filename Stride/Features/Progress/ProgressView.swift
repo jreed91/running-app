@@ -21,7 +21,6 @@ struct ProgressDashboardView: View {
     /// plot flat. 180 and 140 points at the default size.
     @ScaledMetric(relativeTo: .caption) private var mainChartHeight: CGFloat = 180
     @ScaledMetric(relativeTo: .caption) private var trendChartHeight: CGFloat = 140
-    @ScaledMetric(relativeTo: .caption) private var zoneChartHeight: CGFloat = 150
     /// The one filter every card follows, pinned at the top of the page.
     @State private var period: ProgressFilter.Period = .threeMonths
     @State private var runType: ProgressFilter.RunType = .all
@@ -45,6 +44,9 @@ struct ProgressDashboardView: View {
     /// Time in zones for the runs in scope, worked out off the main actor when the scope
     /// changes (see `zoneKey`), not on every pass of the page's body.
     @State private var zoneSlices: [HRZoneSlice] = []
+    /// The highest heart-rate sample among the runs in scope, read with `zoneSlices`, so
+    /// the card can say when the runner went past the max HR the zones are built on.
+    @State private var zonePeakBPM: Double?
 
     @State private var progressAppeared = false
     @State private var selectedTab: ProgressTab = .stats
@@ -798,13 +800,6 @@ struct ProgressDashboardView: View {
         )
     }
 
-    private func zoneSeries(_ slices: [HRZoneSlice]) -> ChartAccessibility.Series {
-        ChartAccessibility.Series(
-            points: slices.map { ChartAccessibility.Point(label: $0.zone.displayTitle, value: $0.seconds) },
-            valueAxisLabel: String(localized: "Time", comment: "Chart value axis")
-        ) { "\(Int(($0 / 60).rounded())) minutes" }
-    }
-
     // MARK: - Pace trend chart
 
     private var easyPaceTrend: ProgressPeriodStats.EasyPaceTrend {
@@ -1086,20 +1081,45 @@ struct ProgressDashboardView: View {
     private func loadZoneSlices() async {
         guard let maxHR = maxHeartRate else {
             zoneSlices = []
+            zonePeakBPM = nil
             return
         }
         let inputs = scopedWorkouts.compactMap { run -> (Data, Double)? in
             run.heartRateSamplesData.map { ($0, run.durationSeconds) }
         }
-        zoneSlices = await Task.detached(priority: .userInitiated) {
+        let result = await Task.detached(priority: .userInitiated) { () -> ([HRZoneSlice], Double?) in
+            var peak: Double?
             let perRun = inputs.compactMap { data, seconds -> [HRZoneSlice]? in
                 guard let samples = try? JSONDecoder().decode([Double].self, from: data), !samples.isEmpty else {
                     return nil
                 }
+                if let runPeak = samples.max() { peak = max(peak ?? 0, runPeak) }
                 return HeartRateZoneService.timeInZones(bpmSamples: samples, totalSeconds: seconds, maxHR: maxHR)
             }
-            return perRun.isEmpty ? [] : HeartRateZoneService.aggregate(perRun)
+            return (perRun.isEmpty ? [] : HeartRateZoneService.aggregate(perRun), peak)
         }.value
+        zoneSlices = result.0
+        zonePeakBPM = result.1
+    }
+
+    /// Where the max HR behind the zones comes from, so a lopsided split can be read
+    /// against it. The zones are % of max HR, so an estimate that is too low pushes
+    /// ordinary running into Z4 and Z5.
+    private var zoneBasisNote: String? {
+        guard let maxHR = maxHeartRate, let profile else { return nil }
+        let bpm = Int(maxHR.rounded())
+        var note: String
+        if let set = profile.maxHeartRateBPM, set > 0 {
+            note = String(localized: "Zones use your max HR of \(bpm) bpm.", comment: "Progress, heart-rate zones card: the max HR the zones are built on, set by the runner")
+        } else if let age = profile.age, age > 0 {
+            note = String(localized: "Zones use a max HR of \(bpm) bpm, estimated from your age. Set your own in Settings.", comment: "Progress, heart-rate zones card: max HR estimated from the runner's age")
+        } else {
+            note = String(localized: "Zones use a max HR of \(bpm) bpm, estimated for age \(UserProfile.assumedAge). Add your age or max HR in Settings.", comment: "Progress, heart-rate zones card: max HR estimated for an assumed age, nothing set yet")
+        }
+        if let peak = zonePeakBPM, peak > maxHR {
+            note += " " + String(localized: "Your runs in this period reached \(Int(peak.rounded())) bpm, so your max is likely higher.", comment: "Progress, heart-rate zones card: a recorded heart rate above the max HR in use")
+        }
+        return note
     }
 
     private var heartRateZoneChart: some View {
@@ -1124,34 +1144,54 @@ struct ProgressDashboardView: View {
                     emptyDataPlaceholder("No heart-rate zone data in this period")
                 }
             } else {
-                VStack(spacing: 10) {
-                    Chart(slices) { slice in
-                        BarMark(
-                            x: .value("Minutes", slice.seconds / 60),
-                            y: .value("Zone", slice.zone.shortName)
-                        )
-                        .foregroundStyle(slice.zone.color)
-                        .cornerRadius(AppRadius.xs)
-                    }
-                    .chartYScale(domain: HRZone.allCases.reversed().map(\.shortName))
-                    .chartXAxisLabel("minutes")
-                    .frame(height: zoneChartHeight)
-                    .chartAccessibility("Time in heart-rate zones chart", zoneSeries(slices))
+                // One row per zone, hardest first: name, time and share, with the share as a
+                // bar under it. This was a Swift Charts bar chart over a categorical axis,
+                // which drew its Z1–Z5 labels on the gridlines (struck through) and the bars
+                // half a row off their labels, repeating the rows below it.
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(slices.reversed()) { slice in
-                        let pct = total > 0 ? slice.seconds / total : 0
-                        HStack(spacing: 10) {
-                            Circle().fill(slice.zone.color).frame(width: 9, height: 9)
-                            Text(slice.zone.displayTitle).font(.dsCaption)
-                            Spacer()
-                            Text(slice.seconds.durationString).font(.dsCaption).monospacedDigit()
-                            Text("\(Int((pct * 100).rounded()))%")
-                                .font(.dsCaption2).foregroundStyle(.secondary)
-                                .frame(minWidth: 38, alignment: .trailing)
-                        }
+                        zoneRow(slice, total: total)
+                    }
+                    if let note = zoneBasisNote {
+                        Text(note)
+                            .font(.dsCaption2)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
         }
+    }
+
+    private func zoneRow(_ slice: HRZoneSlice, total: Double) -> some View {
+        let share = total > 0 ? slice.seconds / total : 0
+        let percent = Int((share * 100).rounded())
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 10) {
+                Circle().fill(slice.zone.color).frame(width: 9, height: 9)
+                Text(slice.zone.displayTitle).font(.dsCaption)
+                Spacer()
+                Text(slice.seconds.durationString).font(.dsCaption).monospacedDigit()
+                Text("\(percent)%")
+                    .font(.dsCaption2).foregroundStyle(.secondary)
+                    .frame(minWidth: 38, alignment: .trailing)
+            }
+            // `GeometryReader` for the bar's width, as the run summary's zone bar does (U7).
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.secondary.opacity(0.15))
+                    if slice.seconds > 0 {
+                        Capsule()
+                            .fill(slice.zone.color)
+                            .frame(width: max(4, geo.size.width * CGFloat(share)))
+                    }
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("\(slice.zone.displayTitle), \(slice.seconds.durationString), \(percent) percent"))
     }
 
     // MARK: - Elevation trend chart
