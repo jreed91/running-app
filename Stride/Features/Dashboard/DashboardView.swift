@@ -548,6 +548,14 @@ struct DashboardView: View {
                             runButtons
                                 .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
                         }
+                        // December: the year in running, featured right under the day's
+                        // own action rather than below the fold (`YearRecapSeason`).
+                        if YearRecapSeason.isFeaturedSeason(), let recapYear = homeYearRecapYear {
+                            YearRecapEntryCard(year: recapYear, featured: true) {
+                                yearRecapDismissedYear = recapYear
+                            }
+                            .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
+                        }
                         // A break the runner set on the Plan tab ("Not feeling your best?"):
                         // why today's session is a rest day or a short easy run. Draws
                         // nothing without one.
@@ -573,7 +581,8 @@ struct DashboardView: View {
                     } trailing: {
                         weekSummaryRow
                             .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 5)
-                        if let recapYear = homeYearRecapYear {
+                        // January: the recap keeps its quieter place under the week.
+                        if !YearRecapSeason.isFeaturedSeason(), let recapYear = homeYearRecapYear {
                             YearRecapEntryCard(year: recapYear) {
                                 yearRecapDismissedYear = recapYear
                             }

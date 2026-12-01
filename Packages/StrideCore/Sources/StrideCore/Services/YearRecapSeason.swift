@@ -21,6 +21,13 @@ public enum YearRecapSeason {
         return month == 12 || month == 1
     }
 
+    /// Whether Home features the recap, high on the screen and larger: December only, the
+    /// month people look back on their year. In January the card stays on Home in its
+    /// usual, quieter place for anyone who didn't get to it.
+    public static func isFeaturedSeason(now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        calendar.component(.month, from: now) == 12
+    }
+
     /// The first and last instant of `year`, for counting its runs without loading them.
     public static func interval(of year: Int, calendar: Calendar = .current) -> DateInterval? {
         guard let start = calendar.date(from: DateComponents(year: year, month: 1, day: 1)),
