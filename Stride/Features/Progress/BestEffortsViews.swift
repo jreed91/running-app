@@ -87,30 +87,32 @@ enum BestEffortsLoader {
 /// "Best efforts" on Progress: the fastest stretch at each distance among the runs the
 /// page's filter shows, found inside any run, with the all-time records marked.
 ///
-/// Its own view with its own all-time query, because the all-time record is what each
-/// row is measured against even when the filter shows one week.
+/// Handed the page's all-time runs rather than the filtered ones, because the all-time
+/// record is what each row is measured against even when the filter shows one week.
 struct BestEffortsCard: View {
+    /// The page's runs: all-time, since a record is measured against every run ever.
+    let runs: ProgressRuns
+    /// `runs.version`, kept apart so `==` reads only sendable values.
+    private let version: Int
     /// The runs the page's filter and drill-in show.
     let scope: Set<UUID>
 
     @Environment(AppSettings.self) private var appSettings
     @Environment(\.modelContext) private var context
-    @Query private var workouts: [RunWorkout]
     @State private var efforts: [BestEfforts.RunEfforts] = BestEffortsLoader.latest
     @State private var hasLoaded = !BestEffortsLoader.latest.isEmpty
 
-    init(scope: Set<UUID>) {
+    init(runs: ProgressRuns, scope: Set<UUID>) {
+        self.runs = runs
+        version = runs.version
         self.scope = scope
-        let walkRaw = WorkoutType.walk.rawValue
-        let crossTrainingRaw = WorkoutType.crossTraining.rawValue
-        _workouts = Query(BestEffortsLoader.descriptor(walkRaw: walkRaw, crossTrainingRaw: crossTrainingRaw))
     }
 
     /// The distances the card lists: the ones runners race. 400 m is on the full page.
     private static let shown: [BestEfforts.Distance] = [.oneK, .mile, .fiveK, .tenK, .half, .marathon]
 
     var body: some View {
-        let keys = BestEffortsLoader.keys(from: workouts)
+        let keys = BestEffortsLoader.keys(from: runs.runs)
         let allTime = BestEfforts.records(in: efforts)
         let records = BestEfforts.records(in: efforts.filter { scope.contains($0.id) })
         let rows = Self.shown.compactMap { distance in records[distance].map { (distance, $0) } }
@@ -298,10 +300,10 @@ struct RunBestEffortsCard: View {
     }
 }
 
-/// Compared by its scope, so a pass of the page that leaves the scope as it was doesn't
-/// read every run's key again.
+/// Compared by its scope and the page's data version, so a pass of the page that changes
+/// neither doesn't read every run's key again.
 extension BestEffortsCard: Equatable {
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.scope == rhs.scope
+        lhs.version == rhs.version && lhs.scope == rhs.scope
     }
 }

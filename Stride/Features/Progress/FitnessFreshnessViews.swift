@@ -39,25 +39,19 @@ enum FitnessFreshnessData {
         }
     }
 
+    /// The daily series, with the sessions read on the main actor and the days (one per
+    /// day since the first session: about 1,800 for five years) worked out off it.
     @MainActor
-    static func days(from workouts: [RunWorkout], profile: UserProfile?, now: Date = .now) -> [TrainingLoad.Day] {
-        TrainingLoad.days(
-            for: sessions(from: workouts),
-            maxHeartRate: profile?.effectiveMaxHeartRate.map { Double($0) },
-            through: now,
-            calendar: .current
-        )
+    static func days(from workouts: [RunWorkout], maxHeartRate: Double?, now: Date = .now) async -> [TrainingLoad.Day] {
+        let sessions = sessions(from: workouts)
+        let calendar = Calendar.current
+        return await Task.detached(priority: .userInitiated) {
+            TrainingLoad.days(for: sessions, maxHeartRate: maxHeartRate, through: now, calendar: calendar)
+        }.value
     }
 
-    /// Everything but walks: a ride or a swim is load too.
-    static func query() -> Query<RunWorkout, [RunWorkout]> {
-        let walkRaw = WorkoutType.walk.rawValue
-        // Numbers only: load is worked out from duration, heart rate and feel.
-        return Query(RunWorkout.summary(FetchDescriptor<RunWorkout>(
-            predicate: #Predicate { $0.workoutTypeRaw != walkRaw },
-            sortBy: [SortDescriptor(\RunWorkout.date)]
-        )))
-    }
+    /// The last series worked out, so the card draws straight away when it appears again.
+    @MainActor static var latest: [TrainingLoad.Day] = []
 }
 
 extension TrainingLoad.FormZone {
@@ -100,22 +94,35 @@ extension TrainingLoad.FormZone {
 /// Counts every session but walks, whatever run type the page filters to: a ride or a
 /// tempo is load all the same, and fatigue from the sessions left out is still fatigue.
 struct FitnessFreshnessCard: View {
+    /// The page's sessions: everything but walks, a ride or a swim being load too.
+    let runs: ProgressRuns
+    /// `runs.version`, kept apart so `==` reads only sendable values.
+    private let version: Int
     /// Days the page's period spans, or `nil` for all time.
     let periodDays: Int?
     /// The day the readout describes: the end of the drill-in, or `nil` for today.
     let asOf: Date?
 
-    @Query private var workouts: [RunWorkout]
     @Query private var profiles: [UserProfile]
+    /// Worked out when the sessions or the max HR change, not on each pass of `body`.
+    @State private var days: [TrainingLoad.Day] = FitnessFreshnessData.latest
+    @State private var hasLoaded = !FitnessFreshnessData.latest.isEmpty
 
-    init(periodDays: Int?, asOf: Date?) {
+    init(runs: ProgressRuns, periodDays: Int?, asOf: Date?) {
+        self.runs = runs
+        version = runs.version
         self.periodDays = periodDays
         self.asOf = asOf
-        _workouts = FitnessFreshnessData.query()
+    }
+
+    private var maxHeartRate: Double? { profiles.first?.effectiveMaxHeartRate.map { Double($0) } }
+
+    private struct LoadKey: Equatable {
+        let version: Int
+        let maxHeartRate: Double?
     }
 
     var body: some View {
-        let days = FitnessFreshnessData.days(from: workouts, profile: profiles.first)
         let recent = periodDays.map { Array(days.suffix($0)) } ?? days
         let readout = asOf.flatMap { date in days.last { $0.date <= date } } ?? days.last
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -162,6 +169,11 @@ struct FitnessFreshnessCard: View {
                     .accessibilityHidden(true)
                     // Without it the dashed grey line read as noise next to the route.
                     FitnessFreshnessLegend()
+                } else if !hasLoaded {
+                    Text("Working out your fitness…")
+                        .font(.bodyRegular)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                 } else {
                     Text("Log a few runs to see your fitness build.")
                         .font(.bodyRegular)
@@ -173,6 +185,21 @@ struct FitnessFreshnessCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .strideCard()
         }
+        .task(id: LoadKey(version: version, maxHeartRate: maxHeartRate)) {
+            let loaded = await FitnessFreshnessData.days(from: runs.all, maxHeartRate: maxHeartRate)
+            guard !Task.isCancelled else { return }
+            FitnessFreshnessData.latest = loaded
+            days = loaded
+            hasLoaded = true
+        }
+    }
+}
+
+/// Compared by what the page hands it, so a pass of the page that changes none of it
+/// (a chart drag, the zones arriving) doesn't redraw the chart.
+extension FitnessFreshnessCard: Equatable {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.version == rhs.version && lhs.periodDays == rhs.periodDays && lhs.asOf == rhs.asOf
     }
 }
 
