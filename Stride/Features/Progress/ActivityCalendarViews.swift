@@ -10,6 +10,14 @@ extension ActivityCalendar {
     static func runs(from workouts: [RunWorkout]) -> [Run] {
         workouts.filter(\.countsAsRunning).map { Run(id: $0.id, date: $0.date, meters: $0.distanceMeters) }
     }
+
+    /// All-time runs, no walks or cross-training, for the full-screen heatmap, which has
+    /// filters of its own. The Progress page's cards read the page's fetch instead.
+    static func query() -> Query<RunWorkout, [RunWorkout]> {
+        // Numbers only. The heatmap reads routes after its tap, up to its route limit,
+        // and SwiftData faults those in one run at a time.
+        Query(RunWorkout.allRunsSummaryDescriptor)
+    }
 }
 
 /// One square of the grid.
