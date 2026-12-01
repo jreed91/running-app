@@ -10,13 +10,6 @@ extension ActivityCalendar {
     static func runs(from workouts: [RunWorkout]) -> [Run] {
         workouts.filter(\.countsAsRunning).map { Run(id: $0.id, date: $0.date, meters: $0.distanceMeters) }
     }
-
-    /// All-time runs, no walks or cross-training.
-    static func query() -> Query<RunWorkout, [RunWorkout]> {
-        // Numbers only. The heatmap reads routes after its tap, up to its route limit,
-        // and SwiftData faults those in one run at a time.
-        Query(RunWorkout.allRunsSummaryDescriptor)
-    }
 }
 
 /// One square of the grid.
@@ -72,6 +65,10 @@ private struct CalendarLegend: View {
 /// "Running days" on Progress: the page's period as a grid of days (up to half a year),
 /// the week streak, and a tap on any day to drill the page into it.
 struct ActivityCalendarCard: View {
+    /// The page's runs: all-time, numbers only.
+    let runs: ProgressRuns
+    /// `runs.version`, kept apart so `==` reads only sendable values.
+    private let version: Int
     let runType: ProgressFilter.RunType
     /// Weeks to draw, the current one included.
     let weeks: Int
@@ -81,26 +78,27 @@ struct ActivityCalendarCard: View {
     let onPick: (DateInterval) -> Void
 
     @Environment(AppSettings.self) private var appSettings
-    @Query private var workouts: [RunWorkout]
 
     init(
+        runs: ProgressRuns,
         runType: ProgressFilter.RunType,
         weeks: Int,
         selectedDay: DateInterval?,
         onPick: @escaping (DateInterval) -> Void
     ) {
+        self.runs = runs
+        version = runs.version
         self.runType = runType
         self.weeks = weeks
         self.selectedDay = selectedDay
         self.onPick = onPick
-        _workouts = ActivityCalendar.query()
     }
 
     var body: some View {
-        let runs = ActivityCalendar.runs(
-            from: workouts.filter { runType.includes($0.workoutType.progressRunKind) }
+        let days = ActivityCalendar.runs(
+            from: runs.runs.filter { runType.includes($0.workoutType.progressRunKind) }
         )
-        let grid = ActivityCalendar.weeks(weeks, runs: runs, now: .now, calendar: .current)
+        let grid = ActivityCalendar.weeks(weeks, runs: days, now: .now, calendar: .current)
         let streak = ActivityCalendar.currentWeekStreak(grid)
         let activeDays = grid.reduce(0) { $0 + $1.days.filter { !$0.runIDs.isEmpty }.count }
 
@@ -348,12 +346,15 @@ enum RouteHeatmapLoader {
 /// time waits for a tap: tracing years of routes is a few seconds' work once, and
 /// nothing after that.
 struct RouteHeatmapCard: View {
+    /// The page's runs: all-time, numbers only.
+    let runs: ProgressRuns
+    /// `runs.version`, kept apart so `==` reads only sendable values.
+    private let version: Int
     let periodDays: Int?
     let runType: ProgressFilter.RunType
 
     @Environment(\.modelContext) private var context
     @Environment(AppSettings.self) private var appSettings
-    @Query private var workouts: [RunWorkout]
     @State private var showsMap = false
     @State private var heatmap: RouteHeatmap.Heatmap?
     @State private var preview: UIImage?
@@ -364,10 +365,11 @@ struct RouteHeatmapCard: View {
 
     private static let previewSize = CGSize(width: 360, height: 300)
 
-    init(periodDays: Int?, runType: ProgressFilter.RunType) {
+    init(runs: ProgressRuns, periodDays: Int?, runType: ProgressFilter.RunType) {
+        self.runs = runs
+        version = runs.version
         self.periodDays = periodDays
         self.runType = runType
-        _workouts = ActivityCalendar.query()
     }
 
     var body: some View {
@@ -457,9 +459,9 @@ struct RouteHeatmapCard: View {
                 showsMap = true
             }
         }
-        .task(id: TaskKey(show: showsMap, days: periodDays, type: runType, count: workouts.count)) {
+        .task(id: TaskKey(show: showsMap, days: periodDays, type: runType, version: runs.version)) {
             guard showsMap else { return }
-            let all = RouteHeatmapLoader.keys(from: workouts)
+            let all = RouteHeatmapLoader.keys(from: runs.runs)
             let shown = shownKeys()
             let loaded = await RouteHeatmapLoader.load(all: all, shown: shown, context: context)
             guard loaded != heatmap || preview == nil else { return }
@@ -483,13 +485,13 @@ struct RouteHeatmapCard: View {
         let show: Bool
         let days: Int?
         let type: ProgressFilter.RunType
-        let count: Int
+        let version: Int
     }
 
     /// The outdoor runs the page's period and run type show.
     private func shownKeys() -> [RouteHeatmapCache.Key] {
         let cutoff = periodDays.map { Date.now.addingTimeInterval(-Double($0) * 86_400) } ?? .distantPast
-        return RouteHeatmapLoader.keys(from: workouts.filter {
+        return RouteHeatmapLoader.keys(from: runs.runs.filter {
             $0.date >= cutoff && runType.includes($0.workoutType.progressRunKind)
         })
     }
@@ -507,6 +509,15 @@ struct RouteHeatmapCard: View {
 /// out: it only changes the page's state, which it reads when called.
 extension ActivityCalendarCard: Equatable {
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.runType == rhs.runType && lhs.weeks == rhs.weeks && lhs.selectedDay == rhs.selectedDay
+        lhs.version == rhs.version && lhs.runType == rhs.runType && lhs.weeks == rhs.weeks
+            && lhs.selectedDay == rhs.selectedDay
+    }
+}
+
+/// Compared by what the page hands it, so a pass of the page that changes none of it
+/// doesn't walk every run again.
+extension RouteHeatmapCard: Equatable {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.version == rhs.version && lhs.periodDays == rhs.periodDays && lhs.runType == rhs.runType
     }
 }

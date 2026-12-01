@@ -1,10 +1,12 @@
 import SwiftUI
 import Charts
+import Combine
 import SwiftData
 
 struct ProgressDashboardView: View {
-    /// Every run, oldest first: the filter reaches back to the first run ("All"), so the
-    /// one-year bound this fetch used to have (U9) no longer fits.
+    /// Every session but walks, oldest first, numbers only: the page's one fetch, which
+    /// its cards read too (`ProgressRuns`). The filter reaches back to the first run
+    /// ("All"), so the one-year bound this fetch used to have (U9) no longer fits.
     @Query private var workouts: [RunWorkout]
 
     @Query private var profiles: [UserProfile]
@@ -73,7 +75,7 @@ struct ProgressDashboardView: View {
         // HealthKit queries on walks.
         // Numbers only: the zones read the heart-rate samples of the runs in scope,
         // which SwiftData faults in one run at a time.
-        _workouts = Query(RunWorkout.allRunsSummaryDescriptor)
+        _workouts = Query(ProgressRuns.descriptor)
         _strengthSessions = Query(sort: [SortDescriptor(\StrengthWorkout.date)])
     }
 
@@ -82,8 +84,13 @@ struct ProgressDashboardView: View {
     // body-evaluated properties (D1). What's left here is the range the runner picked
     // and the unit they read it in.
 
-    /// See `PassMemo`.
-    @State private var memo = PassMemo()
+    /// See `ProgressRunLists`.
+    @State private var lists = ProgressRunLists()
+    /// Saves of the store seen while the page is up: part of `ProgressRuns.version`, so
+    /// an edited run is read again.
+    @State private var saves = 0
+
+    private var pageRuns: ProgressRuns { lists.page(workouts, saves: saves) }
 
     private var periodSummary: ProgressPeriodStats.Summary {
         ProgressPeriodStats.summary(for: scopedWorkouts)
@@ -91,7 +98,7 @@ struct ProgressDashboardView: View {
 
     var body: some View {
         // swiftlint:disable:next redundant_discardable_let
-        let _ = memo.reset()
+        let _ = lists.beginPass()
         let dashboard = makeDashboard()
         NavigationStack {
             VStack(spacing: 0) {
@@ -109,7 +116,8 @@ struct ProgressDashboardView: View {
                                 .strideEntrance(progressAppeared)
                             // Where you ran comes right after how much: the heatmap is the
                             // page's picture, not a footnote under every chart.
-                            RouteHeatmapCard(periodDays: period.days, runType: runType)
+                            RouteHeatmapCard(runs: pageRuns, periodDays: period.days, runType: runType)
+                                .equatable()
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger)
                             // The chart and the runs it drills into sit together, so a
                             // tapped bar's runs are right under it.
@@ -139,14 +147,16 @@ struct ProgressDashboardView: View {
                             }
                             vo2MaxTrendChart
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
-                            // These three have their own all-time queries (a record is measured
+                            // These three read the page's all-time runs (a record is measured
                             // against every run ever), and take the filter as parameters.
-                            BestEffortsCard(scope: scopedIDs)
+                            BestEffortsCard(runs: pageRuns, scope: scopedIDs)
                                 .equatable()
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
-                            FitnessFreshnessCard(periodDays: period.days, asOf: fitnessAsOf)
+                            FitnessFreshnessCard(runs: pageRuns, periodDays: period.days, asOf: fitnessAsOf)
+                                .equatable()
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                             ActivityCalendarCard(
+                                runs: pageRuns,
                                 runType: runType,
                                 weeks: runningDaysWeeks,
                                 selectedDay: drill,
@@ -176,6 +186,13 @@ struct ProgressDashboardView: View {
             }
             .background(Color.surfacePrimary)
             .navigationTitle("Progress")
+        }
+        // Any context can save, a background one included: hop to the main queue before
+        // touching state, or the main-actor closure traps.
+        .onReceive(
+            NotificationCenter.default.publisher(for: ModelContext.didSave).receive(on: DispatchQueue.main)
+        ) { _ in
+            saves += 1
         }
         .onChange(of: period) { filterChanged() }
         .onChange(of: runType) { filterChanged() }
@@ -208,15 +225,7 @@ struct ProgressDashboardView: View {
 
     private func makeDashboard(now: Date = .now) -> DashboardSnapshot {
         let calendar = VolumeExplorer.calendar()
-        let runs = typedWorkouts.map {
-            VolumeExplorer.Run(
-                id: $0.id,
-                date: $0.date,
-                meters: $0.distanceMeters,
-                seconds: $0.durationSeconds,
-                climbMeters: $0.elevationGainMeters
-            )
-        }
+        let runs = lists.volumeRuns(pageRuns, runType: runType)
         let start = VolumeExplorer.windowStart(
             period.window, now: now, earliestRun: runs.first?.date, calendar: calendar
         )
@@ -1366,57 +1375,16 @@ extension ProgressDashboardView {
 
 // MARK: - Run lists
 
-/// `ProgressDashboardView`'s three run lists, worked out at most once per pass of `body`.
-///
-/// They were computed properties, and about ten cards and keys read them, so each pass
-/// filtered the whole history (every run's type, then every run's date) ten times over,
-/// reading each value through SwiftData. After a multi-year import that is tens of
-/// thousands of model reads per pass, and opening the page takes several passes (the
-/// entrance animation, the zones and the backfill each change state). `body` empties
-/// this first, so a list is never older than the pass reading it.
-///
-/// Held in `@State` and never observed, so filling it in during `body` is not a state
-/// change.
-@MainActor
-private final class PassMemo {
-    var typed: [RunWorkout]?
-    var filtered: [RunWorkout]?
-    var scoped: [RunWorkout]?
-
-    func reset() {
-        typed = nil
-        filtered = nil
-        scoped = nil
-    }
-}
-
 extension ProgressDashboardView {
-    /// The runs of the picked type, the whole history.
-    private var typedWorkouts: [RunWorkout] {
-        if let typed = memo.typed { return typed }
-        let typed = workouts.filter { $0.countsAsRunning && runType.includes($0.workoutType.progressRunKind) }
-        memo.typed = typed
-        return typed
-    }
-
     /// The runs of the picked type in the picked period: what every chart below reads.
     private var filteredWorkouts: [RunWorkout] {
-        if let filtered = memo.filtered { return filtered }
-        let filtered = period.days.map { ProgressPeriodStats.runs(in: typedWorkouts, withinDays: $0) }
-            ?? typedWorkouts
-        memo.filtered = filtered
-        return filtered
+        lists.filtered(pageRuns, runType: runType, days: period.days)
     }
 
     /// The filtered runs narrowed to the drilled-in week, month or day, if any: what the
     /// zones, best efforts, summary and run list read. The trend charts keep the whole
     /// period and shade the drilled-in stretch instead, so the week reads in context.
     private var scopedWorkouts: [RunWorkout] {
-        if let scoped = memo.scoped { return scoped }
-        let scoped = drill == nil
-            ? filteredWorkouts
-            : filteredWorkouts.filter { ProgressFilter.contains(drill, $0.date) }
-        memo.scoped = scoped
-        return scoped
+        lists.scoped(pageRuns, runType: runType, days: period.days, drill: drill)
     }
 }
