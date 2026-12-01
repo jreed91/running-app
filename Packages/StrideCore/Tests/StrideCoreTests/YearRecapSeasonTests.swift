@@ -31,6 +31,14 @@ struct YearRecapSeasonTests {
         #expect(!YearRecapSeason.isHomeSeason(now: day(2027, 2, 1, hour: 0), calendar: calendar))
     }
 
+    @Test("Home features the recap in December only")
+    func featuredSeason() {
+        #expect(!YearRecapSeason.isFeaturedSeason(now: day(2026, 11, 30, hour: 23), calendar: calendar))
+        #expect(YearRecapSeason.isFeaturedSeason(now: day(2026, 12, 1, hour: 0), calendar: calendar))
+        #expect(YearRecapSeason.isFeaturedSeason(now: day(2026, 12, 31, hour: 23), calendar: calendar))
+        #expect(!YearRecapSeason.isFeaturedSeason(now: day(2027, 1, 1, hour: 0), calendar: calendar))
+    }
+
     @Test("A year's interval runs from 1 January to the next 1 January")
     func interval() {
         let interval = YearRecapSeason.interval(of: 2026, calendar: calendar)
