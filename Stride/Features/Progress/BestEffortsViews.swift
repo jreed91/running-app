@@ -297,3 +297,11 @@ struct RunBestEffortsCard: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// Compared by its scope, so a pass of the page that leaves the scope as it was doesn't
+/// read every run's key again.
+extension BestEffortsCard: Equatable {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.scope == rhs.scope
+    }
+}

@@ -501,3 +501,12 @@ struct RouteHeatmapCard: View {
         return "\(runs) over \(ground) of ground.\(busiest)"
     }
 }
+
+/// Compared by what the page hands it, so a pass of the page that changes none of it
+/// (a chart drag, the zones arriving) doesn't walk every run again. `onPick` is left
+/// out: it only changes the page's state, which it reads when called.
+extension ActivityCalendarCard: Equatable {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.runType == rhs.runType && lhs.weeks == rhs.weeks && lhs.selectedDay == rhs.selectedDay
+    }
+}
