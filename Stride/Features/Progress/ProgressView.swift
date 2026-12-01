@@ -47,6 +47,13 @@ struct ProgressDashboardView: View {
     /// The highest heart-rate sample among the runs in scope, read with `zoneSlices`, so
     /// the card can say when the runner went past the max HR the zones are built on.
     @State private var zonePeakBPM: Double?
+    /// Whether the zones for the current scope are still being read, so the card says
+    /// so instead of "No heart-rate zone data" for the moment it takes.
+    @State private var isLoadingZones = false
+    /// Bumped when the backfill saves new samples, so the zones are read again. The task
+    /// id can't watch the samples themselves: reading them here faults in each run's
+    /// whole row on the main actor.
+    @State private var heartRateRevision = 0
 
     @State private var progressAppeared = false
     @State private var selectedTab: ProgressTab = .stats
@@ -1038,68 +1045,87 @@ struct ProgressDashboardView: View {
     /// `attemptedBackfillIDs`, so a run whose HealthKit source is gone is asked once.
     private func backfillHeartRateSamples() async {
         guard maxHeartRate != nil, !isBackfillingHeartRate else { return }
-        let candidates = HeartRateBackfill.runsNeedingSamples(
-            in: filteredWorkouts,
-            alreadyAttempted: attemptedBackfillIDs
+        let inPeriod = filteredWorkouts
+        let ids = inPeriod.map(\.id)
+        let attempted = attemptedBackfillIDs
+        // Which runs lack samples is read off the main actor: checking it on the page's
+        // runs faulted in and decoded every run's samples before the first paint.
+        let reader = await HeartRateZoneReader.make(for: context.container)
+        let candidates = await reader.backfillCandidates(
+            among: ids,
+            alreadyAttempted: attempted,
+            limit: HeartRateBackfill.maximumRunsPerPass
         )
-        guard !candidates.isEmpty else { return }
+        guard !candidates.isEmpty, !Task.isCancelled, !isBackfillingHeartRate else { return }
 
         isBackfillingHeartRate = true
         defer { isBackfillingHeartRate = false }
 
+        let runsByID = Dictionary(inPeriod.map { ($0.id, $0) }) { first, _ in first }
         var didChange = false
-        for run in candidates {
-            guard let hkID = run.healthKitWorkoutID else { continue }
+        for candidate in candidates {
+            guard let hkID = candidate.healthKitWorkoutID else { continue }
             attemptedBackfillIDs.insert(hkID)
             let samples = await container.healthKitRepository.fetchHeartRateSamples(forWorkoutID: hkID)
-            guard !samples.isEmpty else { continue }
+            guard !samples.isEmpty, let run = runsByID[candidate.id] else { continue }
             run.heartRateSamples = samples
             didChange = true
         }
-        if didChange { context.saveOrLog("backfilled heart-rate samples") }
+        if didChange {
+            context.saveOrLog("backfilled heart-rate samples")
+            heartRateRevision += 1
+        }
     }
 
-    /// Changes when the runs in scope, their heart-rate samples or the max HR change, so
-    /// the zones are worked out again exactly then.
+    /// Changes when the runs in scope or the max HR change, or the backfill adds
+    /// samples, so the zones are worked out again exactly then. Ids only: see
+    /// `heartRateRevision`.
     private var zoneKey: Int {
         var hasher = Hasher()
-        hasher.combine(maxHeartRate)
-        for run in scopedWorkouts {
-            hasher.combine(run.id)
-            hasher.combine(run.heartRateSamplesData?.count ?? 0)
-        }
+        hasher.combine(heartRateRevision)
+        hasher.combine(Self.zoneScopeKey(maxHR: maxHeartRate, ids: scopedWorkouts.map(\.id)))
         return hasher.finalize()
     }
+
+    private static func zoneScopeKey(maxHR: Double?, ids: [UUID]) -> Int {
+        var hasher = Hasher()
+        hasher.combine(maxHR)
+        hasher.combine(ids)
+        return hasher.finalize()
+    }
+
+    /// The last zones worked out, by scope, so coming back to the tab draws them at once
+    /// while they're read again.
+    @MainActor private static var latestZones: (scope: Int, result: PeriodHeartRateZones.Result)?
 
     /// Aggregate time-in-zone across the runs in scope, from each run's persisted HR
     /// samples.
     ///
-    /// This decoded every run's samples on every pass of the page's body, including each
-    /// frame of a drag on any chart. A month of runs hid that; "All" after a five-year
-    /// import held the main thread long enough for the system to kill the app. The
-    /// samples are now read once per scope change and decoded off the main actor.
+    /// Once per scope change, never per body pass (decoding on every pass of a drag
+    /// held "All" long enough for the system to kill the app), and since then with the
+    /// samples read as well as decoded off the main actor (`HeartRateZoneReader`).
     private func loadZoneSlices() async {
         guard let maxHR = maxHeartRate else {
             zoneSlices = []
             zonePeakBPM = nil
+            isLoadingZones = false
             return
         }
-        let inputs = scopedWorkouts.compactMap { run -> (Data, Double)? in
-            run.heartRateSamplesData.map { ($0, run.durationSeconds) }
+        let ids = scopedWorkouts.map(\.id)
+        let scope = Self.zoneScopeKey(maxHR: maxHR, ids: ids)
+        if let latest = Self.latestZones, latest.scope == scope {
+            zoneSlices = latest.result.slices
+            zonePeakBPM = latest.result.peakBPM
+        } else {
+            isLoadingZones = true
         }
-        let result = await Task.detached(priority: .userInitiated) { () -> ([HRZoneSlice], Double?) in
-            var peak: Double?
-            let perRun = inputs.compactMap { data, seconds -> [HRZoneSlice]? in
-                guard let samples = try? JSONDecoder().decode([Double].self, from: data), !samples.isEmpty else {
-                    return nil
-                }
-                if let runPeak = samples.max() { peak = max(peak ?? 0, runPeak) }
-                return HeartRateZoneService.timeInZones(bpmSamples: samples, totalSeconds: seconds, maxHR: maxHR)
-            }
-            return (perRun.isEmpty ? [] : HeartRateZoneService.aggregate(perRun), peak)
-        }.value
-        zoneSlices = result.0
-        zonePeakBPM = result.1
+        let reader = await HeartRateZoneReader.make(for: context.container)
+        let result = await reader.zones(of: ids, maxHR: maxHR)
+        guard !Task.isCancelled else { return }
+        Self.latestZones = (scope, result)
+        zoneSlices = result.slices
+        zonePeakBPM = result.peakBPM
+        isLoadingZones = false
     }
 
     private var heartRateZoneChart: some View {
@@ -1109,7 +1135,7 @@ struct ProgressDashboardView: View {
             if maxHeartRate == nil {
                 emptyDataPlaceholder("Set your max HR in Settings to see heart-rate zones")
             } else if total <= 0 {
-                if isBackfillingHeartRate {
+                if isLoadingZones || isBackfillingHeartRate {
                     // Say what's happening rather than claiming there is no data while
                     // it is being fetched (N25).
                     HStack(spacing: 8) {
