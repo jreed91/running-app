@@ -82,30 +82,16 @@ struct ProgressDashboardView: View {
     // body-evaluated properties (D1). What's left here is the range the runner picked
     // and the unit they read it in.
 
-    /// The runs of the picked type, the whole history.
-    private var typedWorkouts: [RunWorkout] {
-        workouts.filter { $0.countsAsRunning && runType.includes($0.workoutType.progressRunKind) }
-    }
-
-    /// The runs of the picked type in the picked period: what every chart below reads.
-    private var filteredWorkouts: [RunWorkout] {
-        guard let days = period.days else { return typedWorkouts }
-        return ProgressPeriodStats.runs(in: typedWorkouts, withinDays: days)
-    }
-
-    /// The filtered runs narrowed to the drilled-in week, month or day, if any: what the
-    /// zones, best efforts, summary and run list read. The trend charts keep the whole
-    /// period and shade the drilled-in stretch instead, so the week reads in context.
-    private var scopedWorkouts: [RunWorkout] {
-        guard drill != nil else { return filteredWorkouts }
-        return filteredWorkouts.filter { ProgressFilter.contains(drill, $0.date) }
-    }
+    /// See `PassMemo`.
+    @State private var memo = PassMemo()
 
     private var periodSummary: ProgressPeriodStats.Summary {
         ProgressPeriodStats.summary(for: scopedWorkouts)
     }
 
     var body: some View {
+        // swiftlint:disable:next redundant_discardable_let
+        let _ = memo.reset()
         let dashboard = makeDashboard()
         NavigationStack {
             VStack(spacing: 0) {
@@ -156,6 +142,7 @@ struct ProgressDashboardView: View {
                             // These three have their own all-time queries (a record is measured
                             // against every run ever), and take the filter as parameters.
                             BestEffortsCard(scope: scopedIDs)
+                                .equatable()
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                             FitnessFreshnessCard(periodDays: period.days, asOf: fitnessAsOf)
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
@@ -165,6 +152,7 @@ struct ProgressDashboardView: View {
                                 selectedDay: drill,
                                 onPick: pickDay
                             )
+                            .equatable()
                             .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                             if showsStrengthCard {
                                 strengthCard
@@ -680,11 +668,18 @@ struct ProgressDashboardView: View {
     // MARK: - Strength
 
     private var strengthStats: StrengthPeriodStats {
-        StrengthPeriodStats.make(
+        let days = period.days ?? 36_500
+        let now = Date()
+        let start = now.addingTimeInterval(-Double(days) * 86_400)
+        // Dates first, then the sets: `sessionLog` decodes a session's sets and faults in
+        // its plan, and this ran for every session ever logged (every strength workout
+        // Health imported, too) on each pass of the page.
+        return StrengthPeriodStats.make(
             from: strengthSessions
-                .filter { ProgressFilter.contains(drill, $0.date) }
+                .filter { $0.date >= start && $0.date <= now && ProgressFilter.contains(drill, $0.date) }
                 .map { $0.sessionLog(unit: appSettings.unitPreference) },
-            withinDays: period.days ?? 36_500
+            withinDays: days,
+            now: now
         )
     }
 
@@ -1366,5 +1361,62 @@ extension ProgressDashboardView {
                 overflowResolution: .init(x: .fit(to: .chart), y: .disabled),
                 content: label
             )
+    }
+}
+
+// MARK: - Run lists
+
+/// `ProgressDashboardView`'s three run lists, worked out at most once per pass of `body`.
+///
+/// They were computed properties, and about ten cards and keys read them, so each pass
+/// filtered the whole history (every run's type, then every run's date) ten times over,
+/// reading each value through SwiftData. After a multi-year import that is tens of
+/// thousands of model reads per pass, and opening the page takes several passes (the
+/// entrance animation, the zones and the backfill each change state). `body` empties
+/// this first, so a list is never older than the pass reading it.
+///
+/// Held in `@State` and never observed, so filling it in during `body` is not a state
+/// change.
+@MainActor
+private final class PassMemo {
+    var typed: [RunWorkout]?
+    var filtered: [RunWorkout]?
+    var scoped: [RunWorkout]?
+
+    func reset() {
+        typed = nil
+        filtered = nil
+        scoped = nil
+    }
+}
+
+extension ProgressDashboardView {
+    /// The runs of the picked type, the whole history.
+    private var typedWorkouts: [RunWorkout] {
+        if let typed = memo.typed { return typed }
+        let typed = workouts.filter { $0.countsAsRunning && runType.includes($0.workoutType.progressRunKind) }
+        memo.typed = typed
+        return typed
+    }
+
+    /// The runs of the picked type in the picked period: what every chart below reads.
+    private var filteredWorkouts: [RunWorkout] {
+        if let filtered = memo.filtered { return filtered }
+        let filtered = period.days.map { ProgressPeriodStats.runs(in: typedWorkouts, withinDays: $0) }
+            ?? typedWorkouts
+        memo.filtered = filtered
+        return filtered
+    }
+
+    /// The filtered runs narrowed to the drilled-in week, month or day, if any: what the
+    /// zones, best efforts, summary and run list read. The trend charts keep the whole
+    /// period and shade the drilled-in stretch instead, so the week reads in context.
+    private var scopedWorkouts: [RunWorkout] {
+        if let scoped = memo.scoped { return scoped }
+        let scoped = drill == nil
+            ? filteredWorkouts
+            : filteredWorkouts.filter { ProgressFilter.contains(drill, $0.date) }
+        memo.scoped = scoped
+        return scoped
     }
 }
