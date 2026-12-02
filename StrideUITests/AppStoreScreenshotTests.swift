@@ -281,11 +281,22 @@ final class AppStoreScreenshotTests: XCTestCase {
                   screen.intersects(element.frame) else { return nil }
             return element.frame.minY
         }
-        for _ in 0..<20 {
+        for _ in 0..<40 {
             if let minY = top(), minY < screen.minY + screen.height * 0.4 { return true }
-            app.swipeUp(velocity: .slow)
+            scrollUpABit()
         }
         return top() != nil
+    }
+
+    /// Drags the page up by about a third of the screen. Progress builds its cards lazily
+    /// (#561), so a card that one full swipe carries from below the screen to above it
+    /// drops out of the tree unseen; on the iPhone Duo's short outer display that is what
+    /// happened to best efforts. A drag this short always leaves it on screen for a pass.
+    /// At the right edge, in the page margin, so it scrolls rather than scrubs a chart.
+    private func scrollUpABit() {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.7))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.35))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
     /// Back from a breakdown page to the run. The page opens in place with its own Back
