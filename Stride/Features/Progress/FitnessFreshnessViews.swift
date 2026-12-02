@@ -186,7 +186,9 @@ struct FitnessFreshnessCard: View {
             .strideCard()
         }
         .task(id: LoadKey(version: version, maxHeartRate: maxHeartRate)) {
-            let loaded = await FitnessFreshnessData.days(from: runs.all, maxHeartRate: maxHeartRate)
+            let loaded = await ProgressTimings.measure("Progress fitness", detail: "\(runs.all.count) sessions") {
+                await FitnessFreshnessData.days(from: runs.all, maxHeartRate: maxHeartRate)
+            }
             guard !Task.isCancelled else { return }
             FitnessFreshnessData.latest = loaded
             days = loaded

@@ -154,7 +154,9 @@ struct BestEffortsCard: View {
             .strideCard()
         }
         .task(id: BestEffortsLoader.fingerprint(keys)) {
-            efforts = await BestEffortsLoader.load(keys, context: context)
+            efforts = await ProgressTimings.measure("Progress best efforts", detail: "\(keys.count) runs") {
+                await BestEffortsLoader.load(keys, context: context)
+            }
             hasLoaded = true
         }
     }
