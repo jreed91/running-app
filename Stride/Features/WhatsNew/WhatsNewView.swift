@@ -342,11 +342,16 @@ struct ReleaseNotesView: View {
 // MARK: - Formatting
 
 enum ReleaseNotesFormat {
-    /// "10 November 2026" once a release is live; "Coming soon" while it is in TestFlight.
+    /// "10 November 2026" for a release with its date written in; without one, "Coming
+    /// soon" in TestFlight and "Latest" anywhere else. A release's date can only be written
+    /// in after it ships, so the App Store build of a release never carries its own date:
+    /// "Coming soon" there would tell a runner the version they're using isn't out.
     static func dateLine(_ release: Release) -> String {
         guard let components = release.releaseDate,
               let date = Calendar(identifier: .gregorian).date(from: components) else {
-            return String(localized: "Coming soon", comment: "Release notes: a release not yet on the App Store")
+            return BuildEnvironment.isTestFlight
+                ? String(localized: "Coming soon", comment: "Release notes: a release not yet on the App Store")
+                : String(localized: "Latest", comment: "Release notes: the newest release, in the App Store build that carries it")
         }
         return date.formatted(date: .long, time: .omitted)
     }

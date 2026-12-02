@@ -1,0 +1,67 @@
+Stride is a running coach that lives on your iPhone and Apple Watch. Tell it your goal and a recent time, and it builds a training plan around you: easy runs, tempo, intervals and long runs, each with a target pace. As you train, Stride adjusts the plan to how you're actually running.
+
+A PLAN THAT FITS
+• Plans for 5K, 10K, half marathon, marathon, or simply staying fit
+• New to running? Run/walk plans build you to 30 minutes non-stop, then into a 5K
+• New plans start from your recent running in Apple Health
+• Paces update as your fitness improves, with cutback weeks built in
+• Not feeling your best, or away on holiday? Ease off or pause, and Stride brings you back gently
+• Strength sessions with real weights, suggested loads, how-to cues and swaps
+• Build your own workouts: intervals, tempo blocks, pyramids or fartlek, or start from a classic
+
+RUN WITH JUST YOUR WATCH
+• Start today's run in Stride on Apple Watch and leave your phone at home
+• Pace, distance and heart rate zone on your wrist, with a tap at every interval step
+• Spoken splits and steps through your AirPods or the Watch speaker
+• Runs save to Apple Health and tick off your plan
+
+TRAIN WITH FRIENDS
+• Start a group, send the link, and see each other's training weeks
+• Cheer a friend's run, or train for their race too
+• No accounts: groups use iCloud, and routes, heart rate and times of day stay on your phone
+
+EVERY RUN, RECORDED
+• GPS tracking with live pace, distance and splits, indoors or out
+• Spoken splits and workout cues, so your phone can stay in your pocket
+• Live Activity on the Lock Screen and Dynamic Island
+• Weather at the start of every run, and heat advice when it's hot
+• Routes built for you from Apple Maps: loops or out-and-backs from your door
+
+SEE YOUR PROGRESS
+• Progress on one page: filter by period and run type, and drag across any chart for the exact number
+• A heatmap of every route you've run, and the new ground you broke
+• Best efforts for 1K, mile, 5K and more, found inside every run
+• Fitness, fatigue and form from your training load
+• Pace, heart rate and elevation on one timeline for every run
+• Your year in running, as a recap you can share
+
+SHARE IT YOUR WAY
+• Story, post, square and sticker cards for every run
+• A video of your route drawing itself in
+• Privacy zones hide where you start and finish
+
+A COACH IN YOUR POCKET
+• Ask the coach about your training and get answers grounded in your own runs
+• Ask it to change your plan, and it adjusts once you confirm
+• A clear breakdown after every run: what went well and what to try next
+• A readiness check from your heart rate, HRV and sleep
+Coaching uses Apple Intelligence, on your iPhone or on Apple's Private Cloud Compute. Without it, Stride still analyses each run on your phone.
+
+RACE READY
+• Race-day hub with countdown, pacing plan and the forecast for your start time
+• Add your course's GPX and get splits paced for the hills
+• Share your goal race with a friend
+• Race predictions, personal bests and badges
+
+WORKS WITH YOUR APPLE GEAR
+• Imports runs, heart rate and strength workouts from Apple Health, and saves your runs there
+• Stride on Apple Watch records your runs, shows today's session and your week, and planned workouts sync with WorkoutKit
+• Home Screen and Lock Screen widgets
+• Siri and Shortcuts: "What's my run today in Stride?"
+• Apple Music playlists shaped to each workout
+• iCloud sync across your devices
+
+YOURS, PRIVATELY
+No account needed, no ads, no tracking. Your data stays on your iPhone and in your own iCloud. Export everything as spreadsheets and GPX files whenever you like.
+
+Stride gives training guidance, not medical advice. Check with a doctor before starting a new exercise program.

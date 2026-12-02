@@ -84,14 +84,14 @@ enum ReleaseNotes {
 
     // MARK: 2.0
 
-    /// Watch runs are written up (Watch runs, PR 6c). Still a draft until training with
-    /// friends lands: add its feature, then the release date when 2.0 goes live. The
-    /// Watch features have no screenshots here, because `WhatsNewScreenshotTests` captures
-    /// the iPhone; the App Store's Watch set shows them instead.
+    /// The three 2.0 headliners: runs on the Watch alone, training groups with friends and
+    /// workouts the runner builds. The Watch pages have no screenshot here, because
+    /// `WhatsNewScreenshotTests` captures the iPhone; the App Store's Watch set shows them.
+    /// Add the release date once 2.0 is live.
     static let v2point0 = Release(
         version: "2.0",
         releaseDate: nil,
-        headline: "Run with just your Apple Watch.",
+        headline: "Run with just your Watch, train with friends, and build your own workouts.",
         features: [
             ReleaseFeature(
                 id: "watch-runs",
@@ -100,31 +100,45 @@ enum ReleaseNotes {
                 icon: .run
             ),
             ReleaseFeature(
-                id: "watch-steps",
-                title: "Intervals on your wrist",
-                body: "Your Watch walks you through warm-up, reps, recoveries and cool-down, with a tap at each step and your target pace in green when you're on it.",
-                icon: .timer
+                id: "friends",
+                title: "Train with friends",
+                body: "Start a group, send the link, and see each other's training weeks: what was planned and what got done. Cheer a friend's run, or train for their race too. Routes, heart rate and times of day stay on your phone.",
+                icon: .person,
+                hasScreenshot: true
             ),
             ReleaseFeature(
-                id: "watch-cues",
-                title: "Your coach in your ear",
-                body: "Splits and step changes spoken through your AirPods or the Watch speaker, in the same words as on your iPhone.",
-                icon: .music
+                id: "custom-workouts",
+                title: "Build your own workouts",
+                body: "Intervals, tempo blocks, pyramids or fartlek, step by step, or start from a classic. Run one from your iPhone or Watch, swap it onto a plan day, or send it to the Workout app.",
+                icon: .bolt,
+                hasScreenshot: true
+            ),
+            ReleaseFeature(
+                id: "watch-steps",
+                title: "Intervals on your wrist",
+                body: "Your Watch walks you through warm-up, reps, recoveries and cool-down, with a tap at each step and your target pace in green when you're on it. Splits and steps are spoken through your AirPods or the Watch speaker.",
+                icon: .timer
             ),
         ],
         improvements: [
             "Runs on the Watch pause when you stop at a crossing and carry on when you do.",
             "If the Watch restarts mid-run, the run picks up where it left off.",
-            "Water Lock and a low-battery warning while you run.",
+            "Water Lock and a low-battery warning while you run on the Watch.",
+            "Plan tools: Smart Adapt, insights, friends and your workouts in one grid on Plan.",
+            "Your year in running on Home through December.",
+            "Progress opens faster with a long run history.",
         ],
-        fixes: []
+        fixes: [
+            "The week's target counts the full length of interval sessions.",
+            "The heart-rate zones card on Progress reads clearly and says which max heart rate it uses.",
+        ]
     )
 
     // MARK: 1.2
 
     static let v1point2 = Release(
         version: "1.2",
-        releaseDate: nil,
+        releaseDate: DateComponents(year: 2026, month: 11, day: 25),
         headline: "See your running like never before, and share it your way.",
         features: [
             ReleaseFeature(

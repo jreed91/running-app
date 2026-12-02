@@ -121,6 +121,36 @@ final class WhatsNewScreenshotTests: XCTestCase {
         capture("training-break")
     }
 
+    /// 2.0: a training group with friends in it (the demo launch's made-up group).
+    func testCaptureFriends() throws {
+        launchToHome()
+        guard openPlanTool("plan.friendsRow", title: "Train with friends") else { return }
+        let group = app.buttons["friends.group"].firstMatch
+        guard group.waitForExistence(timeout: 10) else {
+            return XCTFail("The demo training group did not load")
+        }
+        group.tap()
+        guard app.navigationBars["Saturday long run crew"].waitForExistence(timeout: 8) else {
+            return XCTFail("The group's page did not open")
+        }
+        capture("friends")
+    }
+
+    /// 2.0: one of the runner's own workouts.
+    func testCaptureCustomWorkouts() throws {
+        launchToHome()
+        guard openPlanTool("plan.myWorkoutsRow", title: "My workouts") else { return }
+        let workout = app.buttons["myWorkouts.workout"].firstMatch
+        guard workout.waitForExistence(timeout: 10) else {
+            return XCTFail("The demo history has no saved workouts")
+        }
+        workout.tap()
+        guard app.buttons["savedWorkout.edit"].waitForExistence(timeout: 8) else {
+            return XCTFail("The workout's page did not open")
+        }
+        capture("custom-workouts")
+    }
+
     /// The sheet itself, for reviewing the layout. Not bundled.
     func testCaptureSheet() throws {
         launchToHome(extraArguments: ["--show-whats-new"])
@@ -178,6 +208,27 @@ final class WhatsNewScreenshotTests: XCTestCase {
         } else {
             XCTFail("No \(name) tab")
         }
+    }
+
+    /// Opens a Plan tools tile's page. Returns whether it opened; fails the test if not.
+    private func openPlanTool(_ identifier: String, title: String) -> Bool {
+        selectTab("Plan")
+        let tile = app.buttons[identifier]
+        guard scrollTo(tile) else {
+            XCTFail("No \(identifier) on Plan")
+            return false
+        }
+        // Clear of the floating tab bar, which would take the tap.
+        if tile.frame.maxY > app.windows.firstMatch.frame.height * 0.8 {
+            app.swipeUp(velocity: .slow)
+            sleep(1)
+        }
+        tile.tap()
+        guard app.navigationBars[title].waitForExistence(timeout: 8) else {
+            XCTFail("\(title) did not open")
+            return false
+        }
+        return true
     }
 
     /// Swipes up until `element` can be tapped. Returns whether it got there.
