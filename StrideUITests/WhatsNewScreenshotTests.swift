@@ -34,91 +34,39 @@ final class WhatsNewScreenshotTests: XCTestCase {
 
     // MARK: - Captures
 
-    /// Progress with its route map drawn, then the map full screen. The heatmap card sits
-    /// near the top of Progress, under the totals.
-    func testCaptureProgressFeatures() throws {
+    // One capture per headline feature of the current release only: the workflow writes
+    // every PNG as `whatsnew-<current version>-<name>`, so a capture for an older
+    // release's feature would only add an unused image set to the app. 1.2's six are in
+    // the catalog already, from before 2.0.
+
+    /// 2.0: a training group with friends in it (the demo launch's made-up group).
+    func testCaptureFriends() throws {
         launchToHome()
-        selectTab("Progress")
-
-        // The card holds the map back until asked, unless it was shown before.
-        let showMap = app.buttons["Show the map"]
-        if showMap.waitForExistence(timeout: 5) {
-            showMap.tap()
+        guard openPlanTool("plan.friendsRow", title: "Train with friends") else { return }
+        let group = app.buttons["friends.group"].firstMatch
+        guard group.waitForExistence(timeout: 10) else {
+            return XCTFail("The demo training group did not load")
         }
-        // Tracing every demo route, then the picture's 1.6 s draw-in.
-        sleep(6)
-        capture("progress")
-
-        let fullScreen = app.buttons["progress.heatmap.fullScreen"]
-        if scrollTo(fullScreen) {
-            fullScreen.tap()
-            sleep(6)
-            capture("heatmap")
-        } else {
-            XCTFail("No heatmap card on Progress")
+        group.tap()
+        guard app.navigationBars["Saturday long run crew"].waitForExistence(timeout: 8) else {
+            return XCTFail("The group's page did not open")
         }
+        capture("friends")
     }
 
-    /// Its own launch: the best efforts card is far down Progress, below the heatmap.
-    func testCaptureBestEfforts() throws {
+    /// 2.0: one of the runner's own workouts.
+    func testCaptureCustomWorkouts() throws {
         launchToHome()
-        selectTab("Progress")
-        let bestEfforts = app.descendants(matching: .any)["progress.bestEfforts"]
-        if scrollTo(bestEfforts) {
-            capture("best-efforts")
-        } else {
-            XCTFail("No best efforts card on Progress")
+        guard openPlanTool("plan.myWorkoutsRow", title: "My workouts") else { return }
+        let workout = app.buttons["myWorkouts.workout"].firstMatch
+        guard workout.waitForExistence(timeout: 10) else {
+            return XCTFail("The demo history has no saved workouts")
         }
-    }
-
-    func testCaptureRunFeatures() throws {
-        launchToHome()
-        selectTab("History")
-        let newestRun = app.buttons["history.run"].firstMatch
-        guard newestRun.waitForExistence(timeout: 10) else {
-            return XCTFail("No run in History")
+        workout.tap()
+        guard app.buttons["savedWorkout.edit"].waitForExistence(timeout: 8) else {
+            return XCTFail("The workout's page did not open")
         }
-        newestRun.tap()
-
-        let analysis = app.buttons["runSummary.breakdown.analysis"]
-        if scrollTo(analysis) {
-            analysis.tap()
-            if app.navigationBars["Run analysis"].waitForExistence(timeout: 8) {
-                capture("run-analysis")
-                app.navigationBars["Run analysis"].buttons.element(boundBy: 0).tap()
-            } else {
-                XCTFail("Run analysis did not open")
-            }
-        } else {
-            XCTFail("The newest run has no Run analysis row")
-        }
-
-        let actions = app.buttons["runSummary.actions"]
-        guard actions.waitForExistence(timeout: 8) else {
-            return XCTFail("No run actions menu")
-        }
-        actions.tap()
-        let share = app.buttons["runSummary.shareCard"].exists
-            ? app.buttons["runSummary.shareCard"]
-            : app.buttons["Share run card"]
-        guard share.waitForExistence(timeout: 5) else {
-            return XCTFail("No Share run card in the actions menu")
-        }
-        share.tap()
-        // The cards render after the studio opens.
-        sleep(3)
-        capture("share-studio")
-    }
-
-    func testCaptureTrainingBreak() throws {
-        launchToHome()
-        selectTab("Plan")
-        let row = app.buttons["plan.trainingBreakRow"]
-        guard scrollTo(row) else {
-            return XCTFail("No 'Not feeling your best?' row on Plan")
-        }
-        row.tap()
-        capture("training-break")
+        capture("custom-workouts")
     }
 
     /// The sheet itself, for reviewing the layout. Not bundled.
@@ -178,6 +126,27 @@ final class WhatsNewScreenshotTests: XCTestCase {
         } else {
             XCTFail("No \(name) tab")
         }
+    }
+
+    /// Opens a Plan tools tile's page. Returns whether it opened; fails the test if not.
+    private func openPlanTool(_ identifier: String, title: String) -> Bool {
+        selectTab("Plan")
+        let tile = app.buttons[identifier]
+        guard scrollTo(tile) else {
+            XCTFail("No \(identifier) on Plan")
+            return false
+        }
+        // Clear of the floating tab bar, which would take the tap.
+        if tile.frame.maxY > app.windows.firstMatch.frame.height * 0.8 {
+            app.swipeUp(velocity: .slow)
+            sleep(1)
+        }
+        tile.tap()
+        guard app.navigationBars[title].waitForExistence(timeout: 8) else {
+            XCTFail("\(title) did not open")
+            return false
+        }
+        return true
     }
 
     /// Swipes up until `element` can be tapped. Returns whether it got there.

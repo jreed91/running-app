@@ -213,11 +213,13 @@ final class AppContainer {
 
     /// Training groups ("Train with friends"): CloudKit zones shared by link, beside the
     /// SwiftData store rather than in it. Offline under test: an unsigned test build has
-    /// no iCloud entitlement, and making a `CKContainer` there traps.
-    let trainingGroups: any TrainingGroupSyncing =
-        UITestingSupport.isEnabled || UITestingSupport.isHostingUnitTests
-            ? OfflineTrainingGroupService()
-            : CloudKitTrainingGroupService()
+    /// no iCloud entitlement, and making a `CKContainer` there traps. A UI test on the demo
+    /// history gets a made-up group of friends instead, for the screenshots.
+    let trainingGroups: any TrainingGroupSyncing = {
+        if UITestingSupport.isEnabled && DemoDataSeed.isEnabled { return DemoTrainingGroupService() }
+        if UITestingSupport.isEnabled || UITestingSupport.isHostingUnitTests { return OfflineTrainingGroupService() }
+        return CloudKitTrainingGroupService()
+    }()
 
     // MARK: Workout Review
 

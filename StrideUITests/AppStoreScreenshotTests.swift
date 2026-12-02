@@ -195,6 +195,60 @@ final class AppStoreScreenshotTests: XCTestCase {
         capture("11-share-studio")
     }
 
+    /// 2.0: a training group with friends in it. The demo launch's group is made up
+    /// (`DemoTrainingGroupService`); a UI-test build has no iCloud.
+    func testCaptureTrainWithFriends() throws {
+        relaunchToHome()
+        guard openPlanTool("plan.friendsRow", title: "Train with friends") else { return }
+        let group = app.buttons["friends.group"].firstMatch
+        guard group.waitForExistence(timeout: 10) else {
+            return XCTFail("The demo training group did not load")
+        }
+        group.tap()
+        guard app.navigationBars["Saturday long run crew"].waitForExistence(timeout: 8) else {
+            return XCTFail("The group's page did not open")
+        }
+        // Publishing this runner's own week first, then the friends' weeks.
+        sleep(2)
+        capture("12-friends")
+    }
+
+    /// 2.0: one of the runner's own workouts, its steps and Start button.
+    func testCaptureCustomWorkout() throws {
+        relaunchToHome()
+        guard openPlanTool("plan.myWorkoutsRow", title: "My workouts") else { return }
+        let workout = app.buttons["myWorkouts.workout"].firstMatch
+        guard workout.waitForExistence(timeout: 10) else {
+            return XCTFail("The demo history has no saved workouts")
+        }
+        workout.tap()
+        guard app.buttons["savedWorkout.edit"].waitForExistence(timeout: 8) else {
+            return XCTFail("The workout's page did not open")
+        }
+        capture("13-custom-workout")
+    }
+
+    /// Opens a Plan tools tile's page. Returns whether it opened; fails the test if not.
+    private func openPlanTool(_ identifier: String, title: String) -> Bool {
+        selectTab("Plan")
+        let tile = app.buttons[identifier]
+        guard scrollTo(tile) else {
+            XCTFail("No \(identifier) on Plan")
+            return false
+        }
+        // Clear of the floating tab bar, which would take the tap.
+        if tile.frame.maxY > app.windows.firstMatch.frame.height * 0.8 {
+            app.swipeUp(velocity: .slow)
+            sleep(1)
+        }
+        tile.tap()
+        guard app.navigationBars[title].waitForExistence(timeout: 8) else {
+            XCTFail("\(title) did not open")
+            return false
+        }
+        return true
+    }
+
     /// A fresh launch on the demo history, through onboarding, to Home.
     private func relaunchToHome() {
         app.terminate()
@@ -227,11 +281,22 @@ final class AppStoreScreenshotTests: XCTestCase {
                   screen.intersects(element.frame) else { return nil }
             return element.frame.minY
         }
-        for _ in 0..<20 {
+        for _ in 0..<40 {
             if let minY = top(), minY < screen.minY + screen.height * 0.4 { return true }
-            app.swipeUp(velocity: .slow)
+            scrollUpABit()
         }
         return top() != nil
+    }
+
+    /// Drags the page up by about a third of the screen. Progress builds its cards lazily
+    /// (#561), so a card that one full swipe carries from below the screen to above it
+    /// drops out of the tree unseen; on the iPhone Duo's short outer display that is what
+    /// happened to best efforts. A drag this short always leaves it on screen for a pass.
+    /// At the right edge, in the page margin, so it scrolls rather than scrubs a chart.
+    private func scrollUpABit() {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.7))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.35))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
     /// Back from a breakdown page to the run. The page opens in place with its own Back

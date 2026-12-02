@@ -115,6 +115,7 @@ struct MyWorkoutsView: View {
         } label: {
             SavedWorkoutRow(workout: workout, unit: unit)
         }
+        .accessibilityIdentifier("myWorkouts.workout")
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {
                 pendingDeletion = workout
