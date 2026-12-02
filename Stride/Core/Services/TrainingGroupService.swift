@@ -119,7 +119,24 @@ final class CloudKitTrainingGroupService: TrainingGroupSyncing {
     func leave(_ group: TrainingGroup) async throws {
         // Deleting the zone ends it for everyone in the owner's private database; in a
         // member's shared database it removes them from the share and leaves the group.
-        _ = try await database(for: group).modifyRecordZones(saving: [], deleting: [zoneID(for: group)])
+        // The batch call only throws when the whole request fails. A zone CloudKit refused
+        // to delete comes back in its result instead, and ignoring that left the group on
+        // the next load as if End group had never been tapped.
+        let id = zoneID(for: group)
+        let (_, deleted) = try await database(for: group).modifyRecordZones(saving: [], deleting: [id])
+        do {
+            _ = try deleted[id]?.get()
+        } catch let error as CKError where error.code == .zoneNotFound || error.code == .userDeletedZone {
+            // Already gone: the owner ended it, or another device left it first.
+        } catch {
+            AppLogger.log("Leaving training group \(group.zoneName) failed: \(error.localizedDescription)", label: "friends", level: .error)
+            // A member can also leave by deleting the share itself from their shared
+            // database. Tried only when the zone delete was refused.
+            guard !group.isOwner else { throw error }
+            let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: id)
+            let (_, deletedShares) = try await container.sharedCloudDatabase.modifyRecords(saving: [], deleting: [shareID])
+            guard (try? deletedShares[shareID]?.get()) != nil else { throw error }
+        }
         AppLogger.log("Left training group \(group.zoneName) (owner: \(group.isOwner))", label: "friends")
     }
 
@@ -158,9 +175,11 @@ final class CloudKitTrainingGroupService: TrainingGroupSyncing {
             do {
                 // `.allKeys` writes over the previous week without fetching it first:
                 // only this phone writes this record, so there is nothing to merge.
-                _ = try await database(for: group).modifyRecords(
+                let (saved, _) = try await database(for: group).modifyRecords(
                     saving: [record], deleting: [], savePolicy: .allKeys
                 )
+                // A per-record failure comes back here, not as a throw.
+                _ = try saved[record.recordID]?.get()
             } catch {
                 AppLogger.log("Publishing week to \(group.zoneName) failed: \(error.localizedDescription)", label: "friends", level: .error)
                 firstError = firstError ?? error
@@ -213,7 +232,9 @@ final class CloudKitTrainingGroupService: TrainingGroupSyncing {
             recordID: CKRecord.ID(recordName: cheer.recordName, zoneID: zoneID(for: group))
         )
         record[TrainingGroupNames.payloadField] = try cheer.encoded() as CKRecordValue
-        _ = try await database(for: group).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+        let (saved, _) = try await database(for: group).modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+        // A per-record failure comes back here, not as a throw.
+        _ = try saved[record.recordID]?.get()
     }
 
     // MARK: Helpers
