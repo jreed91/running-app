@@ -104,7 +104,9 @@ final class ProgressRunLists {
         }
         let version = hasher.finalize()
         let runs = pageSlot.get(version) {
-            ProgressRuns(version: version, all: workouts, runs: workouts.filter(\.countsAsRunning))
+            ProgressTimings.measure("Progress run lists") {
+                ProgressRuns(version: version, all: workouts, runs: workouts.filter(\.countsAsRunning))
+            }
         }
         pass = runs
         return runs

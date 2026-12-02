@@ -99,7 +99,9 @@ struct ProgressDashboardView: View {
     var body: some View {
         // swiftlint:disable:next redundant_discardable_let
         let _ = lists.beginPass()
-        let dashboard = makeDashboard()
+        // swiftlint:disable:next redundant_discardable_let
+        let _ = ProgressTimings.bodyPass()
+        let dashboard = ProgressTimings.measure("Progress dashboard") { makeDashboard() }
         NavigationStack {
             VStack(spacing: 0) {
                 tabPicker
@@ -177,7 +179,10 @@ struct ProgressDashboardView: View {
                         // links and the charts' own gestures sit inside and win over this one.
                         .contentShape(Rectangle())
                         .onTapGesture { clearDrill() }
-                        .task { progressAppeared = true }
+                        .task {
+                            progressAppeared = true
+                            ProgressTimings.firstFrame()
+                        }
                         .task(id: period) { await backfillHeartRateSamples() }
                     }
                 } else {
@@ -194,6 +199,7 @@ struct ProgressDashboardView: View {
         ) { _ in
             saves += 1
         }
+        .onAppear { ProgressTimings.opened(runs: workouts.count, strengthSessions: strengthSessions.count) }
         .onChange(of: period) { filterChanged() }
         .onChange(of: runType) { filterChanged() }
         .onChange(of: selectedTab) {
@@ -677,6 +683,10 @@ struct ProgressDashboardView: View {
     // MARK: - Strength
 
     private var strengthStats: StrengthPeriodStats {
+        ProgressTimings.measure("Progress strength") { makeStrengthStats() }
+    }
+
+    private func makeStrengthStats() -> StrengthPeriodStats {
         let days = period.days ?? 36_500
         let now = Date()
         let start = now.addingTimeInterval(-Double(days) * 86_400)
@@ -1055,11 +1065,13 @@ struct ProgressDashboardView: View {
         // Which runs lack samples is read off the main actor: checking it on the page's
         // runs faulted in and decoded every run's samples before the first paint.
         let reader = await HeartRateZoneReader.make(for: context.container)
-        let candidates = await reader.backfillCandidates(
-            among: ids,
-            alreadyAttempted: attempted,
-            limit: HeartRateBackfill.maximumRunsPerPass
-        )
+        let candidates = await ProgressTimings.measure("Progress backfill check", detail: "\(ids.count) runs") {
+            await reader.backfillCandidates(
+                among: ids,
+                alreadyAttempted: attempted,
+                limit: HeartRateBackfill.maximumRunsPerPass
+            )
+        }
         guard !candidates.isEmpty, !Task.isCancelled, !isBackfillingHeartRate else { return }
 
         isBackfillingHeartRate = true
@@ -1075,6 +1087,7 @@ struct ProgressDashboardView: View {
             run.heartRateSamples = samples
             didChange = true
         }
+        ProgressTimings.log("backfill asked Health for \(candidates.count) runs")
         if didChange {
             context.saveOrLog("backfilled heart-rate samples")
             heartRateRevision += 1
@@ -1124,7 +1137,9 @@ struct ProgressDashboardView: View {
             isLoadingZones = true
         }
         let reader = await HeartRateZoneReader.make(for: context.container)
-        let result = await reader.zones(of: ids, maxHR: maxHR)
+        let result = await ProgressTimings.measure("Progress zones", detail: "\(ids.count) runs") {
+            await reader.zones(of: ids, maxHR: maxHR)
+        }
         guard !Task.isCancelled else { return }
         Self.latestZones = (scope, result)
         zoneSlices = result.slices
