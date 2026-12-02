@@ -112,7 +112,13 @@ struct ProgressDashboardView: View {
                         .padding(.horizontal, AppSpacing.lg)
                         .padding(.bottom, AppSpacing.xs)
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
+                        // Lazy: a card is built and drawn when it scrolls near the screen.
+                        // Timing marks on a phone (1,609 runs) showed the data work done
+                        // by +200 ms, then the main thread blocked ~105 ms at a time for
+                        // the next half second with none of it in the page's own code:
+                        // that is SwiftUI laying out and drawing every card and chart at
+                        // once, most of them below the fold.
+                        LazyVStack(alignment: .leading, spacing: 16) {
                             // One `stagger` step per card, in reading order, capped at six.
                             heroTotals(dashboard)
                                 .strideEntrance(progressAppeared)
