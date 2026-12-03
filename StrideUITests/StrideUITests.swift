@@ -46,19 +46,19 @@ final class StrideUITests: XCTestCase {
 
         tabBar.buttons["Plan"].tap()
         XCTAssertTrue(app.navigationBars["My plan"].waitForExistence(timeout: 5))
-        // By identifier: pace insights is a Plan tools tile that opens its own page, and the weeks
+        // By identifier: race insights is a Plan tools tile that opens its own page, and the weeks
         // header reads "All weeks" once the current week is shown above it.
-        XCTAssertTrue(app.buttons["plan.paceInsightsRow"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["plan.raceInsightsRow"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["plan.weeksHeader"].waitForExistence(timeout: 5))
 
         // The row's page reads Plan's queries, so open it: a lazily built page would read
         // them outside the view's body.
-        let paceRow = app.buttons["plan.paceInsightsRow"]
+        let paceRow = app.buttons["plan.raceInsightsRow"]
         for _ in 0..<5 where !paceRow.isHittable {
             app.swipeUp()
         }
         paceRow.tap()
-        XCTAssertTrue(app.navigationBars["Pace insights"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Race insights"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.state, .runningForeground)
     }
 
