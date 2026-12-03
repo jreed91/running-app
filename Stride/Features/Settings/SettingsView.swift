@@ -35,6 +35,8 @@ struct SettingsView: View {
     /// the foreground, since the place the runner fixes it is the Settings app.
     @State private var notificationsDeniedBySystem = false
     @Environment(\.scenePhase) private var scenePhase
+    /// Rows stack their control under the title at accessibility sizes (`settingsRow`).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var colorScheme
     /// Settings opens as a sheet from Home's profile button (it was a tab).
@@ -968,27 +970,61 @@ struct SettingsView: View {
         title: String,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: AppRadius.xs)
-                    .fill(iconColor.opacity(0.12))
-                    .frame(width: 32, height: 32)
-                StrideIcon(name: icon, size: 16, color: iconColor, strokeWeight: 2.0)
+        // The title never wraps: "Max HR" beside its stepper read "Max / HR" because the
+        // stepper's value is `.fixedSize()` and the title was the part that gave way. At
+        // accessibility text sizes, where the two can't share a line, the control drops
+        // under the title at the trailing edge, like Settings.app. Decided by the text size
+        // rather than `ViewThatFits`: a `Stepper`'s ideal width is wider than it draws, so
+        // `ViewThatFits` stacked Max HR even at the default size.
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    HStack(spacing: 14) {
+                        settingsRowIcon(icon, color: iconColor)
+                        Text(title).font(.bodyRegular)
+                        Spacer(minLength: 0)
+                    }
+                    HStack {
+                        Spacer(minLength: 0)
+                        settingsRowTrailing(trailing)
+                    }
+                }
+            } else {
+                HStack(spacing: 14) {
+                    settingsRowIcon(icon, color: iconColor)
+                    Text(title).font(.bodyRegular)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: AppSpacing.md)
+                    settingsRowTrailing(trailing)
+                }
             }
-            Text(title).font(.bodyRegular).layoutPriority(1)
-            Spacer(minLength: AppSpacing.md)
-            // A trailing control is a value, not prose: hold it to one line so it cannot
-            // grow the row from the inside. `AIProvider.appleOnDevice` ("On-device (Apple
-            // Intelligence)") wrapped to three lines in a `Picker` and drew straight over
-            // this row's own title and the footnote beneath the card. Truncation matches
-            // what Settings.app does with a long picker value — the full text is still
-            // there in the menu, and the footnote below spells the choice out.
-            trailing()
-                .lineLimit(1)
-                .truncationMode(.tail)
         }
         .padding(.horizontal, AppSpacing.lg)
         .padding(.vertical, AppSpacing.md)
+    }
+
+    private func settingsRowIcon(_ icon: StrideIconName, color: Color) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: AppRadius.xs)
+                .fill(color.opacity(0.12))
+                .frame(width: 32, height: 32)
+            StrideIcon(name: icon, size: 16, color: color, strokeWeight: 2.0)
+        }
+    }
+
+    // A trailing control is a value, not prose: hold it to one line so it cannot
+    // grow the row from the inside. `AIProvider.appleOnDevice` ("On-device (Apple
+    // Intelligence)") wrapped to three lines in a `Picker` and drew straight over
+    // this row's own title and the footnote beneath the card. Truncation matches
+    // what Settings.app does with a long picker value — the full text is still
+    // there in the menu, and the footnote below spells the choice out.
+    private func settingsRowTrailing<Trailing: View>(
+        @ViewBuilder _ trailing: () -> Trailing
+    ) -> some View {
+        trailing()
+            .lineLimit(1)
+            .truncationMode(.tail)
     }
 
     /// Where a row's title starts (16 padding + 32 icon tile + 14 gap): footnotes and
