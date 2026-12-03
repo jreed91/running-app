@@ -113,8 +113,13 @@ final class UXCaptureTests: XCTestCase {
         for tab in ["Plan", "History", "Progress"] {
             selectTab(tab)
             sleep(2)
-            captureScrollingScreen(named: "tab-\(tab.lowercased())", screens: tab == "Progress" ? 7 : 3)
+            captureScrollingScreen(named: "tab-\(tab.lowercased())", screens: tab == "Progress" ? 5 : 3)
         }
+
+        // Progress's second tier, a page the tab's own capture never opens.
+        selectTab("Progress")
+        sleep(1)
+        capturePage(from: "progress.moreStats", title: "More stats", named: "progress-more-stats")
 
         capturePlanTools()
         captureSmartAdaptPrompt()

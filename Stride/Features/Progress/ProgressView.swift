@@ -139,25 +139,10 @@ struct ProgressDashboardView: View {
                                 runList
                                     .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 2)
                             }
-                            // Pairs, so on a wide page (iPhone Duo open, in landscape) the charts
-                            // read as a grid with the gap on the fold.
-                            StrideColumns(spacing: 16) {
-                                paceProgressChart
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 3)
-                            } trailing: {
-                                heartRateTrendChart
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 4)
-                            }
-                            StrideColumns(spacing: 16) {
-                                heartRateZoneChart
-                                    .task(id: zoneKey) { await loadZoneSlices() }
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 5)
-                            } trailing: {
-                                elevationTrendChart
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
-                            }
-                            vo2MaxTrendChart
-                                .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
+                            // Easy pace is the one trend on the page itself; heart rate, zones,
+                            // elevation and VDOT are on "More stats" (Impeccable audit F2).
+                            paceProgressChart
+                                .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 3)
                             // These three read the page's all-time runs (a record is measured
                             // against every run ever), and take the filter as parameters.
                             BestEffortsCard(runs: pageRuns, scope: scopedIDs)
@@ -179,8 +164,18 @@ struct ProgressDashboardView: View {
                                 strengthCard
                                     .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                             }
-                            periodSummaryCard
-                                .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
+                            NavigationLink {
+                                moreStatsPage
+                            } label: {
+                                PlanPageRow(
+                                    title: "More stats",
+                                    subtitle: "Heart rate, zones, elevation, VDOT and averages",
+                                    icon: .chart
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("progress.moreStats")
+                            .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                         }
                         .padding()
                         .strideReadableWidth(hasColumns: true)
@@ -1328,52 +1323,6 @@ struct ProgressDashboardView: View {
 
     // MARK: - Period summary card
 
-    private var periodSummaryCard: some View {
-        let summary = periodSummary
-
-        return chartCard("PERIOD SUMMARY") {
-            // Runs and distance are in the hero above; this card carries the averages.
-            LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: AppSpacing.md) {
-                summaryCell(
-                    value: summary.averagePaceSecondsPerKm.map { $0.paceString(unit: appSettings.unitPreference) } ?? "--",
-                    label: "Avg pace"
-                )
-                summaryCell(
-                    value: summary.averageHeartRate.map { "\(Int($0)) bpm" } ?? "--",
-                    label: "Avg heart rate"
-                )
-                summaryCell(
-                    value: summary.averageElevationGainMeters.map { $0.elevationString(unit: appSettings.unitPreference) } ?? "--",
-                    label: "Avg elevation"
-                )
-                summaryCell(
-                    value: summary.averageVDOT.map { String(format: "%.0f", $0) } ?? "--",
-                    label: "Avg VDOT"
-                )
-            }
-        }
-    }
-
-    private func summaryCell(value: String, label: String) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.dsCallout.weight(.bold).monospacedDigit())
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-            Text(label)
-                .font(.dsCaption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(AppSpacing.md)
-        .background(Color.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.sm))
-        // One element per cell, and a "--" placeholder is spoken as such rather than as
-        // a pair of dashes (N18).
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(SpokenMetric.spoken(measurement: value))
-    }
-
     private func emptyDataPlaceholder(_ message: String) -> some View {
         HStack(spacing: 10) {
             StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
@@ -1419,5 +1368,88 @@ extension ProgressDashboardView {
     /// period and shade the drilled-in stretch instead, so the week reads in context.
     private var scopedWorkouts: [RunWorkout] {
         lists.scoped(pageRuns, runType: runType, days: period.days, drill: drill)
+    }
+}
+
+// MARK: - More stats
+
+/// The second tier of the Stats page, and the period averages it opens with. In an
+/// extension to keep the struct's body under SwiftLint's type_body_length.
+extension ProgressDashboardView {
+    private var periodSummaryCard: some View {
+        let summary = periodSummary
+
+        return chartCard("PERIOD SUMMARY") {
+            // Runs and distance are in the hero above; this card carries the averages.
+            LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: AppSpacing.md) {
+                summaryCell(
+                    value: summary.averagePaceSecondsPerKm.map { $0.paceString(unit: appSettings.unitPreference) } ?? "--",
+                    label: "Avg pace"
+                )
+                summaryCell(
+                    value: summary.averageHeartRate.map { "\(Int($0)) bpm" } ?? "--",
+                    label: "Avg heart rate"
+                )
+                summaryCell(
+                    value: summary.averageElevationGainMeters.map { $0.elevationString(unit: appSettings.unitPreference) } ?? "--",
+                    label: "Avg elevation"
+                )
+                summaryCell(
+                    value: summary.averageVDOT.map { String(format: "%.0f", $0) } ?? "--",
+                    label: "Avg VDOT"
+                )
+            }
+        }
+    }
+
+    /// The page's second tier: the trends a runner checks now and then, moved off the
+    /// main page so it ends after a dozen cards fewer (Impeccable audit F2). Same filter,
+    /// named at the top since the chips stay on the page behind.
+    private var moreStatsPage: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                Text("\(period.title) · \(runType.title)")
+                    .strideEyebrow()
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, AppSpacing.xs)
+                periodSummaryCard
+                StrideColumns(spacing: 16) {
+                    heartRateTrendChart
+                } trailing: {
+                    heartRateZoneChart
+                        .task(id: zoneKey) { await loadZoneSlices() }
+                }
+                StrideColumns(spacing: 16) {
+                    elevationTrendChart
+                } trailing: {
+                    vo2MaxTrendChart
+                }
+            }
+            .padding()
+            .strideReadableWidth(hasColumns: true)
+        }
+        .background(Color.surfacePrimary)
+        .navigationTitle("More stats")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func summaryCell(value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.dsCallout.weight(.bold).monospacedDigit())
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+            Text(label)
+                .font(.dsCaption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(AppSpacing.md)
+        .background(Color.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.sm))
+        // One element per cell, and a "--" placeholder is spoken as such rather than as
+        // a pair of dashes (N18).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(SpokenMetric.spoken(measurement: value))
     }
 }
