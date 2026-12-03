@@ -23,7 +23,8 @@ struct ProgressDashboardView: View {
     /// plot flat. 180 and 140 points at the default size.
     @ScaledMetric(relativeTo: .caption) private var mainChartHeight: CGFloat = 180
     @ScaledMetric(relativeTo: .caption) private var trendChartHeight: CGFloat = 140
-    /// The one filter every card follows, pinned at the top of the page.
+    /// The filter every card follows: the period pinned at the top, the run type at the
+    /// top of the scrolling page.
     @State private var period: ProgressFilter.Period = .threeMonths
     @State private var runType: ProgressFilter.RunType = .all
     /// The week, month or day the runner drilled into by tapping a bar. `nil` is the
@@ -106,8 +107,9 @@ struct ProgressDashboardView: View {
             VStack(spacing: 0) {
                 tabPicker
                 if selectedTab == .stats {
-                    // The filter sits right under the tabs, above everything it changes,
-                    // and stays there while the page scrolls under it.
+                    // The period sits right under the tabs, above everything it changes,
+                    // and stays there while the page scrolls under it. The run type is
+                    // the page's first row (`runTypeChips`) and scrolls away.
                     filterBar(dashboard)
                         .padding(.horizontal, AppSpacing.lg)
                         .padding(.bottom, AppSpacing.xs)
@@ -119,6 +121,7 @@ struct ProgressDashboardView: View {
                         // that is SwiftUI laying out and drawing every card and chart at
                         // once, most of them below the fold.
                         LazyVStack(alignment: .leading, spacing: 16) {
+                            runTypeChips
                             // One `stagger` step per card, in reading order, capped at six.
                             heroTotals(dashboard)
                                 .strideEntrance(progressAppeared)
@@ -271,20 +274,6 @@ struct ProgressDashboardView: View {
                 }
                 Spacer(minLength: 0)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: AppSpacing.sm) {
-                    ForEach(ProgressFilter.RunType.allCases, id: \.self) { option in
-                        Button {
-                            withAnimation(AppAnimation.bouncy) { runType = option }
-                        } label: {
-                            Text(option.title)
-                        }
-                        .buttonStyle(.strideChip(selected: runType == option))
-                        .accessibilityAddTraits(runType == option ? [.isButton, .isSelected] : .isButton)
-                    }
-                }
-                .padding(.vertical, AppSpacing.xxs)
-            }
             if let drill {
                 HStack(spacing: AppSpacing.sm) {
                     Button {
@@ -308,6 +297,29 @@ struct ProgressDashboardView: View {
                 .transition(.opacity)
             }
         }
+    }
+
+    /// Run type, as the first row of the scrolling page rather than pinned under the
+    /// period (Impeccable audit F2): three pinned rows of controls took about 150pt above
+    /// every card. The period is what most cards are about, so it stays pinned; the run
+    /// type is set once and scrolls away with the page.
+    private var runTypeChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: AppSpacing.sm) {
+                ForEach(ProgressFilter.RunType.allCases, id: \.self) { option in
+                    Button {
+                        withAnimation(AppAnimation.bouncy) { runType = option }
+                    } label: {
+                        Text(option.title)
+                    }
+                    .buttonStyle(.strideChip(selected: runType == option))
+                    .accessibilityAddTraits(runType == option ? [.isButton, .isSelected] : .isButton)
+                }
+            }
+            .padding(.vertical, AppSpacing.xxs)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Run type")
     }
 
     /// "Week of Nov 16", "October 2026".
