@@ -139,25 +139,10 @@ struct ProgressDashboardView: View {
                                 runList
                                     .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 2)
                             }
-                            // Pairs, so on a wide page (iPhone Duo open, in landscape) the charts
-                            // read as a grid with the gap on the fold.
-                            StrideColumns(spacing: 16) {
-                                paceProgressChart
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 3)
-                            } trailing: {
-                                heartRateTrendChart
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 4)
-                            }
-                            StrideColumns(spacing: 16) {
-                                heartRateZoneChart
-                                    .task(id: zoneKey) { await loadZoneSlices() }
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 5)
-                            } trailing: {
-                                elevationTrendChart
-                                    .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
-                            }
-                            vo2MaxTrendChart
-                                .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
+                            // Easy pace is the one trend on the page itself; heart rate, zones,
+                            // elevation and VDOT are on "More stats" (Impeccable audit F2).
+                            paceProgressChart
+                                .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 3)
                             // These three read the page's all-time runs (a record is measured
                             // against every run ever), and take the filter as parameters.
                             BestEffortsCard(runs: pageRuns, scope: scopedIDs)
@@ -179,8 +164,18 @@ struct ProgressDashboardView: View {
                                 strengthCard
                                     .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                             }
-                            periodSummaryCard
-                                .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
+                            NavigationLink {
+                                moreStatsPage
+                            } label: {
+                                PlanPageRow(
+                                    title: "More stats",
+                                    subtitle: "Heart rate, zones, elevation, VDOT and averages",
+                                    icon: .chart
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("progress.moreStats")
+                            .strideEntrance(progressAppeared, delay: AppAnimation.stagger * 6)
                         }
                         .padding()
                         .strideReadableWidth(hasColumns: true)
@@ -1352,6 +1347,37 @@ struct ProgressDashboardView: View {
                 )
             }
         }
+    }
+
+    /// The page's second tier: the trends a runner checks now and then, moved off the
+    /// main page so it ends after a dozen cards fewer (Impeccable audit F2). Same filter,
+    /// named at the top since the chips stay on the page behind.
+    private var moreStatsPage: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                Text("\(period.title) · \(runType.title)")
+                    .strideEyebrow()
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, AppSpacing.xs)
+                periodSummaryCard
+                StrideColumns(spacing: 16) {
+                    heartRateTrendChart
+                } trailing: {
+                    heartRateZoneChart
+                        .task(id: zoneKey) { await loadZoneSlices() }
+                }
+                StrideColumns(spacing: 16) {
+                    elevationTrendChart
+                } trailing: {
+                    vo2MaxTrendChart
+                }
+            }
+            .padding()
+            .strideReadableWidth(hasColumns: true)
+        }
+        .background(Color.surfacePrimary)
+        .navigationTitle("More stats")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func summaryCell(value: String, label: String) -> some View {
