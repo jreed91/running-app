@@ -122,6 +122,27 @@ public enum PaceCalculatorService {
         return predictedSeconds / (raceDistanceMeters / 1_000)
     }
 
+    /// One point per calendar week: the week's fastest predicted race pace.
+    ///
+    /// A prediction from a single run swings with that run's effort: an easy long run
+    /// predicts a slow race and an interval session a fast one, so one point per run
+    /// zigzags by minutes per mile and a trend fitted to it follows the mix of run types,
+    /// not fitness. The fastest prediction in a week is that week's best evidence of what
+    /// the runner can do, which is what the race chart means to show.
+    /// `predictions` are (date, sec/km) pairs in any order; the result is sorted by week,
+    /// each dated at the start of its week in `calendar`.
+    public static func weeklyBestPredictions(
+        _ predictions: [(date: Date, secondsPerKm: Double)],
+        calendar: Calendar = .current
+    ) -> [(weekStart: Date, secondsPerKm: Double)] {
+        var best: [Date: Double] = [:]
+        for prediction in predictions where prediction.secondsPerKm.isFinite && prediction.secondsPerKm > 0 {
+            guard let week = calendar.dateInterval(of: .weekOfYear, for: prediction.date)?.start else { continue }
+            best[week] = min(best[week] ?? .infinity, prediction.secondsPerKm)
+        }
+        return best.sorted { $0.key < $1.key }.map { (weekStart: $0.key, secondsPerKm: $0.value) }
+    }
+
     /// OLS slope for an array of (x, y) pairs. Returns nil for fewer than 2 points
     /// or zero x-variance. When x is `timeIntervalSinceReferenceDate`, slope is in
     /// y-units per second.

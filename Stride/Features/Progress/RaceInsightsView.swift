@@ -86,22 +86,29 @@ struct RaceInsightsView: View {
     // MARK: - Prediction points
 
     private struct PacePredictionPoint: Identifiable {
-        let id = UUID()
+        /// The week's start. Stable across recomputes, so the selected point's id still
+        /// matches the one drawn (a fresh `UUID()` per compute never did).
+        var id: Date { date }
         let date: Date
         let predictedPaceSecondsPerKm: Double
     }
 
+    /// One point per week, the week's fastest prediction (Impeccable audit F1). One point
+    /// per run zigzagged by minutes per mile, because an easy run predicts a slow race and
+    /// an interval session a fast one, and the trend chip was fitted to that zigzag.
     private var pacePredictionPoints: [PacePredictionPoint] {
         guard let raceDistance = raceDistanceMeters else { return [] }
-        return workouts.compactMap { workout in
+        let perRun: [(date: Date, secondsPerKm: Double)] = workouts.compactMap { workout in
             guard let pace = PaceCalculatorService.predictedRacePaceSecondsPerKm(
                 workoutDistanceMeters: workout.distanceMeters,
                 workoutDurationSeconds: workout.durationSeconds,
                 raceDistanceMeters: raceDistance
             ) else { return nil }
-            return PacePredictionPoint(date: workout.date, predictedPaceSecondsPerKm: pace)
+            return (date: workout.date, secondsPerKm: pace)
         }
-        .sorted { $0.date < $1.date }
+        return PaceCalculatorService.weeklyBestPredictions(perRun).map {
+            PacePredictionPoint(date: $0.weekStart, predictedPaceSecondsPerKm: $0.secondsPerKm)
+        }
     }
 
     private var paceTrend: (label: String, color: Color) {
@@ -293,58 +300,63 @@ struct RaceInsightsView: View {
             if pacePredictionPoints.isEmpty {
                 emptyDataPlaceholder("Log at least 2 runs of 1.5 km+ to see a prediction.")
             } else {
-                Chart {
-                    ForEach(pacePredictionPoints) { point in
-                        LineMark(
-                            x: .value("Date", point.date),
-                            y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
-                        )
-                        .foregroundStyle(.route)
-                        .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                        .interpolationMethod(.catmullRom)
-                        PointMark(
-                            x: .value("Date", point.date),
-                            y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
-                        )
-                        .foregroundStyle(Color.brand)
-                        .symbolSize(
-                            selectedPredictionDate.flatMap { closestPredictionPoint(to: $0) }?.id == point.id ? 80 : 36
-                        )
-                    }
-                    if let selected = selectedPredictionDate,
-                       let point = closestPredictionPoint(to: selected) {
-                        selectionRule(x: .value("Date", point.date)) {
-                            StrideTooltip {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(point.date, format: .dateTime.month(.abbreviated).day())
-                                        .font(.dsCaption2).foregroundStyle(.secondary)
-                                    Text(point.predictedPaceSecondsPerKm.paceString(unit: appSettings.unitPreference))
-                                        .font(.dsCaption).bold()
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    Chart {
+                        ForEach(pacePredictionPoints) { point in
+                            LineMark(
+                                x: .value("Date", point.date),
+                                y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
+                            )
+                            .foregroundStyle(.route)
+                            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                            .interpolationMethod(.catmullRom)
+                            PointMark(
+                                x: .value("Date", point.date),
+                                y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
+                            )
+                            .foregroundStyle(Color.brand)
+                            .symbolSize(
+                                selectedPredictionDate.flatMap { closestPredictionPoint(to: $0) }?.id == point.id ? 80 : 36
+                            )
+                        }
+                        if let selected = selectedPredictionDate,
+                           let point = closestPredictionPoint(to: selected) {
+                            selectionRule(x: .value("Date", point.date)) {
+                                StrideTooltip {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("Week of \(point.date.formatted(.dateTime.month(.abbreviated).day()))")
+                                            .font(.dsCaption2).foregroundStyle(.secondary)
+                                        Text(point.predictedPaceSecondsPerKm.paceString(unit: appSettings.unitPreference))
+                                            .font(.dsCaption).bold()
+                                    }
                                 }
                             }
                         }
                     }
-                }
-                .frame(height: 140)
-                // Reversed so a faster pace sits higher and the line climbs as fitness grows.
-                .chartYScale(domain: .automatic(includesZero: false, reversed: true))
-                .chartYAxis {
-                    AxisMarks { value in
-                        AxisValueLabel {
-                            if let secs = value.as(Double.self) {
-                                Text(secs.paceString(unit: appSettings.unitPreference)
-                                    .replacingOccurrences(of: " \(appSettings.unitPreference.paceLabel)", with: ""))
+                    .frame(height: 140)
+                    // Reversed so a faster pace sits higher and the line climbs as fitness grows.
+                    .chartYScale(domain: .automatic(includesZero: false, reversed: true))
+                    .chartYAxis {
+                        AxisMarks { value in
+                            AxisValueLabel {
+                                if let secs = value.as(Double.self) {
+                                    Text(secs.paceString(unit: appSettings.unitPreference)
+                                        .replacingOccurrences(of: " \(appSettings.unitPreference.paceLabel)", with: ""))
+                                }
                             }
                         }
                     }
-                }
-                .chartXAxis {
-                    AxisMarks(values: .stride(by: .month)) {
-                        AxisValueLabel(format: .dateTime.month(.abbreviated))
+                    .chartXAxis {
+                        AxisMarks(values: .stride(by: .month)) {
+                            AxisValueLabel(format: .dateTime.month(.abbreviated))
+                        }
                     }
+                    .chartXSelection(value: $selectedPredictionDate)
+                    .chartAccessibility("Predicted race pace chart", predictedPaceSeries)
+                    Text("Your fastest prediction each week, so easy runs don't pull the line down.")
+                        .font(.dsCaption)
+                        .foregroundStyle(.secondary)
                 }
-                .chartXSelection(value: $selectedPredictionDate)
-                .chartAccessibility("Predicted race pace chart", predictedPaceSeries)
             }
         }
     }
