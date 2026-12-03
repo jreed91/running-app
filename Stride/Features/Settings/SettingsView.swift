@@ -978,7 +978,9 @@ struct SettingsView: View {
                 Text(title).font(.bodyRegular)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: AppSpacing.md)
+                // `sm`, not `md`: at the default text size "Max HR" with "187 bpm" and its
+                // stepper missed one line by a few points and dropped to the stacked form.
+                Spacer(minLength: AppSpacing.sm)
                 settingsRowTrailing(trailing)
             }
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -987,8 +989,11 @@ struct SettingsView: View {
                     Text(title).font(.bodyRegular)
                     Spacer(minLength: 0)
                 }
-                settingsRowTrailing(trailing)
-                    .padding(.leading, Self.footnoteIndent - AppSpacing.lg)
+                // Under the title, at the trailing edge where the control sits on one line.
+                HStack {
+                    Spacer(minLength: 0)
+                    settingsRowTrailing(trailing)
+                }
             }
         }
         .padding(.horizontal, AppSpacing.lg)
