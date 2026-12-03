@@ -87,10 +87,9 @@ enum ReleaseNotes {
     /// The three 2.0 headliners: runs on the Watch alone, training groups with friends and
     /// workouts the runner builds. The Watch pages have no screenshot here, because
     /// `WhatsNewScreenshotTests` captures the iPhone; the App Store's Watch set shows them.
-    /// Add the release date once 2.0 is live.
     static let v2point0 = Release(
         version: "2.0",
-        releaseDate: nil,
+        releaseDate: DateComponents(year: 2026, month: 12, day: 3),
         headline: "Run with just your Watch, train with friends, and build your own workouts.",
         features: [
             ReleaseFeature(
