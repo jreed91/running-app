@@ -1323,6 +1323,59 @@ struct ProgressDashboardView: View {
 
     // MARK: - Period summary card
 
+    private func emptyDataPlaceholder(_ message: String) -> some View {
+        HStack(spacing: 10) {
+            StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
+            Text(message)
+                .font(.bodyRegular)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 60)
+    }
+}
+
+// MARK: - Chart annotation helpers
+
+extension ProgressDashboardView {
+    @ChartContentBuilder
+    private func selectionRule<X: Plottable, Label: View>(
+        x: PlottableValue<X>,
+        @ViewBuilder label: () -> Label
+    ) -> some ChartContent {
+        // The selected point is "you are here" on the chart, so the rule is the brand's.
+        RuleMark(x: x)
+            .foregroundStyle(Color.brand.opacity(0.55))
+            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 4]))
+            .annotation(
+                position: .top,
+                overflowResolution: .init(x: .fit(to: .chart), y: .disabled),
+                content: label
+            )
+    }
+}
+
+// MARK: - Run lists
+
+extension ProgressDashboardView {
+    /// The runs of the picked type in the picked period: what every chart below reads.
+    private var filteredWorkouts: [RunWorkout] {
+        lists.filtered(pageRuns, runType: runType, days: period.days)
+    }
+
+    /// The filtered runs narrowed to the drilled-in week, month or day, if any: what the
+    /// zones, best efforts, summary and run list read. The trend charts keep the whole
+    /// period and shade the drilled-in stretch instead, so the week reads in context.
+    private var scopedWorkouts: [RunWorkout] {
+        lists.scoped(pageRuns, runType: runType, days: period.days, drill: drill)
+    }
+}
+
+// MARK: - More stats
+
+/// The second tier of the Stats page, and the period averages it opens with. In an
+/// extension to keep the struct's body under SwiftLint's type_body_length.
+extension ProgressDashboardView {
     private var periodSummaryCard: some View {
         let summary = periodSummary
 
@@ -1398,52 +1451,5 @@ struct ProgressDashboardView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(SpokenMetric.spoken(measurement: value))
-    }
-
-    private func emptyDataPlaceholder(_ message: String) -> some View {
-        HStack(spacing: 10) {
-            StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
-            Text(message)
-                .font(.bodyRegular)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 60)
-    }
-}
-
-// MARK: - Chart annotation helpers
-
-extension ProgressDashboardView {
-    @ChartContentBuilder
-    private func selectionRule<X: Plottable, Label: View>(
-        x: PlottableValue<X>,
-        @ViewBuilder label: () -> Label
-    ) -> some ChartContent {
-        // The selected point is "you are here" on the chart, so the rule is the brand's.
-        RuleMark(x: x)
-            .foregroundStyle(Color.brand.opacity(0.55))
-            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 4]))
-            .annotation(
-                position: .top,
-                overflowResolution: .init(x: .fit(to: .chart), y: .disabled),
-                content: label
-            )
-    }
-}
-
-// MARK: - Run lists
-
-extension ProgressDashboardView {
-    /// The runs of the picked type in the picked period: what every chart below reads.
-    private var filteredWorkouts: [RunWorkout] {
-        lists.filtered(pageRuns, runType: runType, days: period.days)
-    }
-
-    /// The filtered runs narrowed to the drilled-in week, month or day, if any: what the
-    /// zones, best efforts, summary and run list read. The trend charts keep the whole
-    /// period and shade the drilled-in stretch instead, so the week reads in context.
-    private var scopedWorkouts: [RunWorkout] {
-        lists.scoped(pageRuns, runType: runType, days: period.days, drill: drill)
     }
 }
