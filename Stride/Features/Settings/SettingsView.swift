@@ -35,6 +35,8 @@ struct SettingsView: View {
     /// the foreground, since the place the runner fixes it is the Settings app.
     @State private var notificationsDeniedBySystem = false
     @Environment(\.scenePhase) private var scenePhase
+    /// Rows stack their control under the title at accessibility sizes (`settingsRow`).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var colorScheme
     /// Settings opens as a sheet from Home's profile button (it was a tab).
@@ -969,29 +971,31 @@ struct SettingsView: View {
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
         // The title never wraps: "Max HR" beside its stepper read "Max / HR" because the
-        // stepper's value is `.fixedSize()` and the title was the part that gave way. When
-        // the title and the control can't share a line (accessibility text sizes), the
-        // control drops under the title instead, like Settings.app.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) {
-                settingsRowIcon(icon, color: iconColor)
-                Text(title).font(.bodyRegular)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                // `sm`, not `md`: at the default text size "Max HR" with "187 bpm" and its
-                // stepper missed one line by a few points and dropped to the stacked form.
-                Spacer(minLength: AppSpacing.sm)
-                settingsRowTrailing(trailing)
-            }
-            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+        // stepper's value is `.fixedSize()` and the title was the part that gave way. At
+        // accessibility text sizes, where the two can't share a line, the control drops
+        // under the title at the trailing edge, like Settings.app. Decided by the text size
+        // rather than `ViewThatFits`: a `Stepper`'s ideal width is wider than it draws, so
+        // `ViewThatFits` stacked Max HR even at the default size.
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    HStack(spacing: 14) {
+                        settingsRowIcon(icon, color: iconColor)
+                        Text(title).font(.bodyRegular)
+                        Spacer(minLength: 0)
+                    }
+                    HStack {
+                        Spacer(minLength: 0)
+                        settingsRowTrailing(trailing)
+                    }
+                }
+            } else {
                 HStack(spacing: 14) {
                     settingsRowIcon(icon, color: iconColor)
                     Text(title).font(.bodyRegular)
-                    Spacer(minLength: 0)
-                }
-                // Under the title, at the trailing edge where the control sits on one line.
-                HStack {
-                    Spacer(minLength: 0)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: AppSpacing.md)
                     settingsRowTrailing(trailing)
                 }
             }
