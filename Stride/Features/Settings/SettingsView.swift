@@ -968,27 +968,54 @@ struct SettingsView: View {
         title: String,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: AppRadius.xs)
-                    .fill(iconColor.opacity(0.12))
-                    .frame(width: 32, height: 32)
-                StrideIcon(name: icon, size: 16, color: iconColor, strokeWeight: 2.0)
+        // The title never wraps: "Max HR" beside its stepper read "Max / HR" because the
+        // stepper's value is `.fixedSize()` and the title was the part that gave way. When
+        // the title and the control can't share a line (accessibility text sizes), the
+        // control drops under the title instead, like Settings.app.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) {
+                settingsRowIcon(icon, color: iconColor)
+                Text(title).font(.bodyRegular)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: AppSpacing.md)
+                settingsRowTrailing(trailing)
             }
-            Text(title).font(.bodyRegular).layoutPriority(1)
-            Spacer(minLength: AppSpacing.md)
-            // A trailing control is a value, not prose: hold it to one line so it cannot
-            // grow the row from the inside. `AIProvider.appleOnDevice` ("On-device (Apple
-            // Intelligence)") wrapped to three lines in a `Picker` and drew straight over
-            // this row's own title and the footnote beneath the card. Truncation matches
-            // what Settings.app does with a long picker value — the full text is still
-            // there in the menu, and the footnote below spells the choice out.
-            trailing()
-                .lineLimit(1)
-                .truncationMode(.tail)
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                HStack(spacing: 14) {
+                    settingsRowIcon(icon, color: iconColor)
+                    Text(title).font(.bodyRegular)
+                    Spacer(minLength: 0)
+                }
+                settingsRowTrailing(trailing)
+                    .padding(.leading, Self.footnoteIndent - AppSpacing.lg)
+            }
         }
         .padding(.horizontal, AppSpacing.lg)
         .padding(.vertical, AppSpacing.md)
+    }
+
+    private func settingsRowIcon(_ icon: StrideIconName, color: Color) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: AppRadius.xs)
+                .fill(color.opacity(0.12))
+                .frame(width: 32, height: 32)
+            StrideIcon(name: icon, size: 16, color: color, strokeWeight: 2.0)
+        }
+    }
+
+    // A trailing control is a value, not prose: hold it to one line so it cannot
+    // grow the row from the inside. `AIProvider.appleOnDevice` ("On-device (Apple
+    // Intelligence)") wrapped to three lines in a `Picker` and drew straight over
+    // this row's own title and the footnote beneath the card. Truncation matches
+    // what Settings.app does with a long picker value — the full text is still
+    // there in the menu, and the footnote below spells the choice out.
+    private func settingsRowTrailing<Trailing: View>(
+        @ViewBuilder _ trailing: () -> Trailing
+    ) -> some View {
+        trailing()
+            .lineLimit(1)
+            .truncationMode(.tail)
     }
 
     /// Where a row's title starts (16 padding + 32 icon tile + 14 gap): footnotes and

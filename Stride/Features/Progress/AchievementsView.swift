@@ -238,8 +238,19 @@ struct AchievementsView: View {
                         .foregroundStyle(Color.brand)
                 } else {
                     // Stride's own lock, as everywhere the set has the glyph.
+                    // Secondary, not faded: at 40% the lock read as disabled grey on grey.
                     StrideIcon(name: .lock, size: badgeCircleSize * 0.42,
-                               color: Color.secondary.opacity(0.4), strokeWeight: 2)
+                               color: Color.secondary, strokeWeight: 2)
+                    // How far along, drawn as the route around the disc, so "28%" is
+                    // something you can see as well as read.
+                    if badge.progress > 0 {
+                        Circle()
+                            .trim(from: 0, to: min(badge.progress, 1))
+                            .stroke(.route, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .frame(width: badgeCircleSize, height: badgeCircleSize)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
 
@@ -253,9 +264,10 @@ struct AchievementsView: View {
                     .font(.dsCaption)
                     .foregroundStyle(Color.success)
             } else {
+                // `.secondary`: `.tertiary` is about 2.4:1 on a card and failed contrast.
                 Text("\(Int(badge.progress * 100))%")
                     .font(.dsCaption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
         }
