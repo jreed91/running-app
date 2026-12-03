@@ -316,7 +316,6 @@ final class UXCaptureTests: XCTestCase {
     /// never shows, and they are where new features have been landing.
     private func capturePlanTools() {
         let tools = [
-            ("plan.paceInsightsRow", "Pace insights", "plan-pace-insights"),
             ("plan.raceInsightsRow", "Race insights", "plan-race-insights"),
             ("plan.friendsRow", "Train with friends", "plan-friends"),
             ("plan.myWorkoutsRow", "My workouts", "plan-my-workouts")

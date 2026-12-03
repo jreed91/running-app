@@ -55,7 +55,7 @@ struct PlanTabView: View {
     @State private var space = PlanSpace()
 
     private enum PlanPage: Hashable {
-        case raceDay, paceInsights, raceInsights, planHistory, friends, myWorkouts
+        case raceDay, raceInsights, planHistory, friends, myWorkouts
     }
 
     /// "Train with friends" pushed in a stack because a group link was just joined.
@@ -98,17 +98,6 @@ struct PlanTabView: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, AppSpacing.xs)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func paceInsightsPage(plan: TrainingPlan) -> some View {
-        ScrollView {
-            PaceInsightsCard(plan: plan, runs: recentWorkouts, profile: profiles.first)
-                .padding()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.surfacePrimary)
-        .navigationTitle("Pace insights")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// Race fitness, predicted pace, zones and trends. It was a tab on Progress; it lives
@@ -226,7 +215,7 @@ struct PlanTabView: View {
                             WeekReviewCard(runs: recentWorkouts)
                         }
 
-                        // Smart Adapt and Pace Insights are both VDOT machinery, and a
+                        // Smart Adapt and Race insights are both VDOT machinery, and a
                         // pregnancy or Start Running plan has no pace targets to insight
                         // about and is not the coach's to rewrite (`AdaptableWorkoutSelector`
                         // already returns nothing for one). Showing a permanently-empty
@@ -270,27 +259,15 @@ struct PlanTabView: View {
                                     Text("Smart Adapt uses AI Coach to rework your remaining workouts. You can switch it off again in Settings.")
                                 }
 
-                                // A value destination, built in this body: the page reads this
-                                // view's `@Query` results, which a closure destination would
-                                // read later, outside the body.
-                                pageLink(to: .paceInsights) {
-                                    paceInsightsPage(plan: plan)
-                                } label: {
-                                    PlanToolTile(
-                                        title: "Pace insights",
-                                        subtitle: "Finish estimate and training paces",
-                                        glyph: .tempo
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("plan.paceInsightsRow")
-
+                                // One page for the race: finish estimate, training paces,
+                                // zones and trends. "Pace insights" was a second tile
+                                // showing the same estimate and paces (Impeccable audit F3).
                                 pageLink(to: .raceInsights) {
                                     raceInsightsPage
                                 } label: {
                                     PlanToolTile(
                                         title: "Race insights",
-                                        subtitle: "Predicted pace, zones and trends",
+                                        subtitle: "Finish estimate, paces and trends",
                                         glyph: .chart
                                     )
                                 }
@@ -424,10 +401,6 @@ struct PlanTabView: View {
             switch openPage {
             case .raceDay:
                 RaceDayHubView()
-            case .paceInsights:
-                if let plan = activePlan {
-                    paceInsightsPage(plan: plan)
-                }
             case .raceInsights:
                 raceInsightsPage
             case .planHistory:
