@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import StrideCore
 
@@ -105,5 +106,33 @@ struct PaceCalculatorTests {
         let paces = PaceCalculatorService.trainingPaces(forVDOT: 45)
         #expect(paces.threshold < paces.marathon)
         #expect(paces.marathon < paces.easyRange.lowerBound)
+    }
+
+    // MARK: Weekly best predictions
+
+    @Test("Weekly best keeps the fastest prediction in each week, in week order")
+    func weeklyBestPredictionsKeepsFastestPerWeek() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        calendar.firstWeekday = 2
+        func day(_ d: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: d, hour: 7))!
+        }
+        // Week of Mon 2 Nov: easy (slow), interval (fast). Week of Mon 9 Nov: one tempo.
+        let points: [(date: Date, secondsPerKm: Double)] = [
+            (day(10), 300),
+            (day(3), 380),
+            (day(5), 290),
+            (day(7), .nan),
+        ]
+        let weekly = PaceCalculatorService.weeklyBestPredictions(points, calendar: calendar)
+        #expect(weekly.count == 2)
+        #expect(weekly.map { $0.secondsPerKm } == [290, 300])
+        #expect(weekly[0].weekStart == calendar.date(from: DateComponents(year: 2026, month: 11, day: 2))!)
+    }
+
+    @Test("Weekly best of nothing is empty")
+    func weeklyBestPredictionsEmpty() {
+        #expect(PaceCalculatorService.weeklyBestPredictions([]).isEmpty)
     }
 }
