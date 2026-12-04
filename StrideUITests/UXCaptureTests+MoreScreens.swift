@@ -134,7 +134,13 @@ extension UXCaptureTests {
             card.tap()
         }
         sleep(3)
-        captureScrollingScreen(named: "year-recap")
+        // The recap is a horizontal pager of cards, not a scrolling page.
+        capture("year-recap-1")
+        for card in 2...8 {
+            app.swipeLeft(velocity: .slow)
+            sleep(1)
+            capture("year-recap-\(card)")
+        }
     }
 
     // MARK: - Progress
@@ -179,6 +185,13 @@ extension UXCaptureTests {
                 continue
             }
             row.tap()
+            // In CI run 47385632420 the second row's tap landed while the list was still
+            // settling from the back navigation and nothing opened; tap again if so.
+            // Done belongs to the Settings root only.
+            sleep(2)
+            if app.buttons["settings.done"].exists, row.isHittable {
+                row.tap()
+            }
             sleep(2)
             captureScrollingScreen(named: name, screens: 2)
             scrollToTop()
