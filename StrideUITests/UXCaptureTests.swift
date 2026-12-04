@@ -124,7 +124,8 @@ final class UXCaptureTests: XCTestCase {
         // Progress's second tier, a page the tab's own capture never opens.
         selectTab("Progress")
         sleep(1)
-        capturePage(from: "progress.moreStats", title: "More stats", named: "progress-more-stats")
+        // At accessibility text sizes the tab is about three times as long.
+        capturePage(from: "progress.moreStats", title: "More stats", named: "progress-more-stats", maxSwipes: 16)
 
         capturePlanTools()
         captureSmartAdaptPrompt()
@@ -270,9 +271,9 @@ final class UXCaptureTests: XCTestCase {
     /// Swipes while the element does not exist yet, too: Plan's tools are a `LazyVGrid`,
     /// so a tile below the fold is not in the accessibility tree until it is scrolled to.
     @discardableResult
-    func scrollIntoView(_ element: XCUIElement) -> Bool {
+    func scrollIntoView(_ element: XCUIElement, maxSwipes: Int = 6) -> Bool {
         let limit = app.frame.height * 0.82
-        for _ in 0..<6 {
+        for _ in 0..<maxSwipes {
             if element.exists, element.isHittable, element.frame.maxY < limit { return true }
             app.swipeUp(velocity: .slow)
             sleep(1)
@@ -282,10 +283,10 @@ final class UXCaptureTests: XCTestCase {
 
     /// Opens a page from `identifier` on the current screen, captures it, and comes back
     /// with the bar's back button.
-    func capturePage(from identifier: String, title: String, named name: String) {
+    func capturePage(from identifier: String, title: String, named name: String, maxSwipes: Int = 6) {
         let row = app.buttons[identifier]
         _ = row.waitForExistence(timeout: 3)
-        if scrollIntoView(row) {
+        if scrollIntoView(row, maxSwipes: maxSwipes) {
             row.tap()
         } else if identifier == "plan.myWorkoutsRow", tapTileBelow("plan.raceInsightsRow") {
             // See `tapTileBelow`.
@@ -425,10 +426,12 @@ final class UXCaptureTests: XCTestCase {
         selectTab("History")
         sleep(1)
         let runs = app.buttons.matching(identifier: "history.run")
-        guard runs.element(boundBy: 0).waitForExistence(timeout: 10), runs.count > 3 else {
+        // The list is lazy: at accessibility text sizes only two or three rows exist
+        // until it scrolls, so take the fourth run or the last one loaded.
+        guard runs.element(boundBy: 0).waitForExistence(timeout: 10), runs.count > 1 else {
             return XCTFail("The demo history has too few runs for an older summary")
         }
-        let older = runs.element(boundBy: 3)
+        let older = runs.element(boundBy: min(3, runs.count - 1))
         guard scrollIntoView(older) else {
             return XCTFail("Could not reach an older run in History")
         }
