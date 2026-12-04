@@ -1379,7 +1379,9 @@ extension ProgressDashboardView {
     private var periodSummaryCard: some View {
         let summary = periodSummary
 
-        return chartCard("PERIOD SUMMARY") {
+        // The filter is this card's own heading: as a separate line above "Period
+        // summary" the page opened with two eyebrows in a row (F11).
+        return chartCard("\(period.title) · \(runType.title)") {
             // Runs and distance are in the hero above; this card carries the averages.
             LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: AppSpacing.md) {
                 summaryCell(
@@ -1408,10 +1410,6 @@ extension ProgressDashboardView {
     private var moreStatsPage: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
-                Text("\(period.title) · \(runType.title)")
-                    .strideEyebrow()
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, AppSpacing.xs)
                 periodSummaryCard
                 StrideColumns(spacing: 16) {
                     heartRateTrendChart

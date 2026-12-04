@@ -12,6 +12,13 @@ struct MainTabView: View {
         !presentation.isPresented && container.workoutTrackerService.isRecording
     }
 
+    /// Room under the end of every scrolling page in the tabs, so the minimized tab bar's
+    /// floating button doesn't sit on the last row: it covered the coach read's "Read the
+    /// full analysis", the Fitness/Fatigue legend and More stats' zones footnote (F8).
+    /// Applied per tab rather than on the `TabView`, so sheets presented from it keep
+    /// their own margins.
+    private static let minimizedBarClearance: CGFloat = 56
+
     var body: some View {
         // `Tab` rather than `.tabItem` — the builder form has been the correct one
         // since iOS 18, well below this app's 27.0 floor, and it is what the newer
@@ -23,15 +30,19 @@ struct MainTabView: View {
         TabView(selection: selectedTab) {
             Tab("Home", systemImage: "house.fill", value: StrideTab.home) {
                 DashboardView()
+                    .contentMargins(.bottom, Self.minimizedBarClearance, for: .scrollContent)
             }
             Tab("Plan", systemImage: "calendar", value: StrideTab.plan) {
                 PlanTabView()
+                    .contentMargins(.bottom, Self.minimizedBarClearance, for: .scrollContent)
             }
             Tab("History", systemImage: "clock.arrow.circlepath", value: StrideTab.history) {
                 HistoryView()
+                    .contentMargins(.bottom, Self.minimizedBarClearance, for: .scrollContent)
             }
             Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: StrideTab.progress) {
                 ProgressDashboardView()
+                    .contentMargins(.bottom, Self.minimizedBarClearance, for: .scrollContent)
             }
             // Settings is not a tab: it opens as a sheet from Home's profile button
             // (`AppNavigation.openSettings()`), leaving four everyday places in the bar.

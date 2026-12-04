@@ -785,24 +785,31 @@ private struct PlanOverviewCard: View {
             // Where the runner is, what they have run, and when it ends. A "0%" in the
             // header counted finished weeks, so in week 2 it sat at 0% beside a non-zero
             // "Completed"; the week number says the same thing without contradicting it.
+            //
+            // Before the start there is no week to be in and nothing run, so "0/8 Week"
+            // and "0.0 mi Completed" said nothing (F9): the plan's length, start and end
+            // instead. "Started" was once hardcoded and reported a future date in the past
+            // tense (S20).
             HStack {
-                OverviewStat(
-                    value: weekPosition,
-                    label: "Week"
-                )
+                if hasStarted {
+                    OverviewStat(value: weekPosition, label: "Week")
+                    Divider().frame(height: 36)
+                    OverviewStat(
+                        value: totalCompletedDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference),
+                        label: "Completed"
+                    )
+                } else {
+                    OverviewStat(value: "\(plan.totalWeeks)", label: "Weeks")
+                    Divider().frame(height: 36)
+                    OverviewStat(
+                        value: plan.startDate.formatted(.dateTime.month(.abbreviated).day()),
+                        label: "Starts"
+                    )
+                }
                 Divider().frame(height: 36)
                 OverviewStat(
-                    value: totalCompletedDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference),
-                    label: "Completed"
-                )
-                Divider().frame(height: 36)
-                // Before the start, the start date: "Started" was once hardcoded and
-                // reported a future date in the past tense (S20). After it, the end, which
-                // is the date a runner plans around.
-                OverviewStat(
-                    value: (hasStarted ? plan.endDate : plan.startDate)
-                        .formatted(.dateTime.month(.abbreviated).day()),
-                    label: hasStarted ? "Ends" : "Starts"
+                    value: plan.endDate.formatted(.dateTime.month(.abbreviated).day()),
+                    label: "Ends"
                 )
             }
         }

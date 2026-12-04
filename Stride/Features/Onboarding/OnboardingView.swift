@@ -746,21 +746,21 @@ struct OnboardingView: View {
             OBEquipmentGrid(selectedEquipment: $selectedEquipment)
 
             VStack(alignment: .leading, spacing: 8) {
-                OBStrengthFocusPicker(focus: $strengthFocus)
-                    .opacity(selectedEquipment.isEmpty ? 0.4 : 1)
-                    .disabled(selectedEquipment.isEmpty)
-
                 // A dimmed section with a pre-checked radio and nothing saying why is the
                 // state this step opens in, since nothing is selected on arrival (S13). The
-                // Plan tab's disabled Smart Adapt card gets this right — it carries its
-                // unlock condition directly beneath it. So does this now.
+                // hint used to sit under the dimmed picker, which on a phone put it behind
+                // the Continue button; above it, it is read before the faded section (F6).
                 if selectedEquipment.isEmpty {
                     Text("Pick your equipment above to choose a focus.")
-                        .font(.dsCaption)
+                        .font(.dsFootnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, AppSpacing.xs)
                         .transition(.opacity)
                 }
+
+                OBStrengthFocusPicker(focus: $strengthFocus)
+                    .opacity(selectedEquipment.isEmpty ? 0.4 : 1)
+                    .disabled(selectedEquipment.isEmpty)
             }
             .adaptiveAnimation(AppAnimation.bouncy, value: selectedEquipment.isEmpty)
         }
