@@ -5,10 +5,13 @@
     python3 scripts/fetch_app_screenshots.py --pr 541
     python3 scripts/fetch_app_screenshots.py --branch main
     python3 scripts/fetch_app_screenshots.py --run 46061511892 --out /tmp/shots
+    python3 scripts/fetch_app_screenshots.py --pr 541 --variant dark        # or large-text
 
 CI's `Test — iOS (screenshots)` job runs `UXCaptureTests`, which walks onboarding, every tab, the Plan
 tools pages, a run summary, Achievements, Settings and the run screen, and uploads the
-shots as the `app-screenshots` artifact. This finds the newest CI run for the PR, branch
+shots as the `app-screenshots` artifact. Two more runners take the same shots on a simulator
+in dark mode (`app-screenshots-dark`) and at a large accessibility text size
+(`app-screenshots-large-text`); `--variant` picks one of those. This finds the newest CI run for the PR, branch
 or run id, downloads that artifact (or, for runs from before it existed, pulls the PNGs
 out of `test-results-ios-capture`, or `test-results-ios` before CI was split), and writes:
 
@@ -47,6 +50,10 @@ def current_branch() -> str:
     ).stdout.strip()
 
 
+def artifact_name(variant: str) -> str:
+    return "app-screenshots" if variant == "light" else f"app-screenshots-{variant}"
+
+
 def find_run(args) -> dict:
     if args.run:
         return gh(f"repos/{REPO}/actions/runs/{args.run}")
@@ -59,17 +66,20 @@ def find_run(args) -> dict:
     # or still in progress has no artifacts yet, so skip to the one before it.
     for run in runs:
         names = {a["name"] for a in gh(f"repos/{REPO}/actions/runs/{run['id']}/artifacts")["artifacts"] if not a["expired"]}
-        if names & {"app-screenshots", *RESULTS}:
+        if artifact_name(args.variant) in names or (args.variant == "light" and names & set(RESULTS)):
             return run
     sys.exit(f"No CI run on {branch} has screenshots yet (checked {len(runs)} runs).")
 
 
-def download(run: dict, out: Path) -> None:
+def download(run: dict, out: Path, variant: str = "light") -> None:
     artifacts = {a["name"]: a for a in gh(f"repos/{REPO}/actions/runs/{run['id']}/artifacts")["artifacts"] if not a["expired"]}
-    if "app-screenshots" in artifacts:
-        blob = gh(f"repos/{REPO}/actions/artifacts/{artifacts['app-screenshots']['id']}/zip", raw=True)
+    name = artifact_name(variant)
+    if name in artifacts:
+        blob = gh(f"repos/{REPO}/actions/artifacts/{artifacts[name]['id']}/zip", raw=True)
         zipfile.ZipFile(io.BytesIO(blob)).extractall(out)
         return
+    if variant != "light":
+        sys.exit(f"Run {run['id']} has no {name} artifact.")
     results = next((name for name in RESULTS if name in artifacts), None)
     if not results:
         sys.exit(f"Run {run['id']} has no screenshots artifact.")
@@ -112,13 +122,17 @@ def main() -> None:
     source.add_argument("--branch")
     source.add_argument("--run", type=int)
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--variant", choices=("light", "dark", "large-text"), default="light",
+        help="which simulator setting's shots to fetch (default: light, default text size)",
+    )
     args = parser.parse_args()
 
     run = find_run(args)
-    out = args.out or Path(tempfile.gettempdir()) / f"app-screenshots-{run['id']}"
+    out = args.out or Path(tempfile.gettempdir()) / f"{artifact_name(args.variant)}-{run['id']}"
     out.mkdir(parents=True, exist_ok=True)
     print(f"Run {run['id']} on {run['head_branch']} @ {run['head_sha'][:7]} ({run['conclusion'] or run['status']})")
-    download(run, out)
+    download(run, out, args.variant)
     shots = sorted(out.glob("*/*.png"))
     sheets = contact_sheets(out)
     print(f"{len(shots)} screenshot(s) in {out}")

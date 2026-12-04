@@ -907,12 +907,21 @@ UI tests use XCTest in `StrideUITests/` and launch with `--uitesting`. `Stride/A
 
 `StrideUITests/UXCaptureTests` walks the app with demo data (onboarding, every tab, each
 Plan tools page, a run summary, Achievements, Settings, the run screen) and screenshots each
-screen. CI runs it on every iOS change and uploads the shots as the `app-screenshots`
-artifact. To look at them, from any machine with `gh` signed in (Linux works):
+screen; `UXCaptureTests+MoreScreens.swift` adds the screens one level further in (workout
+detail, route planner, training break, friends group, strength session, year recap, heatmap,
+Settings pages) and the empty, Start Running and What's New launches. CI runs it on every iOS
+change and uploads the shots as the `app-screenshots` artifact, and runs it again on
+simulators set to dark mode (`app-screenshots-dark`) and to a large accessibility text size
+(`app-screenshots-large-text`). To look at them, from any machine with `gh` signed in (Linux
+works):
 
 ```bash
 python3 scripts/fetch_app_screenshots.py --pr 123      # or --branch main, --run <id>
+python3 scripts/fetch_app_screenshots.py --pr 123 --variant dark   # or large-text
 ```
+
+Not covered by any of them: iPad and iPhone Duo layouts, the Watch app, widgets and Live
+Activities, and Health access denied.
 
 It prints where the PNGs and the contact sheets (`sheet-N.png`, eight screens each) landed.
 Open the sheets first, then a full-size shot for detail. When a change adds or moves a
