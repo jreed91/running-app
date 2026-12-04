@@ -193,12 +193,15 @@ private struct HistoryMonthHero: View {
         VStack(spacing: 2) {
             Text(value)
                 .font(.dsTitle2.monospacedDigit())
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
                 .lineLimit(1)
             Text(label)
                 .font(.captionStrong)
                 .foregroundStyle(.secondary)
         }
+        // Without it, at large text "12.7 mi" and "1h 59m" shrank right up to each
+        // other across the divider.
+        .padding(.horizontal, AppSpacing.xs)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
@@ -649,24 +652,34 @@ struct WorkoutRowView: View {
                            color: displayType.color, strokeWeight: 2.0)
             }
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(workout.displayTitle)
-                    .font(.bodyStrong)
-                HStack(spacing: 4) {
-                    Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
-                        .font(.dsCaption)
-                        .foregroundStyle(.secondary)
-                    if workout.scheduledWorkout != nil {
-                        Image(systemName: "link")
-                            .font(.dsCaption2.weight(.semibold))
-                            .foregroundStyle(.brand)
+            // At accessibility sizes the metrics column squeezed the title into
+            // "Strengt / h Work- / out"; there the metrics go under the title instead.
+            HistoryRowColumns {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(workout.displayTitle)
+                        .font(.bodyStrong)
+                    HStack(spacing: 4) {
+                        Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                            .font(.dsCaption)
+                            .foregroundStyle(.secondary)
+                        if workout.scheduledWorkout != nil {
+                            Image(systemName: "link")
+                                .font(.dsCaption2.weight(.semibold))
+                                .foregroundStyle(.brand)
+                        }
                     }
                 }
+            } metrics: { alignment in
+                metrics(alignment: alignment)
             }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(rowDescription)
+    }
 
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 3) {
+    private func metrics(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 3) {
                 Text(primaryMetric)
                     .font(.dsSubhead.weight(.semibold).monospacedDigit())
                 if let secondaryMetric {
@@ -684,10 +697,33 @@ struct WorkoutRowView: View {
                     .foregroundStyle(.secondary)
                 }
             }
+    }
+}
+
+// MARK: - HistoryRowColumns
+
+/// A History row's title block and its metrics: side by side with the metrics trailing, or
+/// the metrics under the title at accessibility sizes, where side by side left the title a
+/// column a few letters wide.
+struct HistoryRowColumns<Title: View, Metrics: View>: View {
+    @ViewBuilder let title: () -> Title
+    @ViewBuilder let metrics: (HorizontalAlignment) -> Metrics
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                title()
+                metrics(.leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: 14) {
+                title()
+                Spacer()
+                metrics(.trailing)
+            }
         }
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(rowDescription)
     }
 }
 
@@ -736,34 +772,34 @@ struct StrengthWorkoutRowView: View {
                            color: WorkoutType.strength.color, strokeWeight: 2.0)
             }
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .font(.bodyStrong)
-                HStack(spacing: 4) {
-                    Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
-                        .font(.dsCaption)
-                        .foregroundStyle(.secondary)
-                    if workout.scheduledWorkout != nil {
-                        Image(systemName: "link")
-                            .font(.dsCaption2.weight(.semibold))
-                            .foregroundStyle(.brand)
-                    }
-                    if isFromHealth {
-                        StrideIcon(name: .heart, size: 11, color: .destructive, strokeWeight: 2)
+            HistoryRowColumns {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.bodyStrong)
+                    HStack(spacing: 4) {
+                        Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                            .font(.dsCaption)
+                            .foregroundStyle(.secondary)
+                        if workout.scheduledWorkout != nil {
+                            Image(systemName: "link")
+                                .font(.dsCaption2.weight(.semibold))
+                                .foregroundStyle(.brand)
+                        }
+                        if isFromHealth {
+                            StrideIcon(name: .heart, size: 11, color: .destructive, strokeWeight: 2)
+                        }
                     }
                 }
-            }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(durationLabel)
-                    .font(.dsSubhead.weight(.semibold).monospacedDigit())
-                let setCount = workout.completedSets.count
-                if setCount > 0 {
-                    Text("\(setCount) sets")
-                        .font(.dsCaption.weight(.medium).monospacedDigit())
-                        .foregroundStyle(.secondary)
+            } metrics: { alignment in
+                VStack(alignment: alignment, spacing: 3) {
+                    Text(durationLabel)
+                        .font(.dsSubhead.weight(.semibold).monospacedDigit())
+                    let setCount = workout.completedSets.count
+                    if setCount > 0 {
+                        Text("\(setCount) sets")
+                            .font(.dsCaption.weight(.medium).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }

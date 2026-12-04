@@ -29,7 +29,7 @@ struct OBSpecializedPlanCard: View {
                     StrideIcon(name: .heart, size: 22, color: .brand, strokeWeight: 2.2)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    OBTitleTagLayout {
                         Text("Pregnancy").font(.dsSubhead.weight(.semibold))
                         Text("No race target")
                             .font(.dsCaption.weight(.semibold))

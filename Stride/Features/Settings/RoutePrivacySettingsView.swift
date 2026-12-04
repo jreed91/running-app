@@ -14,6 +14,7 @@ struct RoutePrivacySettingsView: View {
     @State private var privacy = RoutePrivacy()
     @State private var hasLoaded = false
     @State private var isAddingPlace = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -56,9 +57,14 @@ struct RoutePrivacySettingsView: View {
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, AppSpacing.xs)
-            HStack {
+            // At accessibility sizes the picker's "First and last 200 m" wraps to four
+            // lines and drew over "Hide"; there the picker goes under the label instead.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+                : AnyLayout(HStackLayout())
+            layout {
                 Text("Hide")
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
                 Picker("Hide start and finish", selection: $privacy.hideEndsMeters) {
                     ForEach(RoutePrivacy.hideEndsOptions, id: \.self) { meters in
                         Text(Self.endsLabel(meters)).tag(meters)
@@ -66,6 +72,7 @@ struct RoutePrivacySettingsView: View {
                 }
                 .labelsHidden()
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .font(.dsBody)
             .padding(.vertical, AppSpacing.sm)
             .padding(.horizontal, AppSpacing.md)

@@ -421,6 +421,21 @@ struct OBShell<Content: View>: View {
         .padding(.horizontal, AppSpacing.xxl)
         .padding(.top, AppSpacing.sm)
         .padding(.bottom, 44)
+        // The inset keeps the last card clear at rest, but content scrolling under the
+        // button showed through it: at large text "Skip strength training" ran into the
+        // Kettlebell and Barbell tiles. A material fading in from the top hides it.
+        .background {
+            Rectangle()
+                .fill(.regularMaterial)
+                .mask(
+                    LinearGradient(
+                        stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.25)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 }
 
@@ -547,7 +562,9 @@ struct OBRaceCard: View {
                     StrideIcon(name: icon, size: 22, color: .brand, strokeWeight: 2.2)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    // Side by side the tag squeezed the title into "Run- / ning" at
+                    // accessibility sizes; there it goes under the title.
+                    OBTitleTagLayout {
                         Text(race.localizedName).font(.dsSubhead.weight(.semibold))
                         Text(distanceLabel)
                             .font(distanceLabelIsMeasurement
@@ -1319,12 +1336,34 @@ private struct WeeklyMileageChart: View {
     }
 }
 
+// MARK: - OBTitleTagLayout
+
+/// A card title with its short tag ("Start Running  Run/walk"): on one baseline, or the tag
+/// under the title at accessibility sizes, where side by side split the title mid-word.
+struct OBTitleTagLayout<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        layout(content)
+    }
+}
+
 // MARK: - OBEquipmentGrid
 
 struct OBEquipmentGrid: View {
     @Binding var selectedEquipment: Set<StrengthEquipment>
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private let columns = [GridItem(.flexible()), GridItem(.flexible())]
+    /// Two columns, or one at accessibility sizes, where two split "Body- / weight".
+    private var columns: [GridItem] {
+        typeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible()), GridItem(.flexible())]
+    }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 10) {
