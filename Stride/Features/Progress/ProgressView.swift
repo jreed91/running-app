@@ -106,7 +106,9 @@ struct ProgressDashboardView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 tabPicker
-                if selectedTab == .stats {
+                if selectedTab == .stats, workouts.isEmpty, strengthSessions.isEmpty {
+                    emptyStats
+                } else if selectedTab == .stats {
                     // The period sits right under the tabs, above everything it changes,
                     // and stays there while the page scrolls under it. The run type is
                     // the page's first row (`runTypeChips`) and scrolls away.
@@ -1368,6 +1370,29 @@ extension ProgressDashboardView {
     /// period and shade the drilled-in stretch instead, so the week reads in context.
     private var scopedWorkouts: [RunWorkout] {
         lists.scoped(pageRuns, runType: runType, days: period.days, drill: drill)
+    }
+}
+
+// MARK: - Empty stats
+
+extension ProgressDashboardView {
+    /// Before the first run. The full page said "Nothing the 3 months before" four times
+    /// over empty charts and filters (F16); History's one message and action reads better.
+    private var emptyStats: some View {
+        StrideEmptyState(
+            "No runs yet",
+            systemImage: "chart.line.uptrend.xyaxis",
+            description: Text("Your distance, pace and records fill in here after your first run.")
+        ) {
+            Button("Start a run") {
+                container.appNavigation.select(.home)
+                container.activeRunPresentation.startOrReopen(
+                    scheduledWorkout: nil,
+                    isRunInProgress: container.workoutTrackerService.isRecording
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

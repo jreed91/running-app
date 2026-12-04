@@ -1132,7 +1132,9 @@ private struct PlanWeekSummaryRow: View {
             reschedule(difference)
         }
         .strideCard()
-        .opacity(isFutureWeek ? 0.65 : 1.0)
+        // Future weeks step back a little. At 0.65 over the "target" line's tertiary
+        // grey, the detail all but vanished in dark mode (F18).
+        .opacity(isFutureWeek ? 0.85 : 1.0)
     }
 
     /// Applies a drop by rewriting `scheduledDate`s — see `WorkoutReorderPlanner` for why
@@ -1251,7 +1253,7 @@ private struct PlanWeekSummaryRow: View {
         } else {
             Text("\(week.targetDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference)) target")
                 .font(.dsCaption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
     }
 }
