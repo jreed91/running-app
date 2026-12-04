@@ -23,7 +23,13 @@ extension UXCaptureTests {
         }
         week.tap()
         sleep(1)
-        let session = app.descendants(matching: .any).matching(identifier: "plan.workout").firstMatch
+        // The rows sit in a reorder container, which in CI run 47385632420 kept their
+        // `plan.workout` identifier out of the accessibility tree. Their session names
+        // are there, so fall back to the first Easy run.
+        var session = app.descendants(matching: .any).matching(identifier: "plan.workout").firstMatch
+        if !session.waitForExistence(timeout: 3) {
+            session = app.staticTexts["Easy"].firstMatch
+        }
         _ = session.waitForExistence(timeout: 5)
         guard scrollIntoView(session) else {
             capture("missing-workout-detail")
