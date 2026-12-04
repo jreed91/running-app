@@ -209,8 +209,8 @@ struct StrengthSummaryView: View {
                     Text("Synced from Apple Health")
                 }
             } else {
-                Image(systemName: "checkmark.seal.fill")
-                    .foregroundStyle(WorkoutType.strength.color)
+                StrideIcon(name: .check, size: 13, color: WorkoutType.strength.color, strokeWeight: 2.2)
+                    .accessibilityHidden(true)
                 Text("Logged in Stride")
             }
         }
