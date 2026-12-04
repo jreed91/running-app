@@ -7,6 +7,8 @@ struct DayOfWeekPicker: View {
     /// Adds this week's day of the month under each day (onboarding's schedule step).
     var showsDates = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     /// The model's indices are Monday-first (0 = Monday … 6 = Sunday, see
     /// `UserProfile.preferredRunDayIndices`); the calendar's symbols are Sunday-first,
     /// so index `i` reads symbol `(i + 1) % 7`. Localized rather than hard-coded English.
@@ -20,7 +22,15 @@ struct DayOfWeekPicker: View {
         HStack(spacing: 6) {
             ForEach(0..<7) { index in
                 DayToggleButton(
-                    label: Self.symbol(Calendar.current.shortWeekdaySymbols, forIndex: index),
+                    // Seven three-letter names don't fit across an iPhone at accessibility
+                    // sizes and truncate to "M…"; one letter does, and VoiceOver still
+                    // says the full name.
+                    label: Self.symbol(
+                        typeSize.isAccessibilitySize
+                            ? Calendar.current.veryShortWeekdaySymbols
+                            : Calendar.current.shortWeekdaySymbols,
+                        forIndex: index
+                    ),
                     accessibilityName: Self.symbol(Calendar.current.weekdaySymbols, forIndex: index),
                     detail: showsDates
                         ? "\(Calendar.current.component(.day, from: weekStart.adding(days: index)))"
@@ -60,7 +70,7 @@ struct DayToggleButton: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 52)
+            .frame(minHeight: 52)
             // On is the route with `onFill` (white on orange is 2.8:1); off is a card.
             .foregroundStyle(isOn ? Color.onFill : Color.primary)
             .background {

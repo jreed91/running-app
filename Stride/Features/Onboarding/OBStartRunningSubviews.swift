@@ -23,7 +23,9 @@ struct OBStartRunningPlanCard: View {
                     StrideIcon(name: .walk, size: 22, color: .brand, strokeWeight: 2.2)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    // Side by side the tag squeezed the title into "Run- / ning" at
+                    // accessibility sizes; there it goes under the title.
+                    OBTitleTagLayout {
                         Text("Start Running").font(.dsSubhead.weight(.semibold))
                         Text("Run/walk")
                             .font(.dsCaption.weight(.semibold))
