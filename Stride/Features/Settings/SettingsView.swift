@@ -303,7 +303,7 @@ struct SettingsView: View {
                         }
                     }
             }
-            footnote(Text("An evening nudge when a streak or your plan is slipping, and a Sunday recap. At most one a day."))
+            footnote(Text("When a streak or your plan slips, and a Sunday recap. At most one a day."))
             rowDivider
             settingsRow(icon: .flame, iconColor: .warning, title: "Heat adaptation") {
                 Toggle("Heat adaptation", isOn: Bindable(appSettings).heatAdaptationEnabled)
@@ -326,7 +326,7 @@ struct SettingsView: View {
                         }
                     }
             }
-            footnote(Text("When tomorrow looks hot or humid enough to matter, asks the evening before whether to ease the session."))
+            footnote(Text("Offers to ease tomorrow's session when it will be hot or humid."))
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -405,7 +405,7 @@ struct SettingsView: View {
                     .labelsHidden()
                     .tint(.brand)
             }
-            footnote(Text("Reads out each \(appSettings.unitPreference.distanceLabel) and its pace. Music ducks while it speaks."))
+            footnote(Text("Each \(appSettings.unitPreference.distanceLabel) and its pace, out loud."))
             rowDivider
             // Off until asked, like Spoken Splits above: it talks over the runner's music.
             settingsRow(icon: .tempo, iconColor: .brand, title: "Spoken workout steps") {
@@ -414,7 +414,7 @@ struct SettingsView: View {
                     .tint(.brand)
                     .accessibilityIdentifier("settings.spokenWorkoutSteps")
             }
-            footnote(Text("Calls out each rep, recovery and cool-down in interval and tempo sessions, with a heads-up before each ends."))
+            footnote(Text("Each rep, recovery and cool-down in a structured session."))
         }
     }
 
@@ -432,7 +432,6 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
             .accessibilityIdentifier("settings.strengthTraining")
-            footnote(Text("The equipment you have and what your strength sessions focus on."))
 
             rowDivider
             NavigationLink {
@@ -444,7 +443,7 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
-            footnote(Text("Apple Music playlists shaped like the session: calmer for the warm-up and cool-down, harder through the work."))
+            footnote(Text("Apple Music playlists shaped like each session."))
 
             rowDivider
             NavigationLink {
@@ -457,7 +456,7 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
             .accessibilityIdentifier("settings.routePrivacy")
-            footnote(Text("Hides the start and finish of runs, and places like home, on run cards and GPX files you share."))
+            footnote(Text("What to hide on runs you share."))
 
             rowDivider
             NavigationLink {
@@ -469,7 +468,6 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
-            footnote(Text("Tracks how far each pair has gone and warns you when one is nearly worn out."))
 
             rowDivider
             settingsRow(icon: .location, iconColor: .brand, title: "Routing key") {
@@ -660,7 +658,7 @@ struct SettingsView: View {
                     .tint(.brand)
                     .accessibilityIdentifier("settings.importWalks")
             }
-            footnote(Text("Adds walks from Apple Health to your history. They stay out of your mileage, pace, records and streaks."))
+            footnote(Text("From Apple Health. Walks don't count toward mileage, pace or records."))
 
             rowDivider
             Button {
@@ -1178,8 +1176,7 @@ struct SettingsView: View {
     private var bodyMassFootnote: String {
         String(
             localized: """
-            Used to work out your fuelling amounts. Read from Apple Health when it has \
-            your weight — what you type here applies now and until Health next supplies one.
+            For fuelling amounts. Apple Health's weight replaces this when it has a newer one.
             """,
             comment: "Settings footnote under the weight field"
         )
