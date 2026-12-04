@@ -12,8 +12,13 @@ import XCTest
 /// xcodebuild test -scheme Stride -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
 ///   -only-testing:StrideUITests/UXCaptureTests
 /// ```
-/// CI runs it with the other UI tests and uploads every shot as the `app-screenshots`
-/// artifact; `scripts/fetch_app_screenshots.py` downloads them for a PR or branch.
+/// CI runs it on its own runner and uploads every shot as the `app-screenshots` artifact,
+/// then runs it twice more on simulators set to dark mode and to a large accessibility
+/// text size (`app-screenshots-dark`, `app-screenshots-large-text`);
+/// `scripts/fetch_app_screenshots.py` downloads them for a PR or branch.
+///
+/// `UXCaptureTests+MoreScreens.swift` holds the screens one level further in (workout
+/// detail, route planning, strength, heatmap, settings pages) and the empty states.
 ///
 /// Screenshots land as attachments in the resulting `.xcresult`. To get loose PNGs
 /// instead — easier to flip through, and diffable between runs — point `UX_CAPTURE_DIR`
@@ -23,7 +28,7 @@ import XCTest
 /// ```
 final class UXCaptureTests: XCTestCase {
 
-    private var app: XCUIApplication!
+    var app: XCUIApplication!
     private var shotIndex = 0
 
     /// Set `UX_CAPTURE_DIR` to also write loose PNGs there. Unset, shots are attachments
@@ -59,7 +64,7 @@ final class UXCaptureTests: XCTestCase {
 
     // MARK: - Capture
 
-    private func capture(_ name: String) {
+    func capture(_ name: String) {
         shotIndex += 1
         let filename = String(format: "%02d-%@", shotIndex, name)
         let data = XCUIScreen.main.screenshot().pngRepresentation
@@ -85,12 +90,12 @@ final class UXCaptureTests: XCTestCase {
         "Home": 0.178, "Plan": 0.391, "History": 0.604, "Progress": 0.817
     ]
 
-    private func scrollToTop() {
+    func scrollToTop() {
         for _ in 0..<4 { app.swipeDown(velocity: .fast) }
         sleep(1)
     }
 
-    private func selectTab(_ name: String) {
+    func selectTab(_ name: String) {
         guard let dx = Self.tabOffsets[name] else {
             return XCTFail("Unknown tab \(name)")
         }
@@ -183,7 +188,7 @@ final class UXCaptureTests: XCTestCase {
     }
 
     /// Onboarding with every default, for a pass that has already captured it once.
-    private func skipOnboarding() {
+    func skipOnboarding(expectHome: Bool = true) {
         let getStarted = app.buttons["onboarding.getStarted"]
         XCTAssertTrue(getStarted.waitForExistence(timeout: 15), "Onboarding never appeared")
         getStarted.tap()
@@ -195,6 +200,7 @@ final class UXCaptureTests: XCTestCase {
         if skipPermissions.waitForExistence(timeout: 8) { skipPermissions.tap() }
         let startTraining = app.buttons["onboarding.startTraining"]
         if startTraining.waitForExistence(timeout: 8) { startTraining.tap() }
+        guard expectHome else { return }
         XCTAssertTrue(
             app.buttons["dashboard.startFreeRun"].waitForExistence(timeout: 20),
             "Never reached Home"
@@ -246,7 +252,7 @@ final class UXCaptureTests: XCTestCase {
     /// `screens` is how many screenfuls to take; past three the middle ones are numbered.
     /// Progress gets more, because its lower cards (best efforts, fitness and freshness)
     /// never made it into a three-shot pass.
-    private func captureScrollingScreen(named name: String, screens: Int = 3) {
+    func captureScrollingScreen(named name: String, screens: Int = 3) {
         capture("\(name)-top")
         for page in 1..<max(screens, 2) {
             app.swipeUp(velocity: .slow)
@@ -264,7 +270,7 @@ final class UXCaptureTests: XCTestCase {
     /// Swipes while the element does not exist yet, too: Plan's tools are a `LazyVGrid`,
     /// so a tile below the fold is not in the accessibility tree until it is scrolled to.
     @discardableResult
-    private func scrollIntoView(_ element: XCUIElement) -> Bool {
+    func scrollIntoView(_ element: XCUIElement) -> Bool {
         let limit = app.frame.height * 0.82
         for _ in 0..<6 {
             if element.exists, element.isHittable, element.frame.maxY < limit { return true }
@@ -276,7 +282,7 @@ final class UXCaptureTests: XCTestCase {
 
     /// Opens a page from `identifier` on the current screen, captures it, and comes back
     /// with the bar's back button.
-    private func capturePage(from identifier: String, title: String, named name: String) {
+    func capturePage(from identifier: String, title: String, named name: String) {
         let row = app.buttons[identifier]
         _ = row.waitForExistence(timeout: 3)
         if scrollIntoView(row) {

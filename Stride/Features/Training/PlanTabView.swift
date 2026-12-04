@@ -1090,6 +1090,7 @@ private struct PlanWeekSummaryRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityIdentifier("plan.weekRow")
 
             if isExpanded {
                 Divider()
@@ -1115,6 +1116,7 @@ private struct PlanWeekSummaryRow: View {
                         .contentShape(Rectangle())
                         .onTapGesture { onSelectWorkout(workout) }
                         .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("plan.workout")
                 }
                 .reorderable()
             }

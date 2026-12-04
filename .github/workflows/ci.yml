@@ -160,6 +160,21 @@ jobs:
             title: screenshots
             only: StrideUITests/UXCaptureTests
             bundle: ui
+          # The same walk on a simulator set to dark mode, and on one set to a large
+          # accessibility text size, so a design review can check both without anyone
+          # driving a simulator. Same tests, same names; only the simulator differs.
+          - shard: capture-dark
+            title: screenshots, dark mode
+            only: StrideUITests/UXCaptureTests
+            bundle: ui
+            appearance: dark
+            artifact: app-screenshots-dark
+          - shard: capture-large-text
+            title: screenshots, large text
+            only: StrideUITests/UXCaptureTests
+            bundle: ui
+            content_size: accessibility-large
+            artifact: app-screenshots-large-text
     # Deliberately NOT `needs: lint`. Lint gating tests bought nothing — a lint
     # failure and a test failure are independent facts about the same commit, and
     # both are wanted on the first run rather than one after the other — while
@@ -229,6 +244,16 @@ jobs:
           echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
           # Boot is best-effort: the simulator may already be in Booted state.
           xcrun simctl boot "$UDID" || true
+          # The screenshot variants: the simulator's own settings, which the app follows
+          # like any user's phone. Needs a booted device.
+          if [[ -n "${{ matrix.appearance }}" ]]; then
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl ui "$UDID" appearance "${{ matrix.appearance }}"
+          fi
+          if [[ -n "${{ matrix.content_size }}" ]]; then
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl ui "$UDID" content_size "${{ matrix.content_size }}"
+          fi
 
       - name: Build for testing
         id: build
@@ -397,8 +422,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           # The screenshot walk's shots keep the name scripts/fetch_app_screenshots.py
-          # looks for; the UI tests runner only has failure shots.
-          name: ${{ matrix.shard == 'capture' && 'app-screenshots' || format('screenshots-{0}', matrix.shard) }}
+          # looks for (`--variant dark|large-text` for the other two); the UI tests runner
+          # only has failure shots.
+          name: ${{ matrix.artifact || (matrix.shard == 'capture' && 'app-screenshots') || format('screenshots-{0}', matrix.shard) }}
           path: AppScreenshots/
           if-no-files-found: ignore
           retention-days: 14
