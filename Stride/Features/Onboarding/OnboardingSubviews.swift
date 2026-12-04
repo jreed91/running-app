@@ -1243,14 +1243,21 @@ private struct OBSummaryStat: View {
 
     var body: some View {
         VStack(spacing: 6) {
+            // One line each: at accessibility sizes "PROJECTED" hyphenated and the
+            // time wrapped to "26:2 / 3".
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(value)
                 .font(.dsTitle2.monospacedDigit())
                 .kerning(-0.5)
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
+        .padding(.horizontal, AppSpacing.xs)
         .frame(maxWidth: .infinity)
     }
 }
@@ -1307,6 +1314,9 @@ private struct WeeklyMileageChart: View {
                         Text("W\(bar.n)")
                             .font(.dsCaption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(.secondary)
+                            // Shrinks instead of truncating to "…" at accessibility sizes.
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                     }
                     .frame(maxWidth: .infinity)
                 }
