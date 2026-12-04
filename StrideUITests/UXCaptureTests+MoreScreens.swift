@@ -23,17 +23,13 @@ extension UXCaptureTests {
         }
         week.tap()
         sleep(1)
-        // The rows sit in a reorder container, which in CI run 47385632420 kept their
-        // `plan.workout` identifier out of the accessibility tree. Their session names
-        // are there, so fall back to the first Easy run.
-        var session = app.descendants(matching: .any).matching(identifier: "plan.workout").firstMatch
-        if !session.waitForExistence(timeout: 3) {
-            session = app.staticTexts["Easy"].firstMatch
-        }
-        _ = session.waitForExistence(timeout: 5)
-        guard scrollIntoView(session) else {
+        // The week opens with its first session under the navigation bar, where it is
+        // not hittable, and `scrollIntoView` only scrolls down the page. Take the first
+        // session row that sits fully on screen instead (CI runs 47385632420, 47393422403).
+        guard let session = firstOnScreen(identifier: "plan.workout")
+            ?? firstOnScreen(label: "Easy") else {
             capture("missing-workout-detail")
-            return XCTFail("The expanded week shows no sessions")
+            return XCTFail("The expanded week shows no sessions on screen")
         }
         session.tap()
         let planRoute = app.buttons["workoutDetail.planRoute"]
@@ -272,6 +268,23 @@ extension UXCaptureTests {
     }
 
     // MARK: - Helpers
+
+    /// The first element matching `identifier` or `label` that is hittable and clear of
+    /// the navigation bar and the floating tab bar.
+    func firstOnScreen(identifier: String? = nil, label: String? = nil) -> XCUIElement? {
+        let query = identifier.map { app.descendants(matching: .any).matching(identifier: $0) }
+            ?? app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label ?? ""))
+        _ = query.firstMatch.waitForExistence(timeout: 5)
+        let top = app.frame.height * 0.15
+        let bottom = app.frame.height * 0.82
+        for index in 0..<min(query.count, 20) {
+            let element = query.element(boundBy: index)
+            if element.isHittable, element.frame.minY > top, element.frame.maxY < bottom {
+                return element
+            }
+        }
+        return nil
+    }
 
     func relaunch(_ arguments: [String]) {
         app.terminate()
