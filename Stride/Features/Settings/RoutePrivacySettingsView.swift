@@ -104,24 +104,36 @@ struct RoutePrivacySettingsView: View {
                         .padding(.bottom, AppSpacing.sm)
                 }
                 ForEach($privacy.places) { $place in
-                    HStack(spacing: AppSpacing.sm) {
-                        StrideIcon(name: .lock, size: 18, color: .brand)
-                        Text(place.name)
-                            .font(.dsBody)
-                            .lineLimit(1)
-                        Spacer()
-                        Picker("Radius for \(place.name)", selection: $place.radiusMeters) {
-                            ForEach(RoutePrivacy.radiusOptions, id: \.self) { meters in
-                                Text("\(Int(meters)) m").tag(meters)
+                    // The same squeeze as "Hide" above: name, radius and Remove in one
+                    // row leave the name a few letters at accessibility sizes, so there
+                    // the radius and Remove go on a second line.
+                    let stacked = typeSize.isAccessibilitySize
+                    let row = stacked
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xs))
+                        : AnyLayout(HStackLayout(spacing: AppSpacing.sm))
+                    row {
+                        HStack(spacing: AppSpacing.sm) {
+                            StrideIcon(name: .lock, size: 18, color: .brand)
+                            Text(place.name)
+                                .font(.dsBody)
+                                .lineLimit(stacked ? 2 : 1)
+                        }
+                        if !stacked { Spacer() }
+                        HStack(spacing: AppSpacing.sm) {
+                            Picker("Radius for \(place.name)", selection: $place.radiusMeters) {
+                                ForEach(RoutePrivacy.radiusOptions, id: \.self) { meters in
+                                    Text("\(Int(meters)) m").tag(meters)
+                                }
                             }
+                            .labelsHidden()
+                            Button("Remove") {
+                                privacy.places.removeAll { $0.id == place.id }
+                            }
+                            .buttonStyle(.strideButton(.quiet, compact: true, fullWidth: false))
+                            .accessibilityLabel("Remove \(place.name)")
                         }
-                        .labelsHidden()
-                        Button("Remove") {
-                            privacy.places.removeAll { $0.id == place.id }
-                        }
-                        .buttonStyle(.strideButton(.quiet, compact: true, fullWidth: false))
-                        .accessibilityLabel("Remove \(place.name)")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, AppSpacing.sm)
                     Divider()
                 }
