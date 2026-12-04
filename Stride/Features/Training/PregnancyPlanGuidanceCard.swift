@@ -75,9 +75,8 @@ struct PregnancyPlanGuidanceCard: View {
 
     private func header(_ guidance: PregnancyPlanService.WeekGuidance) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "heart.text.square")
-                .font(.dsTitle2)
-                .foregroundStyle(.brandText)
+            StrideIcon(name: .heart, size: 22, color: .brandText, strokeWeight: 2)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(guidance.trimester.localizedName)
                     .font(.dsHeadline.weight(.bold))

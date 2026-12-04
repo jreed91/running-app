@@ -47,9 +47,8 @@ struct PlanReplayEntryCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.dsFootnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                StrideIcon(name: .chevronRight, size: 13, color: .secondary.opacity(0.6), strokeWeight: 2)
+                    .accessibilityHidden(true)
             }
             .padding(AppSpacing.lg)
             .strideCard(cornerRadius: AppRadius.md)
