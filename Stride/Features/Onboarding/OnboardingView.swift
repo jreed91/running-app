@@ -725,7 +725,10 @@ struct OnboardingView: View {
                         .font(.dsFootnote)
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Text("\(selectedDays.count)")
+                    // Start Running keeps three spread-out days whatever is picked, as the
+                    // subtitle says; showing the picked count (4) contradicted it and the
+                    // summary that follows (F15).
+                    Text("\(isStartRunningPlan ? startRunningDaysPerWeek : selectedDays.count)")
                         .font(.dsTitle3.weight(.bold).monospacedDigit())
                         .foregroundStyle(.brandText)
                 }

@@ -1071,10 +1071,14 @@ private struct PlanWeekSummaryRow: View {
                             Text("\(completedWorkouts)/\(totalWorkouts) workouts")
                                 .font(.dsCaption)
                                 .foregroundStyle(.secondary)
-                            Text("·")
-                                .font(.dsCaption)
-                                .foregroundStyle(.tertiary)
-                            distanceLabel
+                            // Start Running sessions are set in minutes, not distance, so
+                            // a mile target contradicted the plan's own rules (F17).
+                            if week.plan?.isStartRunningPlan != true {
+                                Text("·")
+                                    .font(.dsCaption)
+                                    .foregroundStyle(.tertiary)
+                                distanceLabel
+                            }
                         }
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
