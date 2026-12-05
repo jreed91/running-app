@@ -1246,11 +1246,16 @@ private struct OBSummaryStat: View {
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(value)
                 .font(.dsTitle2.monospacedDigit())
                 .kerning(-0.5)
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
+        .padding(.horizontal, AppSpacing.xs)
         .frame(maxWidth: .infinity)
     }
 }
@@ -1277,8 +1282,6 @@ private struct WeeklyMileageChart: View {
     private func barHeight(_ miles: Int) -> CGFloat {
         max(6, CGFloat(miles) / CGFloat(peakMiles) * 72)
     }
-
-
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1307,6 +1310,8 @@ private struct WeeklyMileageChart: View {
                         Text("W\(bar.n)")
                             .font(.dsCaption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                     }
                     .frame(maxWidth: .infinity)
                 }

@@ -198,6 +198,9 @@ private struct HistoryMonthHero: View {
             Text(label)
                 .font(.captionStrong)
                 .foregroundStyle(.secondary)
+                // One line: at accessibility sizes "Distance" hyphenated to "Dis-tance".
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
         // Without it, at large text "12.7 mi" and "1h 59m" shrank right up to each
         // other across the divider.
