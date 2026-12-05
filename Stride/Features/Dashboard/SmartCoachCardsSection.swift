@@ -94,7 +94,7 @@ private struct PrimaryCoachCardView: View {
     private func derivationLine(_ derivation: String) -> some View {
         Text(verbatim: derivation)
             .font(.dsCaption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .monospacedDigit()
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, AppSpacing.xxs)
