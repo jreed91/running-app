@@ -89,9 +89,7 @@ struct RecapStoryPager<Empty: View>: View {
             Button {
                 dismiss()
             } label: {
-                Image(systemName: "xmark")
-                    .font(.dsSubhead.weight(.bold))
-                    .foregroundStyle(Color.onInk)
+                StrideIcon(name: .close, size: 15, color: .onInk, strokeWeight: 2.4)
                     .frame(width: 36, height: 36)
                     .background(Color.onInk.opacity(0.12), in: Circle())
             }
