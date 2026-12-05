@@ -175,6 +175,17 @@ jobs:
             bundle: ui
             content_size: accessibility-large
             artifact: app-screenshots-large-text
+          # The same walk on iPhone Duo (the foldable), opened to its inner display:
+          # regular width, where History and Plan become split views and Home, Progress
+          # and run detail go two-column. Best effort: if the Duo won't open, the shots
+          # are the closed outer display, a small phone, which is still worth seeing.
+          - shard: capture-duo
+            title: screenshots, iPhone Duo
+            only: StrideUITests/UXCaptureTests
+            bundle: ui
+            simulator: iPhone Duo
+            duo_open: true
+            artifact: app-screenshots-duo
     # Deliberately NOT `needs: lint`. Lint gating tests bought nothing — a lint
     # failure and a test failure are independent facts about the same commit, and
     # both are wanted on the first run rather than one after the other — while
@@ -209,6 +220,8 @@ jobs:
 
       - name: Boot simulator
         run: |
+          # A shard can name its own device (the iPhone Duo shard); the rest use the pin.
+          SIMULATOR="${{ matrix.simulator || env.SIMULATOR }}"
           # Prefer the pinned iOS runtime, but fall back to any available iOS
           # runtime that hosts the named device so a runner-image bump (e.g.
           # iOS 27.0 -> 27.1) does not fail the pipeline.
@@ -254,6 +267,30 @@ jobs:
             xcrun simctl bootstatus "$UDID" -b
             xcrun simctl ui "$UDID" content_size "${{ matrix.content_size }}"
           fi
+
+      # iPhone Duo boots closed and Apple has no simctl or XCTest way to open it, so
+      # duoctl (the community tool app-store-screenshots.yml already pins) opens it.
+      # duoctl reads the simulator's display, which only exists once Simulator.app shows
+      # the device: on run 46941076094 it found "no display is active" without it.
+      - name: Open the iPhone Duo
+        if: matrix.duo_open
+        continue-on-error: true
+        env:
+          DUOCTL_SHA: c6ff3e961a9858fb061907448e702d7d1617dc4a
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          open -a Simulator --args -CurrentDeviceUDID "$SIMULATOR_UDID"
+          sleep 15
+          git clone --quiet https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
+          git -C "$RUNNER_TEMP/duoctl" checkout --quiet "$DUOCTL_SHA"
+          DUOCTL="$RUNNER_TEMP/duoctl/bin/duoctl"
+          export DUOCTL_UDID="$SIMULATOR_UDID"
+          "$DUOCTL" open --duration 1.5
+          "$DUOCTL" rotate portrait
+          sleep 3
+          STATE=$("$DUOCTL" state); echo "$STATE"
+          [[ $(jq -r .activeScreen <<<"$STATE") == inner ]] \
+            || { echo "::warning::The Duo didn't open; these shots are the outer display."; exit 1; }
 
       - name: Build for testing
         id: build

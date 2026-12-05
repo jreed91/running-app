@@ -5,13 +5,14 @@
     python3 scripts/fetch_app_screenshots.py --pr 541
     python3 scripts/fetch_app_screenshots.py --branch main
     python3 scripts/fetch_app_screenshots.py --run 46061511892 --out /tmp/shots
-    python3 scripts/fetch_app_screenshots.py --pr 541 --variant dark        # or large-text
+    python3 scripts/fetch_app_screenshots.py --pr 541 --variant dark        # or large-text, duo
 
 CI's `Test — iOS (screenshots)` job runs `UXCaptureTests`, which walks onboarding, every tab, the Plan
 tools pages, a run summary, Achievements, Settings and the run screen, and uploads the
 shots as the `app-screenshots` artifact. Two more runners take the same shots on a simulator
 in dark mode (`app-screenshots-dark`) and at a large accessibility text size
-(`app-screenshots-large-text`); `--variant` picks one of those. This finds the newest CI run for the PR, branch
+(`app-screenshots-large-text`), and one more on an opened iPhone Duo (`app-screenshots-duo`);
+`--variant` picks one of those. This finds the newest CI run for the PR, branch
 or run id, downloads that artifact (or, for runs from before it existed, pulls the PNGs
 out of `test-results-ios-capture`, or `test-results-ios` before CI was split), and writes:
 
@@ -123,7 +124,7 @@ def main() -> None:
     source.add_argument("--run", type=int)
     parser.add_argument("--out", type=Path)
     parser.add_argument(
-        "--variant", choices=("light", "dark", "large-text"), default="light",
+        "--variant", choices=("light", "dark", "large-text", "duo"), default="light",
         help="which simulator setting's shots to fetch (default: light, default text size)",
     )
     args = parser.parse_args()
