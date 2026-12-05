@@ -157,6 +157,15 @@ struct PlanTabView: View {
         }
     }
 
+    /// Once the plan's last day has passed, its replay leads: the moment a runner is
+    /// proudest of the plan is when they'll share it.
+    @ViewBuilder
+    private func planReplayEntry(for plan: TrainingPlan) -> some View {
+        if PlanReplay.isAvailable(endDate: plan.endDate, isPregnancyPlan: plan.isPregnancyPlan) {
+            PlanReplayEntryCard(plan: plan)
+        }
+    }
+
     /// The plan: the whole tab in a stack, the leading column beside a session.
     private var planPage: some View {
         Group {
@@ -169,28 +178,32 @@ struct PlanTabView: View {
                         // which only carries it once the race is close (A10).
                         let racePlan = raceDayPlan(for: plan)
                         if let racePlan {
-                            pageLink(to: .raceDay) {
-                                RaceDayHubView()
-                            } label: {
-                                RaceCountdownCard(
-                                    racePlan: racePlan,
-                                    unit: appSettings.unitPreference
-                                )
+                            // The race and the plan side by side when the page is wide
+                            // enough (a phone in landscape), rather than two cards
+                            // stretched across it (Impeccable adapt A1). One column is the
+                            // same order as always.
+                            StrideColumns(spacing: AppSpacing.xl) {
+                                pageLink(to: .raceDay) {
+                                    RaceDayHubView()
+                                } label: {
+                                    RaceCountdownCard(
+                                        racePlan: racePlan,
+                                        unit: appSettings.unitPreference
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                planReplayEntry(for: plan)
+                            } trailing: {
+                                // Below the race: the countdown is the screen's hero and
+                                // leads it, and this card is the progress. The countdown
+                                // already names the race and its goal, so the overview
+                                // then only says what the plan is.
+                                PlanOverviewCard(plan: plan, isHero: false)
                             }
-                            .buttonStyle(.plain)
+                        } else {
+                            planReplayEntry(for: plan)
+                            PlanOverviewCard(plan: plan, isHero: true)
                         }
-
-                        // Once the plan's last day has passed, its replay leads: the
-                        // moment a runner is proudest of the plan is when they'll share it.
-                        if PlanReplay.isAvailable(endDate: plan.endDate, isPregnancyPlan: plan.isPregnancyPlan) {
-                            PlanReplayEntryCard(plan: plan)
-                        }
-
-                        // Below the race: when there is one, the countdown is the
-                        // screen's hero and leads it, and this card is the progress.
-                        // The countdown already names the race and its goal, so the overview
-                        // then only says what the plan is.
-                        PlanOverviewCard(plan: plan, isHero: racePlan == nil)
 
                         // Ill, injured or away: ease off or pause, then ease back in. Once
                         // a break is set this is its status, with "I'm back" and "Undo".
@@ -329,7 +342,10 @@ struct PlanTabView: View {
                         }
                     }
                     .padding()
-                    .strideReadableWidth()
+                    // Room for the race and plan columns. The rest of the page grows
+                    // with it, but only a phone in landscape is wider than the
+                    // one-column cap, and only by a few dozen points.
+                    .strideReadableWidth(hasColumns: true)
                 }
             } else {
                 StrideEmptyState(
