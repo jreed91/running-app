@@ -62,7 +62,7 @@ struct RaceBriefingCard: View {
                 .accessibilityHidden(true)
             Text("Written by Apple Intelligence")
                 .font(.dsCaption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .padding(.top, AppSpacing.xs)
     }

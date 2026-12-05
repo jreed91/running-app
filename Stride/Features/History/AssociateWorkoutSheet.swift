@@ -85,7 +85,7 @@ private struct ScheduledWorkoutPickerRow: View {
                 if let plan = scheduled.week?.plan {
                     Text(plan.displayTitle)
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
 

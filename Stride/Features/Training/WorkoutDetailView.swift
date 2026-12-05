@@ -562,7 +562,7 @@ struct ExerciseRow: View {
             if let notes = exercise.notes {
                 Text(notes)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
