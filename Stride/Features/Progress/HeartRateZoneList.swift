@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Time in heart-rate zones on Progress: one row per zone, hardest first, with the
-/// zone's name, time and share, and the share as a bar under it.
+/// zone's name, time and share, and the share as a bar under it. Times are totals over
+/// the period ("19h 38m"), not clock readings like "19:37:59".
 ///
 /// This was a Swift Charts bar chart over a categorical Z1–Z5 axis, which drew its labels
 /// on the gridlines (struck through) and each bar half a row off its label, then repeated
@@ -35,7 +36,7 @@ struct HeartRateZoneList: View {
                 Circle().fill(slice.zone.color).frame(width: 9, height: 9)
                 Text(slice.zone.displayTitle).font(.dsCaption)
                 Spacer()
-                Text(slice.seconds.durationString).font(.dsCaption).monospacedDigit()
+                Text(slice.seconds.totalTimeString).font(.dsCaption).monospacedDigit()
                 Text("\(percent)%")
                     .font(.dsCaption2).foregroundStyle(.secondary)
                     .frame(minWidth: 38, alignment: .trailing)
@@ -55,7 +56,7 @@ struct HeartRateZoneList: View {
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(slice.zone.displayTitle), \(slice.seconds.durationString), \(percent) percent"))
+        .accessibilityLabel(Text("\(slice.zone.displayTitle), \(slice.seconds.totalTimeString), \(percent) percent"))
     }
 
     /// Where the max HR behind the zones comes from, so a lopsided split can be read

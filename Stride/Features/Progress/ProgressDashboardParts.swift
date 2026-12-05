@@ -26,8 +26,7 @@ struct VolumeUnits {
         case .distance:
             return base.distanceString(unit: unit)
         case .time:
-            let minutes = Int((base / 60).rounded())
-            return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+            return base.totalTimeString
         case .runs:
             let count = base.rounded()
             if count == base { return count == 1 ? String(localized: "1 run") : String(localized: "\(Int(count)) runs") }

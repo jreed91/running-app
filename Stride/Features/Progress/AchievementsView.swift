@@ -143,7 +143,8 @@ struct AchievementsView: View {
                 }
                 Text(streakSubtitle(streak))
                     .font(.dsCaption)
-                    .foregroundStyle(.tertiary)
+                    // Secondary, not tertiary: it is the line that says what to do.
+                    .foregroundStyle(.secondary)
             }
 
             Spacer()
@@ -178,7 +179,7 @@ struct AchievementsView: View {
                     .monospacedDigit()
                 Text(weeklyGoalSubtitle(weekly))
                     .font(.dsCaption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
             Spacer()

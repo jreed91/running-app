@@ -176,7 +176,12 @@ struct BestEffortsCard: View {
             if isAllTime {
                 StrideTag("Record", tone: .brand)
             }
-            Text(effort.date.formatted(.dateTime.month(.abbreviated).day().year(.twoDigits)))
+            // "Nov 17" this year and "Nov 2025" before it. "Nov 17, 26" read as a day.
+            Text(effort.date.formatted(
+                Calendar.current.isDate(effort.date, equalTo: .now, toGranularity: .year)
+                    ? Date.FormatStyle.dateTime.month(.abbreviated).day()
+                    : Date.FormatStyle.dateTime.month(.abbreviated).year()
+            ))
                 .font(.dsCaption)
                 .foregroundStyle(.secondary)
         }

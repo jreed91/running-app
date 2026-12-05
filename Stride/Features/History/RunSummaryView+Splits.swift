@@ -345,7 +345,7 @@ extension RunSummaryView {
                 $0.elevationGainMeters.elevationValue(unit: appSettings.unitPreference)
             }
         ) {
-            SpokenMetric.spoken(value: "\(Int($0))", unit: appSettings.unitPreference.elevationLabel)
+            SpokenMetric.spoken(value: "\(Int($0.rounded()))", unit: appSettings.unitPreference.elevationLabel)
         }
     }
 
@@ -449,7 +449,7 @@ extension RunSummaryView {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(splitTooltipTitle(split))
                                 .font(.dsCaption2).foregroundStyle(.secondary)
-                            Text("\(gain >= 0 ? "+" : "")\(Int(gain)) \(appSettings.unitPreference.elevationLabel)")
+                            Text("\(gain >= 0 ? "+" : "")\(Int(gain.rounded())) \(appSettings.unitPreference.elevationLabel)")
                                 .font(.dsCaption.weight(.bold))
                         }
                         .strideTooltip()
@@ -524,7 +524,7 @@ extension RunSummaryView {
         if meters != 0 {
             let g = meters.elevationValue(unit: appSettings.unitPreference)
             // A climb is neither good nor bad, so no status colour; the sign says which way.
-            Text("\(g >= 0 ? "+" : "")\(Int(g))\(appSettings.unitPreference.elevationLabel)")
+            Text("\(g >= 0 ? "+" : "")\(Int(g.rounded()))\(appSettings.unitPreference.elevationLabel)")
                 .foregroundStyle(.secondary)
         } else {
             Text("—").foregroundStyle(.secondary)
