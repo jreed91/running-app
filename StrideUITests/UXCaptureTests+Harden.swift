@@ -71,7 +71,7 @@ extension UXCaptureTests {
             myWorkouts.tap()
             sleep(2)
             capture("harden-long-my-workouts")
-            app.navigationBars.firstMatch.buttons.element(boundBy: 0).tap()
+            goBack()
             sleep(1)
         } else {
             capture("missing-harden-long-my-workouts")
