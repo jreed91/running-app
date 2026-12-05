@@ -445,7 +445,7 @@ enum DemoDataSeed {
     static func coachRead(metric: Bool) -> AICoachInsight {
         let distance = metric ? "13.8 km" : "8.6 mi"
         let distanceDelta = metric ? "-0.6 km" : "-0.4 mi"
-        let pace = metric ? "6:07/km" : "9:51/mi"
+        let pace = metric ? "6:07 min/km" : "9:51 min/mi"
         let backHalf = metric ? "11s/km" : "18s/mi"
         let nextLong = metric ? "14.5 km" : "9 miles"
         return AICoachInsight(
