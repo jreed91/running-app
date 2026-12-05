@@ -343,7 +343,7 @@ struct AchievementsView: View {
                 } else {
                     Text("No runs yet")
                         .font(.bodyRegular)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
 

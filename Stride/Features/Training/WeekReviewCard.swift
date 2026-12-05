@@ -77,7 +77,7 @@ struct WeekReviewCard: View {
                 .accessibilityHidden(true)
             Text("Written by Apple Intelligence")
                 .font(.dsCaption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .padding(.top, AppSpacing.xs)
     }

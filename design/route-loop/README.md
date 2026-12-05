@@ -34,8 +34,14 @@ Every colour is an asset-catalog colour with light, dark and Increase Contrast v
 | `surfacePrimary` | `#F3F4F8` | `#0D1018` | Page background. Cool, faintly blue: the map's paper. |
 | `surfaceSecondary` | `#FFFFFF` | `#171B26` | Cards on the page. |
 | `surfaceTertiary` | `#E9EBF1` | `#232838` | Insets, tracks, chips. |
-| `success`, `warning`, `destructive` | unchanged | unchanged | Status only, always with a word or icon. |
+| `success`, `warning`, `destructive` | unchanged | unchanged | Status only, always with a word or icon. A fill or glyph, not small text: green and amber are about 2:1 on white. |
+| `brandSecondary` | `#34C759` | `#30D158` | A second chart series (VO₂ max). Data, not brand. |
 | `zoneRecovery` … `zoneMax` | unchanged | unchanged | Training-zone data colours. Not brand: never decorate with them. |
+
+Text uses two tiers: `.primary` and `.secondary`. `.tertiary` (about 1.7:1 on a light card)
+is only for separators like "·" and disabled glyphs, never for words someone has to read.
+Note that `.secondary` is iOS's grey at 60%: it measures 3.4:1 on a light card in CI
+screenshots, short of the 4.5:1 small text needs. Dark mode is about 6:1.
 
 ## Type
 
@@ -46,8 +52,42 @@ Every colour is an asset-catalog colour with light, dark and Increase Contrast v
 - **Metrics** — `metricHero` 120, `metricXL` 96, `metricL` 64, `metricM` 40, `metricS` 24:
   SF Pro Rounded with tabular digits (`.monospacedDigit()`). Fixed sizes on purpose: they
   sit in fixed grids on the run HUD.
-- **Eyebrows** — `dsCaption2.weight(.bold)`, uppercase, kerning 1.2–1.8, in `brand` on a
-  hero or `.secondary` on a card.
+- **Eyebrows** — `.strideEyebrow()`: `dsCaption2` bold, uppercase, tracking 1.4, in
+  `brandText` on a hero or `.secondary` above a card. One eyebrow per section: a filter that
+  scopes a card is that card's title, not a second eyebrow above it.
+- **Large text** — everything but the metrics scales to the accessibility sizes, and layouts
+  change shape rather than squeeze: a control goes under its label, a row's figures go under
+  its title, grids drop to one column, day chips use one letter. A short label that must stay
+  on one line takes `lineLimit(1)` with a `minimumScaleFactor`, so no word breaks mid-word.
+  Buttons pinned to the bottom sit on a material, so content scrolling under them fades.
+
+## Numbers, units and dates
+
+- **Decimals** — `Double.decimalString(fractionDigits:)` (StrideCore), in the region's
+  separators ("1.946,5 km" in Germany). Never `String(format: "%.1f")` for something shown.
+- **Pace** — `M:SS` plus `unit.paceLabel`: "9:51 min/mi", "8:57–9:14 min/mi". Only the widget
+  and Live Activity write "9:51 /mi".
+- **Durations** — a run's time is `durationString` ("42:05"); time summed over days or weeks is
+  `totalTimeString` ("19h 38m"), so it never reads as a clock.
+- **Rounding** — once, in the formatter: the run summary, splits, share card and spoken summary
+  show the same figure.
+- **Dates** — "Nov 17" this year, "Nov 2025" for an earlier one (`Date.FormatStyle`). A range
+  keeps its ends together with no-break characters.
+- **Copy** — say only what is true now ("8 weeks · Starts Dec 7", not "0/8 Week"), leave out a
+  count that is zero, and cut a long name at a word with "…".
+
+## Layout
+
+- **Spacing** — `AppSpacing` (2, 4, 8, 12, 16, 20, 24, 32, 40, 56). Card padding `lg`, hero
+  padding `xl`. A literal names its token when its value is one; a value off the scale stays
+  a literal on purpose (see the comment in `AppSpacing.swift`).
+- **Columns** — a scrolling page's stack takes `.strideReadableWidth()` (700pt, centred).
+  `StrideColumns` splits it into leading and trailing columns once each can be 340pt
+  (landscape, iPhone Duo), with `.strideReadableWidth(hasColumns: true)` (1000pt). The hero
+  leads. Layout follows the width a view has, never the device or orientation.
+- **Tab bar** — every tab's scroll content keeps 56pt clear at the bottom (`MainTabView`), so
+  the minimized tab bar never sits on the last row.
+
 
 ## Shape, depth and motion
 
@@ -136,6 +176,7 @@ Shared in `Stride/Shared/Components/StrideControls.swift`. Use these rather than
 | Weather data | `AppleWeatherAttribution()` under it, every time (App Review 5.2.5) |
 | A coach reply | `CoachText`, so its lists and headings render as lists and headings |
 | A scrolling page's column of cards | `.strideReadableWidth()` on the stack inside the `ScrollView`, after its padding: caps it at 700pt and centres it, for iPhone Duo's inner display |
+| Cards side by side where there is room | `StrideColumns { leading } trailing: { trailing }` with `.strideReadableWidth(hasColumns: true)` |
 | Progress along a line | `StrideProgressBar(value:, tint:)`, the route on a `surfaceTertiary` track |
 | A free-standing text field | `.strideField()`; a field inside a card is a well on `surfacePrimary` with the hairline |
 | A `List` or `Form` | `.strideList()` on it and `.strideListRow()` on each `Section`, so dark mode is ink, not system black |
@@ -153,8 +194,10 @@ Text on the route or on brand is always `onFill`, never white (2.8:1).
 Decided 2026-10-27: **`StrideIcon` wherever it has the glyph, SF Symbols for the rest.**
 
 - `StrideIcon(name:, size:, color:, strokeWeight:)` draws Stride's own set on a 24pt grid
-  with round caps, like the route (`StrideIconName`: workout types, tab glyphs, chevrons,
-  check, plus, close, play, pause, heart, timer, ruler, flag, gear, music and more). The
+  with round caps, like the route: 37 glyphs (ten workout types, tab glyphs, chevrons, check,
+  plus, close, play, pause, stop, lock, heart, droplet, location, mountain, timer, ruler, bell,
+  flag, gear, person, cloud, export, music). Custom chrome the app draws itself uses them too:
+  the year recap and heatmap close and share buttons. The
   workout-type glyphs render filled SF Symbols underneath (PR #322) so they stay legible.
 - Use an SF Symbol only when `StrideIconName` has no such glyph (clock, map, sparkles,
   trash, share…), when iOS draws the glyph itself (`Label` in menus, swipe actions,

@@ -2,8 +2,9 @@ import CoreGraphics
 
 // MARK: - Spacing scale
 //
-// 4pt grid matching the Stride design system (tokens.jsx). Use `AppSpacing.md`
-// (12) as the default card padding.
+// 4pt grid matching the Route Loop design system. A card's padding is `AppSpacing.lg`
+// (16) and a hero's `AppSpacing.xl` (20); `md` (12) is for small nested tiles and the
+// gap between lines inside a card.
 //
 // Adoption (U1): this scale had 18 call sites against 353 numeric `.padding()`
 // literals, and it is the one token scale that was *not* migrated by snapping every
