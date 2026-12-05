@@ -111,6 +111,21 @@ final class UXCaptureTests: XCTestCase {
         app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.951)).tap()
     }
 
+    /// Back one page. On the iPhone Duo the Back button stacks down the side of the
+    /// display instead of sitting in the navigation bar, so it is also looked for by label.
+    func goBack() {
+        let barButton = app.navigationBars.firstMatch.buttons.element(boundBy: 0)
+        if barButton.exists, barButton.isHittable {
+            return barButton.tap()
+        }
+        let back = app.buttons["Back"].firstMatch
+        if back.waitForExistence(timeout: 3) {
+            back.tap()
+        } else {
+            XCTFail("No Back button on this page")
+        }
+    }
+
     // MARK: - The pass
 
     func testCaptureEveryScreen() throws {
@@ -362,7 +377,7 @@ final class UXCaptureTests: XCTestCase {
         sleep(2)
         captureScrollingScreen(named: "run-summary")
         scrollToTop()
-        app.navigationBars.firstMatch.buttons.element(boundBy: 0).tap()
+        goBack()
         sleep(1)
     }
 
@@ -424,7 +439,7 @@ final class UXCaptureTests: XCTestCase {
         captureScrollingScreen(named: "share-studio", screens: 2)
         app.navigationBars["Share run"].buttons["Close"].tap()
         sleep(1)
-        app.navigationBars.firstMatch.buttons.element(boundBy: 0).tap()
+        goBack()
         sleep(1)
     }
 
@@ -450,7 +465,7 @@ final class UXCaptureTests: XCTestCase {
         sleep(2)
         captureScrollingScreen(named: "run-summary-older", screens: 2)
         scrollToTop()
-        app.navigationBars.firstMatch.buttons.element(boundBy: 0).tap()
+        goBack()
         sleep(1)
         scrollToTop()
     }
