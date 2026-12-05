@@ -609,8 +609,8 @@ struct OBCustomDistanceCard: View {
 
     private var displayValue: String {
         isImperial
-            ? String(format: "%.1f mi", distanceKm * 0.621371)
-            : String(format: "%.1f km", distanceKm)
+            ? "\((distanceKm * 0.621371).decimalString(fractionDigits: 1)) mi"
+            : "\(distanceKm.decimalString(fractionDigits: 1)) km"
     }
 
     var body: some View {

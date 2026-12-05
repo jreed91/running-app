@@ -84,7 +84,7 @@ extension RunSummaryView {
                         HStack(spacing: 8) {
                             if let dist = scheduled.targetDistanceMeters {
                                 let converted = appSettings.unitPreference == .imperial ? dist / 1_609.344 : dist / 1_000
-                                plannedChip(icon: "arrow.right", text: String(format: "%.1f %@", converted, appSettings.unitPreference.distanceLabel))
+                                plannedChip(icon: "arrow.right", text: "\(converted.decimalString(fractionDigits: 1)) \(appSettings.unitPreference.distanceLabel)")
                             }
                             if let range = scheduled.targetPaceRange {
                                 let lo = range.lowerBound.paceString(unit: appSettings.unitPreference)
@@ -110,7 +110,7 @@ extension RunSummaryView {
                             let converted = appSettings.unitPreference == .imperial ? targetDist / 1_609.344 : targetDist / 1_000
                             planComparisonRow(
                                 label: "Distance",
-                                planned: String(format: "%.2f %@", converted, appSettings.unitPreference.distanceLabel),
+                                planned: "\(converted.decimalString(fractionDigits: 2)) \(appSettings.unitPreference.distanceLabel)",
                                 actual: "\(titleMetric.value) \(titleMetric.unit)",
                                 status: distanceStatus(actual: workout.distanceMeters, target: targetDist)
                             )

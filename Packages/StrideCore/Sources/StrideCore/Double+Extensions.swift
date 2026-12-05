@@ -26,7 +26,19 @@ extension Double {
 
     /// Formats meters as kilometres with one decimal, e.g. "10.5 km".
     public var distanceKmString: String {
-        String(format: "%.1f km", self / 1000)
+        "\((self / 1000).decimalString(fractionDigits: 1)) km"
+    }
+
+    /// The number with exactly `fractionDigits` decimals, in the runner's region's
+    /// separators: "1,946.5" in the US, "1.946,5" in Germany.
+    ///
+    /// `String(format:)` always writes a decimal point and no grouping, so a runner in
+    /// Germany or France saw "370.9 km" beside dates and times in their own format.
+    public func decimalString(fractionDigits: Int, locale: Locale = .current) -> String {
+        guard isFinite else { return "--" }
+        return formatted(
+            .number.precision(.fractionLength(fractionDigits)).locale(locale)
+        )
     }
 
     // MARK: Duration formatting
@@ -71,9 +83,9 @@ extension Double {
     public func distanceString(unit: UnitPreference) -> String {
         switch unit {
         case .metric:
-            return String(format: "%.1f km", self / 1_000)
+            return "\((self / 1_000).decimalString(fractionDigits: 1)) km"
         case .imperial:
-            return String(format: "%.1f mi", self / 1_609.344)
+            return "\((self / 1_609.344).decimalString(fractionDigits: 1)) mi"
         }
     }
 
@@ -105,9 +117,9 @@ extension Double {
     public func weeklyDistanceString(unit: UnitPreference) -> String {
         switch unit {
         case .metric:
-            return String(format: "%.0f km", self)
+            return "\(decimalString(fractionDigits: 0)) km"
         case .imperial:
-            return String(format: "%.0f mi", self / 1.60934)
+            return "\((self / 1.60934).decimalString(fractionDigits: 0)) mi"
         }
     }
 
@@ -121,8 +133,8 @@ extension Double {
     /// Formats metres as an elevation string including the unit label, e.g. "42 m" or "138 ft".
     public func elevationString(unit: UnitPreference) -> String {
         switch unit {
-        case .metric:   return String(format: "%.0f m", self)
-        case .imperial: return String(format: "%.0f ft", self * 3.28084)
+        case .metric:   return "\(decimalString(fractionDigits: 0)) m"
+        case .imperial: return "\((self * 3.28084).decimalString(fractionDigits: 0)) ft"
         }
     }
 }

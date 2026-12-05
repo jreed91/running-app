@@ -230,7 +230,7 @@ struct WorkoutDetailView: View {
     private var heroLead: HeroFigure? {
         if let meters = plannedDistanceMeters {
             return HeroFigure(
-                value: String(format: "%.1f", meters.distanceValue(unit: unit)),
+                value: meters.distanceValue(unit: unit).decimalString(fractionDigits: 1),
                 unit: unit == .metric ? "km" : "mi"
             )
         }

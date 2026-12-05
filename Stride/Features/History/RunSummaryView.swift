@@ -339,7 +339,7 @@ struct RunSummaryView: View {
         let converted = appSettings.unitPreference == .imperial
             ? workout.distanceMeters / 1_609.344
             : workout.distanceMeters / 1_000
-        return (String(format: "%.2f", converted), appSettings.unitPreference.distanceLabel)
+        return (converted.decimalString(fractionDigits: 2), appSettings.unitPreference.distanceLabel)
     }
 
     /// The run screen itself: everything but an opened Breakdown page.
