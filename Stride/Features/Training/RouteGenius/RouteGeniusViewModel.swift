@@ -264,9 +264,9 @@ final class RouteGeniusViewModel {
         if let meters = requestedDistanceMeters {
             switch unitPreference {
             case .metric:
-                distLabel = String(format: "%.1f km", meters / 1_000)
+                distLabel = "\((meters / 1_000).decimalString(fractionDigits: 1)) km"
             case .imperial:
-                distLabel = String(format: "%.1f mi", meters / 1_609.344)
+                distLabel = "\((meters / 1_609.344).decimalString(fractionDigits: 1)) mi"
             }
         } else {
             distLabel = "Route"
@@ -277,9 +277,9 @@ final class RouteGeniusViewModel {
     func formattedDistance(_ meters: Double) -> String {
         switch unitPreference {
         case .metric:
-            return String(format: "%.2f km", meters / 1_000)
+            return "\((meters / 1_000).decimalString(fractionDigits: 2)) km"
         case .imperial:
-            return String(format: "%.2f mi", meters / 1_609.344)
+            return "\((meters / 1_609.344).decimalString(fractionDigits: 2)) mi"
         }
     }
 

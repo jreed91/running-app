@@ -44,7 +44,7 @@ extension RunSummaryView {
                 .frame(width: 72, alignment: .trailing)
                 .font(.dsCaption.monospacedDigit())
                 .foregroundStyle(.secondary)
-            Text(String(format: "%.2f", lap.distanceMeters.distanceValue(unit: appSettings.unitPreference)))
+            Text(lap.distanceMeters.distanceValue(unit: appSettings.unitPreference).decimalString(fractionDigits: 2))
                 .frame(width: 60, alignment: .trailing)
                 .font(.dsCaption.monospacedDigit())
                 .foregroundStyle(.secondary)

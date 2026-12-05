@@ -881,7 +881,7 @@ struct DashboardView: View {
             return "\(meters.distanceString(unit: appSettings.unitPreference)) · \(runText)"
         }
         let unit = appSettings.unitPreference
-        let done = String(format: "%.1f", meters.distanceValue(unit: unit))
+        let done = meters.distanceValue(unit: unit).decimalString(fractionDigits: 1)
         let goal = week.targetDistanceKm.distanceStringFromKm(unit: unit)
         return String(
             localized: "\(done) of \(goal) · \(runText)",
