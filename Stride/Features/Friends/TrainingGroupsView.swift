@@ -82,7 +82,7 @@ struct TrainingGroupsView: View {
     }
 
     private var nameCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("YOUR NAME IN GROUPS")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -220,8 +220,8 @@ private struct TrainingGroupRow: View {
     let onLeave: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack(alignment: .top, spacing: AppSpacing.md) {
                 NavigationLink {
                     TrainingGroupDetailView(group: group)
                 } label: {
@@ -258,12 +258,12 @@ private struct TrainingGroupRow: View {
 
     /// The group's name and role; tapping it opens everyone's weeks.
     private var title: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             StrideIcon(name: .person, size: 16, color: .brand, strokeWeight: 2)
                 .frame(width: 32, height: 32)
                 .background(Color.brand.opacity(0.13), in: Circle())
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(verbatim: group.title)
                     .font(.dsSubhead.weight(.semibold))
                 Text(group.isOwner ? "You started this group" : "You joined this group")

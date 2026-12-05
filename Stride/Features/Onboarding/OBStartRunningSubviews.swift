@@ -78,8 +78,8 @@ struct OBStartingPointPicker: View {
         return Button {
             selection = point
         } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: AppSpacing.md) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(point.localizedName)
                         .font(.dsHeadline.weight(.bold))
                         .foregroundStyle(.primary)
@@ -179,8 +179,8 @@ struct OBStartRunningReady: View {
                 .padding(.bottom, 22)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             Text("Your plan")
                                 .strideEyebrow()
                                 .foregroundStyle(.brandText)
@@ -214,9 +214,9 @@ struct OBStartRunningReady: View {
                         .padding(AppSpacing.lg)
                         .strideCard(cornerRadius: AppRadius.lg)
 
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: AppSpacing.md) {
                             ForEach(Array(howItWorks.enumerated()), id: \.offset) { _, row in
-                                HStack(alignment: .top, spacing: 12) {
+                                HStack(alignment: .top, spacing: AppSpacing.md) {
                                     StrideIcon(name: row.icon, size: 16, color: .brand, strokeWeight: 2.0)
                                         .padding(.top, 1)
                                     Text(row.text)

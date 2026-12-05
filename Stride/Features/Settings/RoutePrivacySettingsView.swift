@@ -222,7 +222,7 @@ private struct AddPrivatePlaceSheet: View {
                         Button {
                             add(item.placemark.coordinate)
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                 Text(item.name ?? "")
                                     .foregroundStyle(.primary)
                                 if let title = item.placemark.title {

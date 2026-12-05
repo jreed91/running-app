@@ -59,7 +59,7 @@ struct CoachText: View {
     /// A list item: the marker in its own column so a wrapped item lines up under its
     /// own text rather than under the bullet.
     private func listRow(marker: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
             Text(marker)
                 .monospacedDigit()
                 .opacity(0.7)

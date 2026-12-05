@@ -18,7 +18,7 @@ struct JoinTrainingGroupSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.xl) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Text(verbatim: invite.title)
                             .font(.dsTitle2)
                         if let owner = invite.ownerName {
@@ -28,7 +28,7 @@ struct JoinTrainingGroupSheet: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Text("WHAT THE GROUP SEES")
                             .strideEyebrow()
                             .foregroundStyle(.secondary)
@@ -38,7 +38,7 @@ struct JoinTrainingGroupSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Text("YOUR NAME IN GROUPS")
                             .strideEyebrow()
                             .foregroundStyle(.secondary)

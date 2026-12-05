@@ -40,7 +40,7 @@ struct NumericStepperField: View {
                 Spacer(minLength: AppSpacing.sm)
             }
 
-            HStack(spacing: 4) {
+            HStack(spacing: AppSpacing.xs) {
                 TextField(title, text: $text)
                     .font(.dsSubhead.weight(.bold))
                     .monospacedDigit()

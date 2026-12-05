@@ -36,8 +36,8 @@ extension RunSummaryView {
     /// The screen's hero: what the run was, its distance (or time), its time and pace, the
     /// vitals that used to fill a separate stats grid, and how it went against the plan.
     var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack(spacing: AppSpacing.sm) {
                 Circle()
                     .fill(workoutTone)
                     .frame(width: 8, height: 8)
@@ -75,7 +75,7 @@ extension RunSummaryView {
             // A cross-training session with no distance already leads with its time, and
             // has no running pace to follow it with (B8).
             if !leadsWithDuration {
-                HStack(spacing: 12) {
+                HStack(spacing: AppSpacing.md) {
                     metricInline(value: workout.durationSeconds.durationString, label: "total")
                     if showsPace {
                         Text("·").foregroundStyle(.tertiary)
@@ -110,7 +110,7 @@ extension RunSummaryView {
     }
 
     private func metricInline(value: String, label: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
             Text(value)
                 .font(.dsFootnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.primary)
@@ -202,7 +202,7 @@ extension RunSummaryView {
     }
 
     private func vitalCell(_ vital: RunVital) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(vital.value)
                     .font(.dsHeadline.weight(.semibold).monospacedDigit())
@@ -235,13 +235,13 @@ extension RunSummaryView {
         if let w = workout.weather {
             let unit = appSettings.unitPreference
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                HStack(spacing: 12) {
+                HStack(spacing: AppSpacing.md) {
                     Image(systemName: w.conditionSymbol)
                         .font(.dsTitle3)
                         .symbolRenderingMode(.multicolor)
                         .frame(width: 32)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text("\(w.temperatureString(unit: unit)) · \(w.conditionDescription)")
                             .font(.dsSubhead.weight(.semibold))
                             .foregroundStyle(.primary)

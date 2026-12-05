@@ -79,7 +79,7 @@ struct HeatAdvisoryCard: View {
     }
 
     private func conditionItem(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.bodyStrong)
                 .foregroundStyle(.primary)
@@ -93,7 +93,7 @@ struct HeatAdvisoryCard: View {
     }
 
     private func coolerHourRow(_ cooler: HeatAdvisory.CoolerOption) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: AppSpacing.sm) {
             StrideIcon(name: .timer, size: 14, color: .success, strokeWeight: 2)
             Text("It's \(cooler.conditions.feelsLikeString(unit: unit)) at \(cooler.start.formatted(.dateTime.hour().minute())) — the coolest hour worth running in.")
                 .font(.dsCaption)
@@ -106,7 +106,7 @@ struct HeatAdvisoryCard: View {
     // MARK: - Actions
 
     private var actionButtons: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: AppSpacing.sm) {
             Button(action: onAdapt) {
                 Text(adaptTitle)
             }
@@ -203,7 +203,7 @@ extension HeatAdvisory {
     )
 
     return ScrollView {
-        VStack(spacing: 20) {
+        VStack(spacing: AppSpacing.xl) {
             HeatAdvisoryCard(
                 advisory: HeatAdvisory(
                     workoutID: UUID(),

@@ -126,7 +126,7 @@ struct PlanRowView: View {
                 .font(.dsCaption)
                 .foregroundStyle(.secondary)
 
-            HStack(spacing: 4) {
+            HStack(spacing: AppSpacing.xs) {
                 Text("\(summary.completedCount)/\(summary.scheduledCount) workouts")
                 Text("·").foregroundStyle(.tertiary)
                 Text(summary.completedDistanceMeters.distanceString(unit: appSettings.unitPreference))

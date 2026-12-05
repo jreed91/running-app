@@ -24,7 +24,7 @@ struct RaceCourseCard: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, AppSpacing.xs)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
                 if let stored {
                     loaded(stored)
                 } else {
@@ -47,8 +47,8 @@ struct RaceCourseCard: View {
     // MARK: Empty
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
+            HStack(alignment: .top, spacing: AppSpacing.md) {
                 iconTile
                 Text("Add the course GPX from the race website or a Strava route, and your splits follow its hills.")
                     .font(.dsSubhead)
@@ -74,9 +74,9 @@ struct RaceCourseCard: View {
 
     private func loaded(_ stored: StoredRaceCourse) -> some View {
         let course = stored.course
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(verbatim: stored.displayName ?? String(localized: "Race course", comment: "Race hub: an added course with no name"))
                         .font(.bodyStrong)
                         .lineLimit(2)

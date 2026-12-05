@@ -14,7 +14,7 @@ struct RunDetailsIntentView: View {
     private var tint: Color { workoutType?.color ?? .brand }
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: AppSpacing.lg) {
             ZStack {
                 Circle()
                     .fill(tint.opacity(0.15))
@@ -23,7 +23,7 @@ struct RunDetailsIntentView: View {
                     .font(.dsTitle2)
                     .foregroundStyle(tint)
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(run.workoutTypeName)
                     .font(.dsHeadline)
                 Text(run.date.formatted(date: .abbreviated, time: .omitted))

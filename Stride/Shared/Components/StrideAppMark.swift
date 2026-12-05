@@ -48,7 +48,7 @@ struct StrideAppMark: View {
 }
 
 #Preview {
-    VStack(spacing: 24) {
+    VStack(spacing: AppSpacing.xxl) {
         StrideAppMark(size: 120, drawsOn: true)
         StrideAppMark(size: 64)
         StrideAppMark(size: 28)

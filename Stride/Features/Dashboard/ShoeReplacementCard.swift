@@ -67,7 +67,7 @@ struct ShoeReplacementCard: View {
             }
             .accessibilityElement(children: .combine)
 
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 Button {
                     retireCandidate = shoe
                 } label: {

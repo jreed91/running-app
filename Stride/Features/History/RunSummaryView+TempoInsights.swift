@@ -12,7 +12,7 @@ extension RunSummaryView {
     @ViewBuilder
     var paceInsightsSection: some View {
         if let insights = tempoInsights {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
                 VStack(spacing: 10) {
                     tempoInsightPaceRow(insights)
                     if insights.derivedVDOT != nil || insights.previousVDOT != nil {
@@ -38,8 +38,8 @@ extension RunSummaryView {
     }
 
     private func tempoInsightPaceRow(_ insights: TempoInsights) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: AppSpacing.md) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text("TEMPO PACE")
                     .strideEyebrow()
                     .foregroundStyle(.secondary)
@@ -50,7 +50,7 @@ extension RunSummaryView {
                 if let prev = insights.previousBestTempoSecondsPerKm {
                     let delta = prev - insights.achievedPaceSecondsPerKm
                     let isNew = delta > 1
-                    HStack(spacing: 4) {
+                    HStack(spacing: AppSpacing.xs) {
                         Image(systemName: isNew ? "arrow.up.circle.fill" : (delta < -1 ? "arrow.down.circle.fill" : "minus.circle.fill"))
                             .font(.dsCaption2)
                         Text(isNew
@@ -65,7 +65,7 @@ extension RunSummaryView {
             }
             Spacer()
             if let target = insights.targetThresholdSecondsPerKm {
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: AppSpacing.xs) {
                     Text("TARGET")
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
@@ -98,11 +98,11 @@ extension RunSummaryView {
     private func tempoInsightVDOTRow(_ insights: TempoInsights) -> some View {
         HStack(spacing: 0) {
             if let vdot = insights.derivedVDOT {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text("VDOT THIS RUN")
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                         Text(String(format: "%.1f", vdot))
                             .font(.dsTitle3.monospacedDigit())
                         if let prev = insights.previousVDOT {
@@ -118,7 +118,7 @@ extension RunSummaryView {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let prev = insights.previousVDOT {
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: AppSpacing.xs) {
                     Text("PREV VDOT")
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
@@ -133,11 +133,11 @@ extension RunSummaryView {
 
     private func tempoInsightConsistencyRow(_ stdDevSeconds: Double) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text("SPLIT CONSISTENCY")
                     .strideEyebrow()
                     .foregroundStyle(.secondary)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                     Text(String(format: "±%.0fs/km", stdDevSeconds))
                         .font(.dsHeadline.monospacedDigit())
                     Text("std dev")

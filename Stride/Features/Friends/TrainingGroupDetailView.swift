@@ -163,7 +163,7 @@ private struct FriendWeekCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: row.name)
                     .font(.dsHeadline)
@@ -254,7 +254,7 @@ private struct FriendWeekStrip: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(Array(states.enumerated()), id: \.offset) { index, state in
-                VStack(spacing: 4) {
+                VStack(spacing: AppSpacing.xs) {
                     mark(state)
                         .frame(width: 22, height: 22)
                     Text(verbatim: Self.letters[index % 7])

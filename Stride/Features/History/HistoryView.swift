@@ -190,7 +190,7 @@ private struct HistoryMonthHero: View {
     }
 
     private func cell(value: String, label: LocalizedStringKey) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.dsTitle2.monospacedDigit())
                 .minimumScaleFactor(0.5)
@@ -440,7 +440,7 @@ private struct HistoryEntryList: View {
         if !entries.isEmpty {
             EmptyView()
         } else if isSyncing {
-            VStack(spacing: 12) {
+            VStack(spacing: AppSpacing.md) {
                 ProgressView()
                 Text("Checking Apple Health for recent workouts…")
                     .font(.dsCallout)
@@ -661,7 +661,7 @@ struct WorkoutRowView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(workout.displayTitle)
                         .font(.bodyStrong)
-                    HStack(spacing: 4) {
+                    HStack(spacing: AppSpacing.xs) {
                         Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                             .font(.dsCaption)
                             .foregroundStyle(.secondary)
@@ -779,7 +779,7 @@ struct StrengthWorkoutRowView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.bodyStrong)
-                    HStack(spacing: 4) {
+                    HStack(spacing: AppSpacing.xs) {
                         Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                             .font(.dsCaption)
                             .foregroundStyle(.secondary)

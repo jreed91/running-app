@@ -98,11 +98,11 @@ struct RouteReplayFrameView: View {
                     .lineLimit(1)
             }
             HStack(alignment: .top, spacing: AppSpacing.xl) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     label("TIME")
                     value((durationSeconds * progress).durationString)
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     label("PACE")
                     value(model.pace)
                 }

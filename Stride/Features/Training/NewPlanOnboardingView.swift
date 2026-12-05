@@ -332,7 +332,7 @@ struct NewPlanOnboardingView: View {
 
     private var timeContent: some View {
         VStack(spacing: 18) {
-            VStack(spacing: 12) {
+            VStack(spacing: AppSpacing.md) {
                 Text("5K FINISH TIME")
                     .strideEyebrow()
                     .foregroundStyle(.secondary)
@@ -389,7 +389,7 @@ struct NewPlanOnboardingView: View {
     }
 
     private var durationContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             if goalRace.isGoalRace {
                 OBRaceDetailsCard(
                     raceName: $raceName,
@@ -466,8 +466,8 @@ struct NewPlanOnboardingView: View {
     }
 
     private var scheduleContent: some View {
-        VStack(spacing: 16) {
-            VStack(spacing: 12) {
+        VStack(spacing: AppSpacing.lg) {
+            VStack(spacing: AppSpacing.md) {
                 // The shared day picker (route on, card off), with this week's dates.
                 DayOfWeekPicker(selectedDays: $selectedDays, showsDates: true)
 
@@ -475,7 +475,7 @@ struct NewPlanOnboardingView: View {
                     Text("\(selectedDays.count)")
                         .font(.dsTitle2.monospacedDigit())
                         .foregroundStyle(.brandText)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text("Days per week").font(.dsCaption.weight(.semibold))
                         Text(recommendedDaysLabel).font(.dsCaption).foregroundStyle(.secondary)
                     }
@@ -505,7 +505,7 @@ struct NewPlanOnboardingView: View {
     }
 
     private var strengthContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             OBEquipmentGrid(selectedEquipment: $selectedEquipment)
             OBStrengthFocusPicker(focus: $strengthFocus)
                 .opacity(selectedEquipment.isEmpty ? 0.4 : 1)

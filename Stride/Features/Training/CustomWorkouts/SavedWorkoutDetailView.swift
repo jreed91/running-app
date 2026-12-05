@@ -137,7 +137,7 @@ private struct SendToWorkoutAppButton: View {
         Button {
             isPresented = true
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 Image(systemName: "applewatch")
                 Text("Send to the Workout app")
             }

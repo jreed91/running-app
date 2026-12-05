@@ -29,12 +29,12 @@ struct CoachPlanChangeCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 Image(systemName: symbol)
                     .font(.dsSubhead.weight(.semibold))
                     .foregroundStyle(.brand)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(title)
                         .font(.dsSubhead.weight(.semibold))
                         .foregroundStyle(.primary)
@@ -70,7 +70,7 @@ struct CoachPlanChangeCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
+        .padding(AppSpacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.surfacePrimary, in: RoundedRectangle(cornerRadius: AppRadius.md))
         .overlay(RoundedRectangle(cornerRadius: AppRadius.md).strokeBorder(.cardStroke, lineWidth: 1))

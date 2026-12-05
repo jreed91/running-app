@@ -77,7 +77,7 @@ struct RaceDayHubView: View {
             // Two columns on a wide page (iPhone Duo open, in landscape): the race and the
             // goals on the leading side, the plan for the day on the trailing side. One
             // column is the old order.
-            StrideColumns(spacing: 20) {
+            StrideColumns(spacing: AppSpacing.xl) {
                 header(racePlan)
 
                 if let result = racePlan.result {
@@ -292,7 +292,7 @@ struct RaceDayHubView: View {
     private func countdownHero(_ racePlan: RaceDayPlan) -> some View {
         switch racePlan.phase {
         case .building(let days), .raceWeek(let days):
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
                 Text(verbatim: "\(days)")
                     .font(.dsLargeTitle)
                     .monospacedDigit()
@@ -328,7 +328,7 @@ struct RaceDayHubView: View {
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
 
-            VStack(spacing: 8) {
+            VStack(spacing: AppSpacing.sm) {
                 ForEach(racePlan.goals) { goal in
                     Button {
                         withAnimation(AppAnimation.snappy) { selectedTier = goal.tier }
@@ -378,8 +378,8 @@ private struct RaceGoalRow: View {
     let achieved: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: AppSpacing.md) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 HStack(spacing: 6) {
                     Text(verbatim: goal.tier.localizedName)
                         .font(.bodyStrong)
@@ -395,7 +395,7 @@ private struct RaceGoalRow: View {
 
             Spacer(minLength: 0)
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: AppSpacing.xxs) {
                 Text(verbatim: goal.finishSeconds.durationString)
                     .font(.metricS)
                     .monospacedDigit()
@@ -546,7 +546,7 @@ private struct RaceTaperCard: View {
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
 
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: AppSpacing.md) {
                 Text(verbatim: status.phase.localizedName)
                     .font(.dsCaption.weight(.semibold))
                     .foregroundStyle(.onFill)
@@ -554,7 +554,7 @@ private struct RaceTaperCard: View {
                     .padding(.vertical, AppSpacing.xs)
                     .background(Capsule().fill(status.phase.tint))
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("Week \(status.weekNumber) of \(status.totalWeeks)")
                         .font(.bodyStrong)
                     Text(verbatim: volumeLine)
@@ -594,7 +594,7 @@ private struct RaceResultCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 ZStack {
                     Circle()
                         .fill(tint.opacity(0.15))
@@ -602,7 +602,7 @@ private struct RaceResultCard: View {
                     StrideIcon(name: .trophy, size: 20, color: tint, strokeWeight: 2.2)
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(verbatim: result.finishSeconds.durationString)
                         .font(.metricM)
                         .foregroundStyle(.primary)

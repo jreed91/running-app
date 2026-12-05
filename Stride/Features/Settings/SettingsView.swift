@@ -149,10 +149,10 @@ struct SettingsView: View {
                         .foregroundStyle(.brandText)
                 }
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(profile.name.isEmpty ? "Runner" : profile.name)
                     .font(.dsTitle3.weight(.bold))
-                HStack(spacing: 4) {
+                HStack(spacing: AppSpacing.xs) {
                     Text(profile.goalRace.localizedName)
                     Text("·")
                     Text(profile.fitnessLevel.localizedName)
@@ -856,7 +856,7 @@ struct SettingsView: View {
     #if DEBUG
     private var developerCard: some View {
         let plan = activePlans.first
-        return VStack(spacing: 16) {
+        return VStack(spacing: AppSpacing.lg) {
             settingsSection("Developer · Run history") {
                 settingsRow(icon: .history, iconColor: .secondary, title: "\(seedWeeks) weeks of history") {
                     Stepper("\(seedWeeks) weeks of history", value: $seedWeeks, in: 2...24)
@@ -948,7 +948,7 @@ struct SettingsView: View {
     // MARK: - Layout helpers
 
     private func settingsSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(title.uppercased())
                 .strideEyebrow()
                 .foregroundStyle(.secondary)

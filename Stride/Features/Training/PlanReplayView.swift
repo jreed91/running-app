@@ -37,7 +37,7 @@ struct PlanReplayEntryCard: View {
         } label: {
             HStack(spacing: AppSpacing.md) {
                 StrideIcon(name: .trophy, size: 22, color: .brand)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("Replay this plan")
                         .font(.bodyStrong)
                         .foregroundStyle(.primary)

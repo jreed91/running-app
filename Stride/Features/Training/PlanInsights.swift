@@ -13,11 +13,11 @@ struct PlanPageRow: View {
     let icon: StrideIconName
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             StrideIcon(name: icon, size: 16, color: .brand, strokeWeight: 2)
                 .frame(width: 32, height: 32)
                 .background(Color.brand.opacity(0.13), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(title)
                     .font(.dsSubhead.weight(.semibold))
                     .foregroundStyle(.primary)

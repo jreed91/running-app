@@ -142,9 +142,9 @@ struct StartRunningGuidanceCard: View {
     // MARK: - Headers
 
     private var finishedHeader: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             StrideIcon(name: .trophy, size: 26, color: .brandText, strokeWeight: 2.0)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("30 minutes without stopping")
                     .font(.dsHeadline.weight(.bold))
                 Text("Start Running complete")
@@ -156,9 +156,9 @@ struct StartRunningGuidanceCard: View {
     }
 
     private func header(_ stage: StartRunningProgram.Stage) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             StrideIcon(name: .run, size: 26, color: .brandText, strokeWeight: 2.0)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("Stage \(stage.number) of \(StartRunningProgram.stageCount)")
                     .font(.dsHeadline.weight(.bold))
                 Text(stage.summary)

@@ -18,8 +18,8 @@ struct RaceInviteCard: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, AppSpacing.xs)
 
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                HStack(alignment: .top, spacing: AppSpacing.md) {
                     iconTile
                     Text("Send a friend a link to this race. Stride builds them a plan to the same day at their own paces.")
                         .font(.dsSubhead)

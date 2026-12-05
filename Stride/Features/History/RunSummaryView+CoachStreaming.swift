@@ -16,7 +16,7 @@ extension RunSummaryView {
     /// replaces this once the structured insight is decoded.
     var aiStreamingPreviewCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 SparkleShape()
                     .fill(Color.brand)
                     .frame(width: 14, height: 14)
@@ -50,7 +50,7 @@ extension RunSummaryView {
             .strideCard()
 
             ForEach(0..<2, id: \.self) { _ in
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     CoachSkeletonLine().frame(width: 90, height: 11)
                     CoachSkeletonLine().frame(maxWidth: 260, minHeight: 14, maxHeight: 14)
                     CoachSkeletonLine().frame(maxWidth: .infinity, minHeight: 11, maxHeight: 11)

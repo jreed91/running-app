@@ -146,7 +146,7 @@ struct StrengthSettingsView: View {
                 ForEach(Array(preferences.replacements.keys.sorted().enumerated()), id: \.element) { index, original in
                     if index > 0 { Divider() }
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(preferences.replacements[original] ?? "")
                                 .font(.dsBody)
                             Text("instead of \(original)")

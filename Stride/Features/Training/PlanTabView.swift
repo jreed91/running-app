@@ -772,7 +772,7 @@ private struct PlanOverviewCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: AppSpacing.lg) {
             // Header row: race icon + title + goal
             HStack(alignment: .top, spacing: 14) {
                 ZStack {
@@ -781,7 +781,7 @@ private struct PlanOverviewCard: View {
                         .frame(width: 48, height: 48)
                     StrideIcon(name: raceStrideIcon, size: 26, color: .brand, strokeWeight: 2.0)
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(planTitle)
                         .font(.dsTitle3.weight(.bold))
                     if let planSubtitle {
@@ -973,7 +973,7 @@ private struct OverviewStat: View {
     let label: String
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.bodyStrong)
                 .minimumScaleFactor(0.8)
@@ -1059,7 +1059,7 @@ private struct PlanWeekSummaryRow: View {
                 HStack(spacing: 14) {
                     statusIcon
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
                         HStack(spacing: 6) {
                             Text("Week \(week.weekNumber)")
                                 .font(isCurrentWeek ? .bodyStrong : .bodyRegular)
@@ -1079,7 +1079,7 @@ private struct PlanWeekSummaryRow: View {
                             }
                         }
 
-                        HStack(spacing: 4) {
+                        HStack(spacing: AppSpacing.xs) {
                             // The week's dates. Without them the list was eight rows reading
                             // "Week N · Base — 0/4 workouts · 12.4 mi target", with no way to
                             // tell when any of them happen or which one is next — and on a
@@ -1270,7 +1270,7 @@ private struct PlanWeekSummaryRow: View {
                 .font(.dsCaption)
                 .foregroundStyle(.secondary)
         } else if isCurrentWeek {
-            HStack(spacing: 2) {
+            HStack(spacing: AppSpacing.xxs) {
                 Text(week.completedDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference))
                     .foregroundStyle(.secondary)
                 Text("/ \(week.targetDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference))")
@@ -1292,7 +1292,7 @@ private struct PlanWorkoutSummaryRow: View {
     @Environment(AppSettings.self) private var appSettings
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             ZStack {
                 Circle()
                     .fill(workout.workoutType.color.opacity(0.15))

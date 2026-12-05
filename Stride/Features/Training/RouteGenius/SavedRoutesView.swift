@@ -78,7 +78,7 @@ private struct SavedRouteRow: View {
                 StrideIcon(name: route.routeType.strideIcon, size: 24, color: .brand, strokeWeight: 2.0)
             }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(route.name)
                     .font(.bodyStrong)
                     .lineLimit(1)
@@ -114,7 +114,7 @@ struct SavedRouteDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: AppSpacing.xl) {
                 // Stats bar
                 HStack {
                     DetailStat(
@@ -177,7 +177,7 @@ private struct DetailStat: View {
     let value: String
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: AppSpacing.xs) {
             Text(value)
                 .font(.bodyStrong)
                 .minimumScaleFactor(0.7)

@@ -61,7 +61,7 @@ struct DayToggleButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
+            VStack(spacing: AppSpacing.xxs) {
                 Text(label)
                     .font(.dsCaption.weight(.bold))
                 if let detail {

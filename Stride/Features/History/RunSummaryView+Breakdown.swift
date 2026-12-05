@@ -146,7 +146,7 @@ extension RunSummaryView {
     var breakdownSection: some View {
         let rows = breakdownRows
         if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 sectionHeader(title: "Breakdown")
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
@@ -168,7 +168,7 @@ extension RunSummaryView {
         Button {
             openPage = row.page
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 // A 32pt icon tile, as a row takes it (Route Loop controls table), with
                 // Stride's own glyph wherever the set has one.
                 Group {
@@ -182,7 +182,7 @@ extension RunSummaryView {
                 }
                 .frame(width: 32, height: 32)
                 .background(Color.brand.opacity(0.13), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(row.page.title)
                         .font(.dsSubhead.weight(.semibold))
                         .foregroundStyle(.primary)

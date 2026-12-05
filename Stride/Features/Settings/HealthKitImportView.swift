@@ -76,9 +76,9 @@ struct HealthKitImportView: View {
                 }
 
             case .importing(let imported, let reachedBack):
-                HStack(spacing: 12) {
+                HStack(spacing: AppSpacing.md) {
                     ProgressView()
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text("Reading Apple Health…").foregroundStyle(.secondary)
                         if let reachedBack {
                             Text("\(imported) imported, back to \(reachedBack.formatted(.dateTime.month(.abbreviated).year()))")

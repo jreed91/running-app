@@ -9,8 +9,8 @@ struct WorkoutCardView: View {
         HStack(spacing: 14) {
             typeIcon
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                HStack(alignment: .center, spacing: AppSpacing.sm) {
                     Text(workout.workoutType.localizedName)
                         .font(.bodyStrong)
                     if workout.isCompleted {

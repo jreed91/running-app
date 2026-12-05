@@ -104,13 +104,13 @@ struct RaceWeatherCard: View {
     }
 
     private func forecastRow(_ hour: ForecastHour, label: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             Image(systemName: hour.conditions.conditionSymbol)
                 .symbolRenderingMode(.multicolor)
                 .font(.dsTitle3)
                 .frame(width: 32)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("\(label) · \(hour.date.formatted(date: .omitted, time: .shortened))")
                     .font(.dsCaption)
                     .foregroundStyle(.secondary)

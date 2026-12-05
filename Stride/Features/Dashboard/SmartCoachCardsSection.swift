@@ -46,7 +46,7 @@ private struct PrimaryCoachCardView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 14) {
                 CoachCardIcon(card: card, size: 44, glyph: 20)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(verbatim: card.categoryLabel)
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
@@ -97,7 +97,7 @@ private struct PrimaryCoachCardView: View {
             .foregroundStyle(.tertiary)
             .monospacedDigit()
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 2)
+            .padding(.top, AppSpacing.xxs)
     }
 
     /// The derivation is read last and only after the advice: it is the reason to trust
@@ -115,7 +115,7 @@ private struct SupportingCoachCardView: View {
     let card: SmartCoachCard
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: AppSpacing.md) {
             CoachCardIcon(card: card, size: 32, glyph: 15)
             VStack(alignment: .leading, spacing: 3) {
                 Text(card.title)

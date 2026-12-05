@@ -56,7 +56,7 @@ struct SwapForCustomWorkoutSheet: View {
     }
 
     private func row(_ workout: SavedWorkout) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(verbatim: workout.name)
                 .font(.dsBody.weight(.semibold))
                 .foregroundStyle(.primary)

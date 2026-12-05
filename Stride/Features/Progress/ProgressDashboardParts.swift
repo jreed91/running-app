@@ -66,7 +66,7 @@ struct ProgressRunRow: View {
             StrideIcon(name: workout.workoutType.strideIcon, size: 16, color: workout.workoutType.color)
                 .frame(width: 32, height: 32)
                 .background(workout.workoutType.color.opacity(0.12), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(workout.workoutType.localizedName)
                     .font(.bodyStrong)
                     .foregroundStyle(.primary)
@@ -75,7 +75,7 @@ struct ProgressRunRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: AppSpacing.sm)
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: AppSpacing.xxs) {
                 Text(workout.distanceMeters.distanceString(unit: unit))
                     .font(.bodyStrong.monospacedDigit())
                     .foregroundStyle(.primary)

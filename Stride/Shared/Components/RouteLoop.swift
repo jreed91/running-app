@@ -164,7 +164,7 @@ extension View {
 }
 
 #Preview("Route Loop pieces") {
-    VStack(spacing: 24) {
+    VStack(spacing: AppSpacing.xxl) {
         ZStack {
             RouteLoopShape()
                 .stroke(.route, style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))

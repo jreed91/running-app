@@ -46,7 +46,7 @@ struct YearRecapEntryCard: View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(alignment: .top, spacing: AppSpacing.md) {
                 StrideAppMark(size: 64)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(isInProgress ? "\(String(year)) so far" : String(year))
                         .strideEyebrow()
                         .foregroundStyle(Color.brandText)
@@ -83,7 +83,7 @@ struct YearRecapEntryCard: View {
             } label: {
                 HStack(spacing: AppSpacing.md) {
                     StrideAppMark(size: 48)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text(isInProgress ? "\(String(year)) so far" : String(year))
                             .strideEyebrow()
                             .foregroundStyle(.secondary)

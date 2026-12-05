@@ -116,7 +116,7 @@ struct HeatAdaptationSheet: View {
                 .foregroundStyle(.secondary)
 
             ForEach(Array(adaptation.changes.enumerated()), id: \.offset) { _, change in
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: AppSpacing.sm) {
                     StrideIcon(name: .check, size: 13, color: .brand, strokeWeight: 2.2)
                         .padding(.top, 3)
                     Text(verbatim: change)
@@ -165,11 +165,11 @@ struct HeatAdaptationSheet: View {
                 .foregroundStyle(.secondary)
 
             ForEach(Array(guidance.enumerated()), id: \.offset) { _, line in
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: AppSpacing.sm) {
                     Circle()
                         .fill(.tertiary)
                         .frame(width: 4, height: 4)
-                        .padding(.top, 8)
+                        .padding(.top, AppSpacing.sm)
                     Text(verbatim: line)
                         .font(.bodyRegular)
                         .foregroundStyle(.secondary)
@@ -236,7 +236,7 @@ struct HeatAdaptationSheet: View {
     // MARK: - Actions
 
     private var actionBar: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: AppSpacing.sm) {
             if let adaptation, adaptation.changesAnything, let workout {
                 Button {
                     HeatAdaptationPolicy.apply(adaptation, to: workout)
@@ -305,7 +305,7 @@ struct HeatAdaptationSheet: View {
     // MARK: - Styling
 
     private func metric(_ value: String, _ label: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(verbatim: value)
                 .font(.bodyStrong)
             Text(label)

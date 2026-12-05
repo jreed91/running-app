@@ -55,7 +55,7 @@ struct RaceBriefingCard: View {
 
     /// Discloses who wrote the plan, as the run page's coach does.
     private var footer: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: AppSpacing.xs) {
             RunSummaryView.SparkleShape()
                 .fill(Color.secondary)
                 .frame(width: 10, height: 10)

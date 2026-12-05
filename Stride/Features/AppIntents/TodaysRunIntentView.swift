@@ -5,7 +5,7 @@ struct TodaysRunIntentView: View {
 
     var body: some View {
         if let data {
-            HStack(spacing: 16) {
+            HStack(spacing: AppSpacing.lg) {
                 ZStack {
                     Circle()
                         .fill(data.workoutType.color.opacity(0.15))
@@ -14,7 +14,7 @@ struct TodaysRunIntentView: View {
                         .font(.dsTitle2)
                         .foregroundStyle(data.workoutType.color)
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(data.workoutType.localizedName)
                         .font(.dsHeadline)
                     if let meters = data.distanceMeters {
@@ -33,7 +33,7 @@ struct TodaysRunIntentView: View {
             }
             .padding()
         } else {
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 StrideIcon(name: .run, size: 24, color: .secondary)
                 Text("Rest day — no run scheduled")
                     .font(.dsSubhead)

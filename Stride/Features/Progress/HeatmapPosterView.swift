@@ -34,7 +34,7 @@ struct HeatmapPosterView: View {
             .padding(.horizontal, AppSpacing.xxl)
             .padding(.top, AppSpacing.xxl)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("My running heatmap")
                     .font(.dsTitle2)
                     .foregroundStyle(Color.onInk)
@@ -73,7 +73,7 @@ struct HeatmapPosterView: View {
     }
 
     private func figure(_ value: String, _ label: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.dsTitle3.weight(.bold))
                 .monospacedDigit()
