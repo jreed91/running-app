@@ -13,7 +13,10 @@ import Foundation
 /// kept in memory when the publisher hands it over.
 actor DemoTrainingGroupService: TrainingGroupSyncing {
 
-    static let groupTitle = "Saturday long run crew"
+    static var groupTitle: String {
+        longNames ? "Saturday Long Run Crew of the Greater Riverside Running Club 🏃" : "Saturday long run crew"
+    }
+    private static var longNames: Bool { DemoDataSeed.seedsLongNames }
     private static let myMemberID = "demo-me"
     private static let myName = "Sam"
 
@@ -101,10 +104,14 @@ actor DemoTrainingGroupService: TrainingGroupSyncing {
             .date(byAdding: .day, value: 75, to: now)
             .flatMap { RaceInvite(name: "City Marathon", raceType: .marathon, raceDate: $0, calendar: baseCalendar) }
 
+        // `--seed-long-names`: long, accented, CJK and emoji, as real runners type them.
+        let names = longNames
+            ? ["Maximiliana Featherstonehaugh-Wolfeschlegelstein", "李小龍", "Zoë 🏃‍♀️🔥"]
+            : ["Maya", "Leo", "Priya"]
         return [
-            member(1, "Maya", maya, race: race, now: now, calendar: baseCalendar),
-            member(2, "Leo", leo, race: nil, now: now, calendar: baseCalendar),
-            member(3, "Priya", priya, race: nil, now: now, calendar: baseCalendar),
+            member(1, names[0], maya, race: race, now: now, calendar: baseCalendar),
+            member(2, names[1], leo, race: nil, now: now, calendar: baseCalendar),
+            member(3, names[2], priya, race: nil, now: now, calendar: baseCalendar),
         ]
     }
 
