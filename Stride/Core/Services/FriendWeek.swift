@@ -313,10 +313,19 @@ struct FriendWeek: Codable, Equatable, Sendable {
     // MARK: Helpers
 
     /// One line, at most ``maxNameLength`` characters, "Runner" when nothing is left.
+    ///
+    /// A cut name ends in "…" rather than mid-word: "Maximiliana Featherstonehaugh-
+    /// Wolfeschlegelstein" showed friends "Maximiliana Featherstonehaugh-", which reads
+    /// as a typo rather than a shortened name.
     static func tidiedName(_ raw: String) -> String {
         let line = RaceInvite.tidiedName(raw)
-        let cut = String(line.prefix(maxNameLength)).trimmingCharacters(in: .whitespaces)
-        return cut.isEmpty ? "Runner" : cut
+        guard line.count > maxNameLength else {
+            let whole = line.trimmingCharacters(in: .whitespaces)
+            return whole.isEmpty ? "Runner" : whole
+        }
+        let cut = String(line.prefix(maxNameLength - 1))
+            .trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
+        return cut.isEmpty ? "Runner" : cut + "…"
     }
 
     private static func wholeMeters(_ meters: Double?) -> Int? {

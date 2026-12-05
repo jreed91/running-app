@@ -157,6 +157,12 @@ struct FriendWeekTests {
     @Test func nameIsTidiedAndCut() {
         #expect(make(name: "  Sam\n  Runner ").name == "Sam Runner")
         #expect(make(name: String(repeating: "a", count: 50)).name.count == FriendWeek.maxNameLength)
+        #expect(make(name: String(repeating: "a", count: 50)).name.hasSuffix("…"))
+        #expect(
+            FriendWeek.tidiedName("Maximiliana Featherstonehaugh-Wolfeschlegelstein")
+                == "Maximiliana Featherstonehaugh…"
+        )
+        #expect(FriendWeek.tidiedName("Zoë 🏃‍♀️") == "Zoë 🏃‍♀️")
         #expect(make(name: " \n\t").name == "Runner")
     }
 
