@@ -1,0 +1,54 @@
+name: Cancel runs of a closed PR
+
+# When a pull request is merged or closed, cancel every run its branch still has
+# queued or in progress (CI, What's New screenshots, App Store screenshots).
+#
+# Why: `cancel-in-progress` only cancels a run when a newer run joins the same
+# concurrency group. Merging a PR starts a run on `main`, which is a different
+# group, so the PR's own run kept going. On 2026-12-04 six PRs (#571–#575) were
+# merged between 19:28 and 19:37 UTC while their PR runs were still queued; those
+# runs held the macOS runners until they were cancelled by hand at 20:20, and the
+# `main` run for the merged code waited behind them (19:37 → 21:06). The merged
+# code is tested by the `main` run anyway, so the PR run's result no longer
+# matters once the PR is closed.
+#
+# Runs on Linux in seconds, and does nothing if the branch has nothing running.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    name: Cancel leftover runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cancel queued and in-progress runs of this PR's branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # Only runs triggered by this PR (event pull_request on its head branch),
+          # never this run itself. A same-named branch push run is left alone.
+          ids=$(gh api -X GET "repos/$REPO/actions/runs" \
+                  -f branch="$BRANCH" -f event=pull_request -f per_page=100 \
+                  --jq ".workflow_runs[]
+                        | select(.status != \"completed\")
+                        | select(.id != $GITHUB_RUN_ID)
+                        | .id")
+          if [[ -z "$ids" ]]; then
+            echo "Nothing running for PR #$PR_NUMBER ($BRANCH)."
+            exit 0
+          fi
+          for id in $ids; do
+            echo "Cancelling run $id"
+            # A run that finished between the list and the cancel answers 409; that's fine.
+            gh api -X POST "repos/$REPO/actions/runs/$id/cancel" >/dev/null || true
+          done
