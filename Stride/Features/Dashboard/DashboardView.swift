@@ -66,7 +66,7 @@ struct WeekCalendarView: View {
             if let label = planWeekLabel {
                 Text(label)
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
         .padding(.horizontal, AppSpacing.md)
@@ -299,7 +299,7 @@ private struct DayCell: View {
             // letter above it stays secondary like the rest.
             Text(date.formatted(.dateTime.weekday(.narrow)))
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             ZStack {
                 Circle()
@@ -838,7 +838,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("This week")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .accessibilityIdentifier("dashboard.thisWeekHeader")
                 Text(weekSummaryLine(target: target))
                     .font(.bodyStrong)
@@ -895,7 +895,7 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(selectedDayLabel)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
                 .adaptiveAnimation(AppAnimation.bouncy, value: selectedDate)
 
@@ -1132,7 +1132,7 @@ struct DashboardView: View {
                     .font(.bodyStrong)
                 Text(subtitle)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer()
         }

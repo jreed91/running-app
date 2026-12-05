@@ -129,13 +129,13 @@ struct FitnessFreshnessCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("FITNESS & FRESHNESS")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     // `WhatsNewScreenshotTests` scrolls to this card by it.
                     .accessibilityIdentifier("progress.fitnessFreshness")
                 Spacer(minLength: AppSpacing.sm)
                 Text("All training")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(.horizontal, AppSpacing.xs)
 
@@ -172,12 +172,12 @@ struct FitnessFreshnessCard: View {
                 } else if !hasLoaded {
                     Text("Working out your fitness…")
                         .font(.bodyRegular)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                 } else {
                     Text("Log a few runs to see your fitness build.")
                         .font(.bodyRegular)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                 }
             }
@@ -228,7 +228,7 @@ struct FitnessFreshnessLegend: View {
             .frame(width: 18, height: 3)
             Text(title)
                 .font(.captionStrong)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 }
@@ -252,7 +252,7 @@ struct FitnessFreshnessReadout: View {
                     .font(.captionStrong)
                 Text(zone.advice)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineLimit(2)
             }
         }
@@ -271,7 +271,7 @@ struct FitnessFreshnessReadout: View {
                 .lineLimit(1)
             Text(label)
                 .font(.captionStrong)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

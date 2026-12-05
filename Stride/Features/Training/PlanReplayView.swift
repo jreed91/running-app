@@ -43,7 +43,7 @@ struct PlanReplayEntryCard: View {
                         .foregroundStyle(.primary)
                     Text("Your training from week 1 to the end, as cards to share.")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)

@@ -23,7 +23,7 @@ struct RoutePrivacySettingsView: View {
                 placesCard
                 Text("Applies to run cards and GPX files you share from a run. The route stays whole in Stride and Apple Health, and in Export All Data, which is your own backup.")
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, AppSpacing.xs)
             }
@@ -55,7 +55,7 @@ struct RoutePrivacySettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Start and finish")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             // At accessibility sizes the picker's "First and last 200 m" wraps to four
             // lines and drew over "Hide"; there the picker goes under the label instead.
@@ -79,7 +79,7 @@ struct RoutePrivacySettingsView: View {
             .strideCard(cornerRadius: AppRadius.md)
             Text("Leaves the first and last stretch of every run off the map, wherever it started.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppSpacing.xs)
         }
@@ -95,7 +95,7 @@ struct RoutePrivacySettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Private places")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             VStack(spacing: 0) {
                 if !privacy.places.isEmpty {
@@ -150,7 +150,7 @@ struct RoutePrivacySettingsView: View {
             .strideCard(cornerRadius: AppRadius.md)
             Text("Nothing inside a private place's circle shows on a shared run, even mid-run. Add home, work, or anywhere you often start from.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppSpacing.xs)
         }
@@ -210,7 +210,7 @@ private struct AddPrivatePlaceSheet: View {
                     if locationFailed {
                         Text("Couldn't find your location. Check that Stride can use Location in Settings, or search for the address below.")
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
                 Section("Or search for an address") {
@@ -228,7 +228,7 @@ private struct AddPrivatePlaceSheet: View {
                                 if let title = item.placemark.title {
                                     Text(title)
                                         .font(.dsFootnote)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.textSecondary)
                                 }
                             }
                         }

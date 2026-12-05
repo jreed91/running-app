@@ -55,7 +55,7 @@ struct YearRecapEntryCard: View {
                         .foregroundStyle(.primary)
                     Text("Your distance, streaks and best times, ready to share.")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -86,13 +86,13 @@ struct YearRecapEntryCard: View {
                     VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text(isInProgress ? "\(String(year)) so far" : String(year))
                             .strideEyebrow()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         Text("Your year in running")
                             .font(.bodyStrong)
                             .foregroundStyle(.primary)
                         Text("Your distance, streaks and best times, ready to share.")
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)

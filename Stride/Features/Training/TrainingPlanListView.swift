@@ -124,7 +124,7 @@ struct PlanRowView: View {
 
             Text("\(plan.totalWeeks) weeks · \(dateRange)")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             HStack(spacing: AppSpacing.xs) {
                 Text("\(summary.completedCount)/\(summary.scheduledCount) workouts")
@@ -132,7 +132,7 @@ struct PlanRowView: View {
                 Text(summary.completedDistanceMeters.distanceString(unit: appSettings.unitPreference))
             }
             .font(.dsCaption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
 
             StrideProgressBar(value: summary.adherence, tint: summary.status == .active ? nil : .success)
         }

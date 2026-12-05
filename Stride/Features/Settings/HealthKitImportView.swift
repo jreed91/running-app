@@ -50,7 +50,7 @@ struct HealthKitImportView: View {
             .disabled(isImporting)
 
             LabeledContent("To") {
-                Text(Date(), style: .date).foregroundStyle(.secondary)
+                Text(Date(), style: .date).foregroundStyle(.textSecondary)
             }
         } header: {
             Text("Date range")
@@ -79,11 +79,11 @@ struct HealthKitImportView: View {
                 HStack(spacing: AppSpacing.md) {
                     ProgressView()
                     VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                        Text("Reading Apple Health…").foregroundStyle(.secondary)
+                        Text("Reading Apple Health…").foregroundStyle(.textSecondary)
                         if let reachedBack {
                             Text("\(imported) imported, back to \(reachedBack.formatted(.dateTime.month(.abbreviated).year()))")
                                 .font(.dsCaption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                                 .monospacedDigit()
                         }
                     }
@@ -93,7 +93,7 @@ struct HealthKitImportView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if imported == 0 {
                         Label("Already up to date", systemImage: "checkmark.circle")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     } else {
                         Label(
                             "\(imported) workout\(imported == 1 ? "" : "s") imported",
@@ -105,7 +105,7 @@ struct HealthKitImportView: View {
                     if skipped > 0 {
                         Text("\(skipped) already in app, skipped")
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
                 Button("Import again") { importState = .idle }
@@ -117,7 +117,7 @@ struct HealthKitImportView: View {
                         .foregroundStyle(Color.destructive)
                     Text(message)
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Button("Try again") { importState = .idle }
             }

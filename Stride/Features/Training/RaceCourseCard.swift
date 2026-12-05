@@ -21,7 +21,7 @@ struct RaceCourseCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("COURSE")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -52,7 +52,7 @@ struct RaceCourseCard: View {
                 iconTile
                 Text("Add the course GPX from the race website or a Strava route, and your splits follow its hills.")
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button("Add course GPX", action: onAdd)
@@ -82,7 +82,7 @@ struct RaceCourseCard: View {
                         .lineLimit(2)
                     Text(verbatim: summary(course))
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer(minLength: AppSpacing.sm)
                 Menu {

@@ -77,7 +77,7 @@ struct TrainingGroupsView: View {
     private var intro: some View {
         Text("Invite friends with a link and see each other's training weeks: what was planned and what got done. Your routes, heart rate and times of day stay on your phone.")
             .font(.dsSubhead)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -85,7 +85,7 @@ struct TrainingGroupsView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("YOUR NAME IN GROUPS")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             TextField("First name or nickname", text: $displayName)
                 .textContentType(.givenName)
                 .submitLabel(.done)
@@ -100,7 +100,7 @@ struct TrainingGroupsView: View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("YOUR GROUPS")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             switch phase {
             case .loading:
@@ -110,7 +110,7 @@ struct TrainingGroupsView: View {
             case .failed(let message):
                 Text(message)
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(AppSpacing.lg)
                     .strideCard()
@@ -118,7 +118,7 @@ struct TrainingGroupsView: View {
                 if groups.isEmpty {
                     Text("No groups yet. Start one and send the link to a friend.")
                         .font(.dsSubhead)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(AppSpacing.lg)
                         .strideCard()
@@ -268,7 +268,7 @@ private struct TrainingGroupRow: View {
                     .font(.dsSubhead.weight(.semibold))
                 Text(group.isOwner ? "You started this group" : "You joined this group")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             StrideIcon(name: .chevronRight, size: 12, color: .secondary, strokeWeight: 2)
                 .accessibilityHidden(true)

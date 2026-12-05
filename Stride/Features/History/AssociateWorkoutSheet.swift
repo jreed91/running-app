@@ -81,7 +81,7 @@ private struct ScheduledWorkoutPickerRow: View {
                     .font(.bodyStrong)
                 Text(scheduled.scheduledDate.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 if let plan = scheduled.week?.plan {
                     Text(plan.displayTitle)
                         .font(.dsCaption2)
@@ -101,7 +101,7 @@ private struct ScheduledWorkoutPickerRow: View {
                     // the full string stops matching once the label is localized.
                     Text(paceRange.lowerBound.paceValueString(unit: appSettings.unitPreference))
                         .font(.dsCaption.weight(.medium).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }

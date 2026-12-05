@@ -58,7 +58,7 @@ struct MonthCalendarView: View {
                     if let summary = monthSummary(byDay) {
                         Text(summary)
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .padding(.horizontal, AppSpacing.xs)
                     }
                 }
@@ -116,7 +116,7 @@ struct MonthCalendarView: View {
             ForEach(Array(ordered.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .frame(maxWidth: .infinity)
             }
         }

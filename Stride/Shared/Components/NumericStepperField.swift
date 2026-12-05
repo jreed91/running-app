@@ -44,7 +44,7 @@ struct NumericStepperField: View {
                 TextField(title, text: $text)
                     .font(.dsSubhead.weight(.bold))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)
                     .focused($isEditing)
@@ -55,7 +55,7 @@ struct NumericStepperField: View {
                     Text(suffix)
                         .font(.dsSubhead.weight(.bold))
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             .padding(.horizontal, AppSpacing.sm)

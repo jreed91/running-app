@@ -72,7 +72,7 @@ struct ProgressRunRow: View {
                     .foregroundStyle(.primary)
                 Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: AppSpacing.sm)
             VStack(alignment: .trailing, spacing: AppSpacing.xxs) {
@@ -81,7 +81,7 @@ struct ProgressRunRow: View {
                     .foregroundStyle(.primary)
                 Text(workout.averagePaceSecondsPerKm.paceString(unit: unit))
                     .font(.dsCaption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             StrideIcon(name: .chevronRight, size: 12, color: .secondary, strokeWeight: 2)
         }

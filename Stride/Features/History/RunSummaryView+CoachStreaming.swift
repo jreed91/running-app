@@ -22,7 +22,7 @@ extension RunSummaryView {
                     .frame(width: 14, height: 14)
                 Text("Coaching read")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 CoachTypingDots(dotSize: 5)
             }

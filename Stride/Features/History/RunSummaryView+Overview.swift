@@ -49,13 +49,13 @@ extension RunSummaryView {
                 // zone colours are data, not text decoration.
                 Text(kickerTitle)
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Circle()
                     .fill(.tertiary)
                     .frame(width: 3, height: 3)
                 Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().hour().minute()))
                     .font(.dsCaption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -69,7 +69,7 @@ extension RunSummaryView {
                     .minimumScaleFactor(0.72)
                 Text(heroMetric.unit)
                     .font(.dsCallout.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             // A cross-training session with no distance already leads with its time, and
@@ -116,7 +116,7 @@ extension RunSummaryView {
                 .foregroundStyle(.primary)
             Text(label)
                 .font(.dsFootnote.weight(.medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 
@@ -131,7 +131,7 @@ extension RunSummaryView {
                     .overlay {
                         Label("No route data", systemImage: "map")
                             .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
             } else {
                 // No label on the map: the run's type is already the title and the hero's
@@ -212,12 +212,12 @@ extension RunSummaryView {
                 if let unit = vital.unit {
                     Text(unit)
                         .font(.dsCaption2.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             Text(vital.label)
                 .font(.dsCaption2.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         // One element per figure, or VoiceOver reads a number with no hint which metric
         // it belongs to (N18).
@@ -249,7 +249,7 @@ extension RunSummaryView {
                         let wind = w.windString(unit: unit)
                         Text("Feels \(feels) · \(Int(w.humidityPercent))% humidity · \(wind) wind")
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)

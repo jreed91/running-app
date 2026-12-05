@@ -30,7 +30,7 @@ extension RunSummaryView {
                 if insights.recentTempoCount == 0 {
                     Text("This is your first tempo run — keep it up to track pace trends.")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .padding(.horizontal, AppSpacing.xs)
                 }
             }
@@ -42,7 +42,7 @@ extension RunSummaryView {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text("TEMPO PACE")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(insights.achievedPaceSecondsPerKm.paceString(unit: appSettings.unitPreference))
                     .font(.dsTitle2.weight(.semibold).monospacedDigit())
                     .kerning(-0.5)
@@ -68,10 +68,10 @@ extension RunSummaryView {
                 VStack(alignment: .trailing, spacing: AppSpacing.xs) {
                     Text("TARGET")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(target.paceString(unit: appSettings.unitPreference))
                         .font(.dsCallout.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     tempoTargetStatusChip(actual: insights.achievedPaceSecondsPerKm, target: target)
                 }
             }
@@ -101,7 +101,7 @@ extension RunSummaryView {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text("VDOT THIS RUN")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                         Text(String(format: "%.1f", vdot))
                             .font(.dsTitle3.monospacedDigit())
@@ -121,10 +121,10 @@ extension RunSummaryView {
                 VStack(alignment: .trailing, spacing: AppSpacing.xs) {
                     Text("PREV VDOT")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(String(format: "%.1f", prev))
                         .font(.dsTitle3.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -136,13 +136,13 @@ extension RunSummaryView {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text("SPLIT CONSISTENCY")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                     Text(String(format: "±%.0fs/km", stdDevSeconds))
                         .font(.dsHeadline.monospacedDigit())
                     Text("std dev")
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             Spacer()

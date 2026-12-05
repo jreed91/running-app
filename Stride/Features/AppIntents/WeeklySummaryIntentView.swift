@@ -16,7 +16,7 @@ struct WeeklySummaryIntentView: View {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text("This week")
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(data.totalMeters.distanceString(unit: unit))
                     .font(.dsTitle2.monospacedDigit())
             }

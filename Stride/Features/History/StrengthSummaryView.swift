@@ -86,7 +86,7 @@ struct StrengthSummaryView: View {
                         .font(.dsTitle3.weight(.bold))
                     Text(workout.date.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
                         .font(.dsSubhead)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer()
             }
@@ -118,7 +118,7 @@ struct StrengthSummaryView: View {
                 .font(.dsTitle2.monospacedDigit())
             Text(label)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity)
         // Paired rather than read as two loose fragments, and labelled in sentence case
@@ -135,7 +135,7 @@ struct StrengthSummaryView: View {
         return VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("COMPLETED SETS")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             let grouped = Dictionary(grouping: workout.completedSets, by: \.exerciseIndex)
@@ -159,7 +159,7 @@ struct StrengthSummaryView: View {
                         HStack {
                             Text("Set \(set.setIndex + 1)")
                                 .font(.dsFootnote.weight(.medium).monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             Spacer()
                             if set.skipped {
                                 Text("Skipped")
@@ -185,7 +185,7 @@ struct StrengthSummaryView: View {
             HStack(spacing: 6) {
                 Text("EXERCISES")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 StrideTag("\(plan.estimatedDurationMinutes) min", systemImage: "clock")
             }
@@ -215,7 +215,7 @@ struct StrengthSummaryView: View {
             }
         }
         .font(.dsCaption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.textSecondary)
         .padding(AppSpacing.md)
         .frame(maxWidth: .infinity)
         .strideCard(cornerRadius: AppRadius.md)
@@ -286,7 +286,7 @@ private struct StrengthSetsEditor: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Set \(set.setIndex + 1)")
                 .font(.dsFootnote.weight(.medium).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             if set.skipped {
                 Text("Skipped")
                     .font(.dsFootnote)
@@ -308,7 +308,7 @@ private struct StrengthSetsEditor: View {
                         .accessibilityLabel("Weight in \(unit == .metric ? "kg" : "lb")")
                     Text(verbatim: unit == .metric ? "kg" : "lb")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }

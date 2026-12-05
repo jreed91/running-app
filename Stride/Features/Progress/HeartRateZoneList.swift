@@ -22,7 +22,7 @@ struct HeartRateZoneList: View {
             if let note {
                 Text(note)
                     .font(.dsCaption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -38,7 +38,7 @@ struct HeartRateZoneList: View {
                 Spacer()
                 Text(slice.seconds.totalTimeString).font(.dsCaption).monospacedDigit()
                 Text("\(percent)%")
-                    .font(.dsCaption2).foregroundStyle(.secondary)
+                    .font(.dsCaption2).foregroundStyle(.textSecondary)
                     .frame(minWidth: 38, alignment: .trailing)
             }
             // `GeometryReader` for the bar's width, as the run summary's zone bar does (U7).

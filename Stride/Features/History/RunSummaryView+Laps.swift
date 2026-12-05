@@ -22,7 +22,7 @@ extension RunSummaryView {
                     Text("PACE").frame(width: 72, alignment: .trailing)
                 }
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 Divider()
                 ForEach(workout.laps, id: \.number) { lap in
                     lapRow(lap)
@@ -43,11 +43,11 @@ extension RunSummaryView {
             Text(lap.durationSeconds.durationString)
                 .frame(width: 72, alignment: .trailing)
                 .font(.dsCaption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Text(lap.distanceMeters.distanceValue(unit: appSettings.unitPreference).decimalString(fractionDigits: 2))
                 .frame(width: 60, alignment: .trailing)
                 .font(.dsCaption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Text(lap.paceSecondsPerKm.paceValueString(unit: appSettings.unitPreference))
                 .frame(width: 72, alignment: .trailing)
                 .font(.bodyStrong.monospacedDigit())

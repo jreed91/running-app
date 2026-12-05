@@ -61,7 +61,7 @@ struct ShoeReplacementCard: View {
                     .font(.bodyStrong)
                     Text("\(shoe.name) has covered \(total) of \(limit).")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer(minLength: 0)
             }

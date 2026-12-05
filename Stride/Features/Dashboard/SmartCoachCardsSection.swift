@@ -23,7 +23,7 @@ struct SmartCoachCardsSection: View {
             // Plan a Route a few cards down, so one glyph meant two things.
             Text("Coach Tips")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             if let primary {
@@ -49,7 +49,7 @@ private struct PrimaryCoachCardView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(verbatim: card.categoryLabel)
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(card.title)
                         .font(.dsHeadline)
                         .fixedSize(horizontal: false, vertical: true)
@@ -59,7 +59,7 @@ private struct PrimaryCoachCardView: View {
 
             Text(card.message)
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             // The working is a tap away rather than a standing line: "0.27 fl oz/kg/h ·
@@ -70,7 +70,7 @@ private struct PrimaryCoachCardView: View {
                 } label: {
                     Text(showsWorking ? "Hide the working" : "How this was worked out")
                         .font(.dsCaption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHidden(true)
@@ -123,7 +123,7 @@ private struct SupportingCoachCardView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(card.message)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

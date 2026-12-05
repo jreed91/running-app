@@ -81,7 +81,7 @@ struct RouteGeniusView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Label("Distance", systemImage: "ruler")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             HStack {
                 TextField("e.g. 5", text: $viewModel.distanceInput)
@@ -92,7 +92,7 @@ struct RouteGeniusView: View {
 
                 Text(viewModel.unitLabel)
                     .font(.dsTitle3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding()
             // A well in the card: the page's own ground with a hairline, not the system
@@ -106,7 +106,7 @@ struct RouteGeniusView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Label("Route type", systemImage: "arrow.triangle.2.circlepath")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             HStack(spacing: 10) {
                 ForEach(RouteType.allCases, id: \.self) { type in
@@ -125,7 +125,7 @@ struct RouteGeniusView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Label("Starting point", systemImage: "mappin.and.ellipse")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             StrideSegmentedControl(
                 selection: $viewModel.startMode,
@@ -147,7 +147,7 @@ struct RouteGeniusView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .accessibilityHidden(true)
                 TextField("Search address…", text: $viewModel.addressQuery)
                     .autocorrectionDisabled()
@@ -265,7 +265,7 @@ struct RouteGeniusView: View {
                 .font(.dsSubhead)
                 .foregroundStyle(.warning)
                 .accessibilityHidden(true)
-            Text(message).font(.bodyRegular).foregroundStyle(.secondary)
+            Text(message).font(.bodyRegular).foregroundStyle(.textSecondary)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -279,7 +279,7 @@ struct RouteGeniusView: View {
         VStack(spacing: AppSpacing.md) {
             Text("CHOOSE A ROUTE")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             ForEach(Array(viewModel.routeOptions.enumerated()), id: \.offset) { index, route in

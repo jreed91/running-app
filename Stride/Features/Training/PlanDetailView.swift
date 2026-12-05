@@ -24,7 +24,7 @@ struct PlanDetailView: View {
 
                 Text("TRAINING WEEKS")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 ForEach((plan.weeks ?? []).sorted(by: { $0.weekNumber < $1.weekNumber })) { week in
@@ -87,10 +87,10 @@ struct PlanSummaryCard: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("SUMMARY")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(dateRange)
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 PlanStatusBadge(status: summary.status)
@@ -104,7 +104,7 @@ struct PlanSummaryCard: View {
                         .foregroundStyle(.brandText)
                     Text("\(summary.completedCount) of \(summary.scheduledCount) workouts completed")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Spacer()
                 }
                 StrideProgressBar(value: summary.adherence)
@@ -174,7 +174,7 @@ private struct SummaryStat: View {
                 .lineLimit(1)
             Text(label)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -206,7 +206,7 @@ private struct TypeBreakdownRow: View {
 
             Text("\(stat.completed)/\(stat.scheduled)")
                 .font(.dsFootnote.weight(.medium).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             StrideProgressBar(value: fraction, tint: stat.type.color, height: 6)
                 .frame(width: 56)
@@ -295,7 +295,7 @@ struct ScheduledWorkoutRow: View {
                 Text(workout.workoutType.localizedName).font(.bodyRegular)
                 Text(workout.scheduledDate, style: .date)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             Spacer()
@@ -303,7 +303,7 @@ struct ScheduledWorkoutRow: View {
             if let dist = workout.targetDistanceMeters {
                 Text(dist.distanceString(unit: appSettings.unitPreference))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             StrideIcon(name: .chevronRight, size: 10, color: Color.secondary.opacity(0.5), strokeWeight: 2)
                 .padding(.trailing)

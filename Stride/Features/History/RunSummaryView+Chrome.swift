@@ -10,7 +10,7 @@ extension RunSummaryView {
         HStack {
             Text(title)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Spacer()
         }
         .padding(.horizontal, AppSpacing.xs)

@@ -158,7 +158,7 @@ struct SettingsView: View {
                     Text(profile.fitnessLevel.localizedName)
                 }
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             }
             Spacer()
         }
@@ -174,7 +174,7 @@ struct SettingsView: View {
                 TextField("Your name", text: profileNameBinding(for: profile))
                     .multilineTextAlignment(.trailing)
                     .font(.bodyRegular)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             rowDivider
             // Feeds the coach's fuelling amounts, which are all per kilogram (see
@@ -342,7 +342,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Notifications are off for Stride in iOS Settings, so none of these reminders can reach you.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Button("Open notification settings") {
                 guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
                 openURL(url)
@@ -473,7 +473,7 @@ struct SettingsView: View {
             settingsRow(icon: .location, iconColor: .brand, title: "Routing key") {
                 Text("Optional")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             // A well inside the card, lined up with the row's title like the footnotes.
             SecureField("Leave empty to use Apple Maps", text: Bindable(appSettings).orsAPIKey)
@@ -690,7 +690,7 @@ struct SettingsView: View {
             settingsRow(icon: .cloud, iconColor: .secondary, title: "Active store") {
                 Text(persistenceStatusText)
                     .font(.bodyRegular)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             if appSettings.iCloudSyncEnabled {
                 footnote(Text("Check sync in Pulse Console: look for CloudKit setup, export and import events."))
@@ -832,7 +832,7 @@ struct SettingsView: View {
             settingsRow(icon: .gear, iconColor: Color.secondary, title: "Version") {
                 Text(build.map { "\(version) (\($0))" } ?? version)
                     .font(.dsSubhead.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
     }
@@ -934,7 +934,7 @@ struct SettingsView: View {
                     if let workoutKitResendStatus {
                         Text(workoutKitResendStatus)
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .padding(.leading, Self.footnoteIndent)
                             .padding(.trailing, AppSpacing.lg)
                             .padding(.bottom, AppSpacing.md)
@@ -951,7 +951,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(title.uppercased())
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             // Leading, not the default centre: a footnote narrower than the card was
             // centred, so each one started at a different x.
@@ -1072,7 +1072,7 @@ struct SettingsView: View {
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.dsCaption2.weight(.semibold))
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(title))

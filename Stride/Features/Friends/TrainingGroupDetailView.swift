@@ -84,7 +84,7 @@ struct TrainingGroupDetailView: View {
     private func note(_ text: String) -> some View {
         Text(text)
             .font(.dsSubhead)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(AppSpacing.lg)
             .strideCard()
@@ -170,13 +170,13 @@ private struct FriendWeekCard: View {
                 if row.isMe {
                     Text("You")
                         .font(.dsCaption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer(minLength: 0)
                 if let week = row.week {
                     Text(totals(week))
                         .font(.dsSubhead.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
 
@@ -186,7 +186,7 @@ private struct FriendWeekCard: View {
                     HStack {
                         Text("Training for \(race.name)")
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         Spacer(minLength: 0)
                         if let raceToJoin {
                             Button("Train for this too") { onJoinRace(raceToJoin) }
@@ -199,13 +199,13 @@ private struct FriendWeekCard: View {
             } else {
                 Text("No update this week yet")
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             ForEach(cheerLines, id: \.self) { line in
                 Text(verbatim: "👏 " + line)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             switch cheer {
@@ -259,7 +259,7 @@ private struct FriendWeekStrip: View {
                         .frame(width: 22, height: 22)
                     Text(verbatim: Self.letters[index % 7])
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)

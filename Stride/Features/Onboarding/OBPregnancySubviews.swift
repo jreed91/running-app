@@ -33,12 +33,12 @@ struct OBSpecializedPlanCard: View {
                         Text("Pregnancy").font(.dsSubhead.weight(.semibold))
                         Text("No race target")
                             .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
                     Text("Built from ACOG and Canadian guidelines · runs to your due date")
-                        .font(.dsCaption).foregroundStyle(.secondary)
+                        .font(.dsCaption).foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 OBRadio(isSelected: isSelected, color: .brand)
@@ -70,7 +70,7 @@ struct OBDueDateCard: View {
                 StrideIcon(name: .calendar, size: 18, color: .brand)
                 Text("DUE DATE")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             DatePicker(
@@ -87,7 +87,7 @@ struct OBDueDateCard: View {
                     .foregroundStyle(.brandText)
                 Text("weeks at plan start · \(gestationalAgeAtStart.trimester.localizedName)")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
         .padding(AppSpacing.lg)
@@ -114,7 +114,7 @@ struct OBPregnancyHealthCheckCard: View {
                 StrideIcon(name: .heart, size: 18, color: .brand)
                 Text("HEALTH CHECK")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             Text("Some conditions mean no more activity than usual daily living. Others mean the decision is your provider's, not this app's.")
@@ -194,10 +194,10 @@ struct OBPregnancyHealthCheckCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(items) { item in
                         HStack(alignment: .top, spacing: AppSpacing.sm) {
-                            Text("•").font(.dsCaption).foregroundStyle(.secondary)
+                            Text("•").font(.dsCaption).foregroundStyle(.textSecondary)
                             Text(item.localizedText)
                                 .font(.dsCaption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
@@ -230,7 +230,7 @@ struct OBPrePregnancyRunningCard: View {
                 StrideIcon(name: .timer, size: 18, color: .brand)
                 Text("BEFORE PREGNANCY")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             NumericStepperField(
@@ -250,14 +250,14 @@ struct OBPrePregnancyRunningCard: View {
                         .font(.dsFootnote.weight(.semibold))
                     Text("Intervals, tempo, or racing")
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             .tint(.brand)
 
             Text("Your plan tapers from these minutes. If you ran hard sessions, you keep one steadier run a week until 28 weeks.")
                 .font(.dsCaption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .padding(AppSpacing.lg)
         .strideCard(cornerRadius: AppRadius.lg)
@@ -305,7 +305,7 @@ struct OBPregnancyReady: View {
                         .accessibilityHidden(true)
                     Text("\(progressTotal)/\(progressTotal)")
                         .font(.dsCaption2.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .padding(.horizontal, AppSpacing.xxl)
                 .padding(.top, AppSpacing.sm)
@@ -342,7 +342,7 @@ struct OBPregnancyReady: View {
                                         .padding(.top, 1)
                                     Text(row.text)
                                         .font(.dsFootnote)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.textSecondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                             }
@@ -355,7 +355,7 @@ struct OBPregnancyReady: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("STOP AND CALL YOUR PROVIDER")
                                 .strideEyebrow()
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             ForEach(PregnancyRedFlag.allCases) { flag in
                                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
                                     Image(systemName: "exclamationmark.triangle.fill")
@@ -364,7 +364,7 @@ struct OBPregnancyReady: View {
                                         .accessibilityHidden(true)
                                     Text(flag.localizedText)
                                         .font(.dsCaption)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.textSecondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                             }

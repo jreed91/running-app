@@ -139,12 +139,12 @@ struct AchievementsView: View {
                         .monospacedDigit()
                     Text("day streak")
                         .font(.bodyStrong)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Text(streakSubtitle(streak))
                     .font(.dsCaption)
                     // Secondary, not tertiary: it is the line that says what to do.
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             Spacer()
@@ -173,13 +173,13 @@ struct AchievementsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("This week")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(weekly.completedMeters.distanceString(unit: appSettings.unitPreference))
                     .font(.metricS)
                     .monospacedDigit()
                 Text(weeklyGoalSubtitle(weekly))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             Spacer()
@@ -217,7 +217,7 @@ struct AchievementsView: View {
         return VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(category.sectionTitle)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: AppSpacing.md), count: 3), spacing: AppSpacing.md) {
                 ForEach(items) { badge in
@@ -268,7 +268,7 @@ struct AchievementsView: View {
                 // `.secondary`: `.tertiary` is about 2.4:1 on a card and failed contrast.
                 Text("\(Int(badge.progress * 100))%")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .monospacedDigit()
             }
         }
@@ -285,10 +285,10 @@ struct AchievementsView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Distance records")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Text("Equivalent time from your fastest run at or past each distance")
                 .font(.bodyRegular)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.bottom, AppSpacing.xs)
 
             ForEach(buckets) { bucket in
@@ -353,10 +353,10 @@ struct AchievementsView: View {
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(run.date, format: .dateTime.month(.abbreviated).day().year())
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text((bucket.recordSeconds / bucket.targetMeters * 1_000).paceString(unit: appSettings.unitPreference))
                         .font(.captionStrong)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .monospacedDigit()
                 }
             }
@@ -396,7 +396,7 @@ private struct ProgressRing: View {
                 Text("\(Int(fraction * 100))%")
                     .font(.captionStrong)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
         // The transition above only runs if the insertion is animated, and the ring's
@@ -431,7 +431,7 @@ private struct WeeklyGoalEditor: View {
                             Text("Weekly goal")
                             Spacer()
                             Text(settings.weeklyGoalMeters.distanceString(unit: settings.unitPreference))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                                 .monospacedDigit()
                         }
                     }

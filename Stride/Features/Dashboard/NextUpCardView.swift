@@ -24,7 +24,7 @@ struct NextUpCardView: View {
                     StrideIcon(name: .moon, size: 16, color: .secondary, strokeWeight: 2)
                     Text(restDayNote)
                         .font(.dsCaption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Divider()
@@ -36,7 +36,7 @@ struct NextUpCardView: View {
             if let note = briefing.note {
                 Text(note)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -126,7 +126,7 @@ struct NextUpCardView: View {
                         .monospacedDigit()
                     Text(verbatim: metric.label)
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             Spacer(minLength: 0)

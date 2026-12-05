@@ -28,10 +28,10 @@ struct RunDetailsIntentView: View {
                     .font(.dsHeadline)
                 Text(run.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text("\(run.distanceMeters.distanceString(unit: unit)) · \(run.averagePaceSecondsPerKm.paceString(unit: unit)) · \(run.durationSeconds.durationString)")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer()
         }

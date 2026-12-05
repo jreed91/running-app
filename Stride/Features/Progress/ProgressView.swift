@@ -289,7 +289,7 @@ struct ProgressDashboardView: View {
                     .accessibilityHint("Shows the whole period again")
                     Text("Everything below is from this \(drill.duration <= 26 * 3_600 ? String(localized: "day") : period.grouping.noun)")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .transition(.opacity)
             }
@@ -380,7 +380,7 @@ struct ProgressDashboardView: View {
                     .foregroundStyle(isOn ? Color.brandText : .secondary)
                 Text(change)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 // The route under the total the chart shows: this is the one that's "on".
@@ -428,12 +428,12 @@ struct ProgressDashboardView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(measure.title) by \(noun)")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer(minLength: AppSpacing.sm)
                 if !isEmpty {
                     Text(drill == nil ? LocalizedStringKey("Tap a bar to drill in") : "Tap again to see all")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             .padding(.horizontal, AppSpacing.xs)
@@ -484,7 +484,7 @@ struct ProgressDashboardView: View {
                     if let best = summary?.best {
                         Text("Biggest \(noun): \(bucketTitle(best)), \(units.text(best.value(measure))). Dashed line: \(units.text(summary?.averagePerBucket ?? 0)) a \(noun) on average.")
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
@@ -550,18 +550,18 @@ struct ProgressDashboardView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(drill.map { drillTitle($0) } ?? String(localized: "Latest runs"))
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer(minLength: AppSpacing.sm)
                 Text(all.count == 1 ? String(localized: "1 run") : String(localized: "\(all.count) runs"))
                     .font(.captionStrong)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(.horizontal, AppSpacing.xs)
             VStack(spacing: 0) {
                 if shown.isEmpty {
                     Text(drill == nil ? "No runs in this filter." : "No runs. Time off.")
                         .font(.bodyRegular)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .padding(AppSpacing.lg)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -618,7 +618,7 @@ struct ProgressDashboardView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(title)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             content()
                 .padding(AppSpacing.lg)
@@ -736,23 +736,23 @@ struct ProgressDashboardView: View {
                             .font(.dsTitle3.weight(.bold))
                             .monospacedDigit()
                         Text(stats.sessions == 1 ? LocalizedStringKey("session") : "sessions")
-                            .font(.dsFootnote).foregroundStyle(.secondary)
+                            .font(.dsFootnote).foregroundStyle(.textSecondary)
                         Text(verbatim: "·").foregroundStyle(.tertiary)
                         Text("\(stats.sessionsPerWeek, format: .number.precision(.fractionLength(1))) a week")
-                            .font(.dsFootnote).foregroundStyle(.secondary)
+                            .font(.dsFootnote).foregroundStyle(.textSecondary)
                         // Sessions from Apple Health carry no sets, so "0 sets" beside
                         // them read as if nothing was done. Left out until some are logged.
                         if stats.workingSets > 0 {
                             Text(verbatim: "·").foregroundStyle(.tertiary)
                             Text("\(stats.workingSets) sets")
-                                .font(.dsFootnote).foregroundStyle(.secondary)
+                                .font(.dsFootnote).foregroundStyle(.textSecondary)
                         }
                     }
 
                     if stats.lifts.isEmpty {
                         Text("Log a weight on your sets to see your lifts here.")
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     } else {
                         VStack(spacing: 10) {
                             ForEach(stats.lifts, id: \.exerciseName) { lift in
@@ -761,7 +761,7 @@ struct ProgressDashboardView: View {
                         }
                         Text("Change is in estimated one-rep max, first session in this period to the latest.")
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
@@ -776,7 +776,7 @@ struct ProgressDashboardView: View {
                 Text("\(StrengthProgression.weightText(lift.latestWeightKilograms, unit: unit)) × \(lift.latestReps)")
                     .font(.dsCaption)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: AppSpacing.sm)
             if let change = lift.change {
@@ -788,10 +788,10 @@ struct ProgressDashboardView: View {
                 } else if percent < 0 {
                     Text("\(percent)%")
                         .font(.dsSubhead.weight(.bold)).monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 } else {
                     Text("Holding")
-                        .font(.dsFootnote).foregroundStyle(.secondary)
+                        .font(.dsFootnote).foregroundStyle(.textSecondary)
                 }
             }
         }
@@ -866,7 +866,7 @@ struct ProgressDashboardView: View {
                          ? LocalizedStringKey("Easy and long runs only, so the effort is alike. The line is each week's typical pace.")
                          : "Easy and long runs only, so the effort is alike. The line is each month's typical pace.")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }
@@ -882,14 +882,14 @@ struct ProgressDashboardView: View {
                         .font(.dsTitle3.weight(.bold))
                         .monospacedDigit()
                     Text(period.grouping == .week ? LocalizedStringKey("latest week") : "latest month")
-                        .font(.dsFootnote).foregroundStyle(.secondary)
+                        .font(.dsFootnote).foregroundStyle(.textSecondary)
                 }
             }
             if let change = trend.changeSecondsPerKm {
                 let seconds = Int(abs(change.paceSecondsValue(unit: unit)).rounded())
                 if seconds < Int(SplitPaceStats.onPaceToleranceSeconds) {
                     Text("About the same as earlier in this period")
-                        .font(.dsFootnote).foregroundStyle(.secondary)
+                        .font(.dsFootnote).foregroundStyle(.textSecondary)
                 } else if change < 0 {
                     Text("\(seconds)s per \(unit.distanceLabel) faster than earlier in this period")
                         .font(.dsFootnote.weight(.semibold)).foregroundStyle(Color.success)
@@ -897,11 +897,11 @@ struct ProgressDashboardView: View {
                     // Slower easy runs are not a warning: they're often the right call in a
                     // hot spell or a heavy week, so this stays neutral.
                     Text("\(seconds)s per \(unit.distanceLabel) slower than earlier in this period")
-                        .font(.dsFootnote).foregroundStyle(.secondary)
+                        .font(.dsFootnote).foregroundStyle(.textSecondary)
                 }
             } else {
                 Text("Log easy runs across a few weeks to see a trend")
-                    .font(.dsFootnote).foregroundStyle(.secondary)
+                    .font(.dsFootnote).foregroundStyle(.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)
@@ -953,7 +953,7 @@ struct ProgressDashboardView: View {
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             let day = run.date.formatted(.dateTime.month(.abbreviated).day())
                             Text("\(day) · \(run.workoutType.localizedName)")
-                                .font(.dsCaption2).foregroundStyle(.secondary)
+                                .font(.dsCaption2).foregroundStyle(.textSecondary)
                             Text(run.paceSecondsPerKm.paceString(unit: appSettings.unitPreference))
                                 .font(.dsCaption).bold()
                         }
@@ -965,7 +965,7 @@ struct ProgressDashboardView: View {
                     StrideTooltip {
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(trendBucketTitle(month.weekStart))
-                                .font(.dsCaption2).foregroundStyle(.secondary)
+                                .font(.dsCaption2).foregroundStyle(.textSecondary)
                             Text(month.paceSecondsPerKm.paceString(unit: appSettings.unitPreference))
                                 .font(.dsCaption).bold()
                         }
@@ -1046,7 +1046,7 @@ struct ProgressDashboardView: View {
                             StrideTooltip {
                                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(trendBucketTitle(selected.start))
-                                        .font(.dsCaption2).foregroundStyle(.secondary)
+                                        .font(.dsCaption2).foregroundStyle(.textSecondary)
                                     Text("\(Int(selected.value.rounded())) bpm · \(selected.count) \(selected.count == 1 ? String(localized: "run") : String(localized: "runs"))")
                                         .font(.dsCaption).bold()
                                 }
@@ -1180,7 +1180,7 @@ struct ProgressDashboardView: View {
                         ProgressView().controlSize(.small)
                         Text("Loading heart-rate data…")
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, AppSpacing.xxl)
@@ -1234,7 +1234,7 @@ struct ProgressDashboardView: View {
                             StrideTooltip {
                                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(trendBucketTitle(selected.start))
-                                        .font(.dsCaption2).foregroundStyle(.secondary)
+                                        .font(.dsCaption2).foregroundStyle(.textSecondary)
                                     Text(String(format: "+%.0f %@", selected.value.elevationValue(unit: unit), unit.elevationLabel))
                                         .font(.dsCaption).bold()
                                 }
@@ -1295,7 +1295,7 @@ struct ProgressDashboardView: View {
                             StrideTooltip {
                                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(trendBucketTitle(selected.start))
-                                        .font(.dsCaption2).foregroundStyle(.secondary)
+                                        .font(.dsCaption2).foregroundStyle(.textSecondary)
                                     Text(String(format: "%.0f VDOT", selected.value))
                                         .font(.dsCaption).bold()
                                 }
@@ -1313,7 +1313,7 @@ struct ProgressDashboardView: View {
                 .chartAccessibility("VDOT chart", trendSeries(buckets, axis: String(localized: "VDOT", comment: "Chart value axis")) { String(format: "%.0f", $0) })
                 Text("Higher is better fitness. Each point is the best \(period.grouping.noun).")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
     }
@@ -1334,7 +1334,7 @@ struct ProgressDashboardView: View {
             StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
             Text(message)
                 .font(.bodyRegular)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 60)
@@ -1468,7 +1468,7 @@ extension ProgressDashboardView {
                 .lineLimit(1)
             Text(label)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(AppSpacing.md)

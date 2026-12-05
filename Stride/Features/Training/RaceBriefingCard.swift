@@ -16,7 +16,7 @@ struct RaceBriefingCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("RACE PLAN")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             content
                 .padding(AppSpacing.lg)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -36,7 +36,7 @@ struct RaceBriefingCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(current.beforeTheRace)
                     .font(.dsCallout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 footer
             }

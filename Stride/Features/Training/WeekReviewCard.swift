@@ -45,7 +45,7 @@ struct WeekReviewCard: View {
             // Under Plan's "This week" card, so it names itself rather than the week.
             Text(facts.isCurrentWeek ? "COACH'S READ" : "LAST WEEK")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
@@ -53,7 +53,7 @@ struct WeekReviewCard: View {
                     .font(.dsHeadline)
                 Text(shown.summary)
                     .font(.dsBody)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(shown.nextFocus)
                     .font(.dsCallout.weight(.semibold))

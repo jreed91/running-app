@@ -460,7 +460,7 @@ struct OnboardingView: View {
             HStack {
                 Text("SPECIALIZED")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
             }
             .padding(.top, AppSpacing.sm)
@@ -617,7 +617,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Units")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             UnitPreferencePicker(selection: Bindable(appSettings).unitPreference)
                 .accessibilityIdentifier("onboarding.units")
         }
@@ -660,7 +660,7 @@ struct OnboardingView: View {
                         .foregroundStyle(.primary)
                     Text("Easy \(shortPace(paces.easyRange.lowerBound)) · Tempo \(tempoLabel) · Interval \(intervalLabel)")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer()
             }
@@ -695,7 +695,7 @@ struct OnboardingView: View {
             )
             Text("Sets your heart-rate zones. Estimated from age (208 − 0.7 × age) — adjust if you know your true max.")
                 .font(.dsCaption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, AppSpacing.lg)
@@ -715,7 +715,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Long run day")
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 StrideSegmentedControl(selection: $longRunDay, options: LongRunDay.allCases) {
                     Text(verbatim: $0.rawValue).accessibilityLabel($0.accessibilityName)
                 }
@@ -723,7 +723,7 @@ struct OnboardingView: View {
                 HStack {
                     Text("Runs per week")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Spacer()
                     // Start Running keeps three spread-out days whatever is picked, as the
                     // subtitle says; showing the picked count (4) contradicted it and the
@@ -753,7 +753,7 @@ struct OnboardingView: View {
                 if selectedEquipment.isEmpty {
                     Text("Pick your equipment above to choose a focus.")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .padding(.horizontal, AppSpacing.xs)
                         .transition(.opacity)
                 }

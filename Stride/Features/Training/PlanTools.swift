@@ -67,7 +67,7 @@ struct PlanToolTile<Icon: View>: View {
                     .foregroundStyle(.primary)
                 Text(subtitle)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -166,7 +166,7 @@ struct SmartAdaptProgressPanel: View {
 
                 Text(progress.currentMessage)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
 
                 if !progress.streamingSummaries.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
@@ -182,7 +182,7 @@ struct SmartAdaptProgressPanel: View {
                                     .padding(.top, 6)
                                 Text(summary)
                                     .font(.dsCaption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.textSecondary)
                                     .lineLimit(3)
                             }
                         }
@@ -199,7 +199,7 @@ struct SmartAdaptProgressPanel: View {
                             .foregroundStyle(.primary)
                         Text(update.message)
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(3)
                     }
                     .padding(AppSpacing.md)

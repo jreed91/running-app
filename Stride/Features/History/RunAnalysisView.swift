@@ -37,7 +37,7 @@ struct RunAnalysisView: View {
             if points.isEmpty {
                 Text("This run didn't record enough detail to chart.")
                     .font(.bodyRegular)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             } else {
                 charts(selected)
             }
@@ -45,7 +45,7 @@ struct RunAnalysisView: View {
                  ? "Touch and drag on a chart to follow the run."
                  : "Lift your finger to see the whole run again.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .task(id: workout.id) {
             let readings = workout.distanceSeries.map {
@@ -102,7 +102,7 @@ struct RunAnalysisView: View {
                 .contentTransition(.numericText())
             Text(label)
                 .font(.captionStrong)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -168,7 +168,7 @@ struct RunAnalysisView: View {
     private func chartTitle(_ title: String) -> some View {
         Text(title.uppercased())
             .strideEyebrow()
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
     }
 
     private func paceChart(_ selected: RunAnalysis.Point?) -> some View {
