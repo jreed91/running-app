@@ -279,7 +279,12 @@ jobs:
           DUOCTL_SHA: c6ff3e961a9858fb061907448e702d7d1617dc4a
         run: |
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-          open "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$SIMULATOR_UDID"
+          # Not in Xcode's Developer/Applications on these runners, and not registered
+          # with Launch Services by name either (runs 47538903595, 47547892450).
+          SIM_APP=$(find "$(xcode-select -p)/../.." /Applications -maxdepth 6 -name Simulator.app -print -quit 2>/dev/null || true)
+          echo "Simulator.app: ${SIM_APP:-not found}"
+          if [[ -n "$SIM_APP" ]]; then open "$SIM_APP" --args -CurrentDeviceUDID "$SIMULATOR_UDID"
+          else open -b com.apple.iphonesimulator --args -CurrentDeviceUDID "$SIMULATOR_UDID"; fi
           sleep 15
           git clone --quiet https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
           git -C "$RUNNER_TEMP/duoctl" checkout --quiet "$DUOCTL_SHA"

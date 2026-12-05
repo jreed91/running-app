@@ -102,7 +102,9 @@ final class UXCaptureTests: XCTestCase {
         scrollToTop()
         // The bar's own button when it can be tapped: the fixed positions only fit a
         // portrait phone, not landscape or the iPhone Duo's displays.
-        let button = app.tabBars.buttons[name].firstMatch
+        // The Duo puts the bar down the side, where it is not a tab bar to XCTest.
+        let barButton = app.tabBars.buttons[name].firstMatch
+        let button = barButton.exists ? barButton : app.buttons[name].firstMatch
         if button.exists, button.isHittable {
             return button.tap()
         }
