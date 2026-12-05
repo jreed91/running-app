@@ -574,7 +574,7 @@ struct OBRaceCard: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
-                    Text("\(desc) · \(race.typicalWeeks.lowerBound)–\(race.typicalWeeks.upperBound) wks")
+                    Text("\(desc) · \(race.typicalWeeks.lowerBound)\u{2060}–\u{2060}\(race.typicalWeeks.upperBound)\u{00A0}wks")
                         .font(.dsCaption).foregroundStyle(.secondary)
                 }
                 Spacer()

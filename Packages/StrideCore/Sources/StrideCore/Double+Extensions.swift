@@ -56,6 +56,14 @@ extension Double {
         return String(format: "%d:%02d", minutes, seconds)
     }
 
+    /// Seconds as a long total, "34h 49m" or "14m": time summed over days or weeks,
+    /// where "14:07" could be read as hours or minutes.
+    public var totalTimeString: String {
+        guard self > 0 && self.isFinite else { return "0m" }
+        let minutes = Int((self / 60).rounded())
+        return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+    }
+
     // MARK: Unit conversion
 
     public var metersToKm: Double { self / 1000 }

@@ -740,9 +740,13 @@ struct ProgressDashboardView: View {
                         Text(verbatim: "·").foregroundStyle(.tertiary)
                         Text("\(stats.sessionsPerWeek, format: .number.precision(.fractionLength(1))) a week")
                             .font(.dsFootnote).foregroundStyle(.secondary)
-                        Text(verbatim: "·").foregroundStyle(.tertiary)
-                        Text("\(stats.workingSets) sets")
-                            .font(.dsFootnote).foregroundStyle(.secondary)
+                        // Sessions from Apple Health carry no sets, so "0 sets" beside
+                        // them read as if nothing was done. Left out until some are logged.
+                        if stats.workingSets > 0 {
+                            Text(verbatim: "·").foregroundStyle(.tertiary)
+                            Text("\(stats.workingSets) sets")
+                                .font(.dsFootnote).foregroundStyle(.secondary)
+                        }
                     }
 
                     if stats.lifts.isEmpty {
@@ -1243,7 +1247,7 @@ struct ProgressDashboardView: View {
                 .chartYAxisLabel(unit.elevationLabel)
                 .chartXSelection(value: $selectedElevationDate)
                 .chartAccessibility("Elevation gain chart", trendSeries(buckets, axis: String(localized: "Elevation gain", comment: "Chart value axis")) {
-                    SpokenMetric.spoken(value: "\(Int($0.elevationValue(unit: unit)))", unit: unit.elevationLabel)
+                    SpokenMetric.spoken(value: "\(Int($0.elevationValue(unit: unit).rounded()))", unit: unit.elevationLabel)
                 })
             }
         }

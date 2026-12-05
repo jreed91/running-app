@@ -192,7 +192,9 @@ extension RunSummaryView {
         if let gain = workout.elevationGainMeters {
             vitals.append(RunVital(
                 label: String(localized: "Elevation"),
-                value: "\(Int(gain.elevationValue(unit: appSettings.unitPreference)))",
+                // Rounded, as the share card and Progress write it, so one run never
+                // reads 193 ft here and 194 ft there.
+                value: gain.elevationValue(unit: appSettings.unitPreference).decimalString(fractionDigits: 0),
                 unit: appSettings.unitPreference.elevationLabel
             ))
         }
