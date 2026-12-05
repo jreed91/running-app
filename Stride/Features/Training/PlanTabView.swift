@@ -1274,7 +1274,7 @@ private struct PlanWeekSummaryRow: View {
                 Text(week.completedDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference))
                     .foregroundStyle(.secondary)
                 Text("/ \(week.targetDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference))")
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .font(.dsCaption)
         } else {

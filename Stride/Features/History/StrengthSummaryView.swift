@@ -164,7 +164,7 @@ struct StrengthSummaryView: View {
                             if set.skipped {
                                 Text("Skipped")
                                     .font(.dsFootnote)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else {
                                 Text("\(set.completedReps) reps\(set.actualWeight.map { " · \($0)" } ?? "")")
                                     .font(.dsFootnote.weight(.medium).monospacedDigit())
@@ -290,7 +290,7 @@ private struct StrengthSetsEditor: View {
             if set.skipped {
                 Text("Skipped")
                     .font(.dsFootnote)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             } else {
                 Stepper(value: $rows[index].reps, in: 0...100) {
                     Text("\(rows[index].reps) reps")

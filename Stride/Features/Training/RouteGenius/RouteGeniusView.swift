@@ -536,7 +536,7 @@ struct TurnByTurnRow: View {
 
             Text(viewModel.formattedDistance(step.distanceMeters))
                 .font(.dsCaption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, AppSpacing.md)
