@@ -100,6 +100,12 @@ final class UXCaptureTests: XCTestCase {
             return XCTFail("Unknown tab \(name)")
         }
         scrollToTop()
+        // The bar's own button when it can be tapped: the fixed positions only fit a
+        // portrait phone, not landscape or the iPhone Duo's displays.
+        let button = app.tabBars.buttons[name].firstMatch
+        if button.exists, button.isHittable {
+            return button.tap()
+        }
         app.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.951)).tap()
     }
 

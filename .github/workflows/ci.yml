@@ -279,7 +279,7 @@ jobs:
           DUOCTL_SHA: c6ff3e961a9858fb061907448e702d7d1617dc4a
         run: |
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-          open -a Simulator --args -CurrentDeviceUDID "$SIMULATOR_UDID"
+          open "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$SIMULATOR_UDID"
           sleep 15
           git clone --quiet https://github.com/skarol/duoctl.git "$RUNNER_TEMP/duoctl"
           git -C "$RUNNER_TEMP/duoctl" checkout --quiet "$DUOCTL_SHA"
