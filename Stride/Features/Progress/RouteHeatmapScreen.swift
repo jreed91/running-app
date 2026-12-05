@@ -227,9 +227,7 @@ struct RouteHeatmapScreen: View {
                 Button {
                     withAnimation(AppAnimation.quick) { clearSpot() }
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.dsFootnote.weight(.bold))
-                        .foregroundStyle(.secondary)
+                    StrideIcon(name: .close, size: 13, color: .secondary, strokeWeight: 2.4)
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
@@ -312,8 +310,7 @@ struct RouteHeatmapScreen: View {
                         if isSharing {
                             ProgressView().tint(Color.onInk)
                         } else {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.dsSubhead.weight(.bold))
+                            StrideIcon(name: .export, size: 17, color: .onInk, strokeWeight: 2.2)
                         }
                     }
                     .foregroundStyle(Color.onInk)
@@ -326,9 +323,7 @@ struct RouteHeatmapScreen: View {
                 Button {
                     dismiss()
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.dsSubhead.weight(.bold))
-                        .foregroundStyle(Color.onInk)
+                    StrideIcon(name: .close, size: 15, color: .onInk, strokeWeight: 2.4)
                         .frame(width: 36, height: 36)
                         .background(Color.inkDeep.opacity(0.7), in: Circle())
                 }
