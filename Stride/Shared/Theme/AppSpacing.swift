@@ -17,6 +17,11 @@ import CoreGraphics
 // deciding whether each is a 12, a 16 or a genuine one-off is a design pass with a device
 // in hand, not a refactor.
 //
+// Stack spacing (2026-12-05, after Impeccable's polish pass): the same exact-match rule
+// for `VStack`/`HStack`/`LazyVStack`/`StrideColumns` `spacing:` literals, 333 of them,
+// plus 9 paddings added since U1. The live run screen is left as it is. 0, 1, 3, 5, 6,
+// 10, 14 and 18 stay literal for the reason above; 10 alone is about 100 stacks.
+//
 // Consequences worth knowing before changing a value below: because adoption is partial,
 // re-pointing `lg` at 18 would move the 90 sites that say `AppSpacing.lg` and leave the
 // 15 that say `18` where they are. There is deliberately no SwiftLint rule guarding this

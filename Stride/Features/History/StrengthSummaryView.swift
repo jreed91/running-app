@@ -33,7 +33,7 @@ struct StrengthSummaryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: AppSpacing.lg) {
                 headerCard
                 if !workout.completedSets.isEmpty {
                     completedSetsSection
@@ -72,8 +72,8 @@ struct StrengthSummaryView: View {
     // MARK: - Header
 
     private var headerCard: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 16) {
+        VStack(spacing: AppSpacing.md) {
+            HStack(spacing: AppSpacing.lg) {
                 ZStack {
                     Circle()
                         .fill(WorkoutType.strength.color.opacity(0.15))
@@ -81,7 +81,7 @@ struct StrengthSummaryView: View {
                     StrideIcon(name: WorkoutType.strength.strideIcon, size: 24,
                                color: WorkoutType.strength.color, strokeWeight: 2.0)
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(title)
                         .font(.dsTitle3.weight(.bold))
                     Text(workout.date.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
@@ -113,7 +113,7 @@ struct StrengthSummaryView: View {
     }
 
     private func statCell(value: String, label: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.dsTitle2.monospacedDigit())
             Text(label)
@@ -132,7 +132,7 @@ struct StrengthSummaryView: View {
 
     private var completedSetsSection: some View {
         let plan = workout.scheduledWorkout?.strengthPlan
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("COMPLETED SETS")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -151,7 +151,7 @@ struct StrengthSummaryView: View {
                     "Exercise \(exerciseIndex + 1)"
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text(exerciseName)
                         .font(.dsSubhead.weight(.semibold))
 
@@ -181,7 +181,7 @@ struct StrengthSummaryView: View {
     // MARK: - Planned exercises (HealthKit import or unstarted)
 
     private func plannedExercisesSection(plan: StrengthWorkoutPlan) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(spacing: 6) {
                 Text("EXERCISES")
                     .strideEyebrow()
@@ -200,7 +200,7 @@ struct StrengthSummaryView: View {
     // MARK: - Source
 
     private var sourceRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: AppSpacing.sm) {
             if isFromHealth {
                 StrideIcon(name: .heart, size: 13, color: .destructive, strokeWeight: 2)
                 if let recordedBy = healthDetails?.recordedByText {
@@ -283,7 +283,7 @@ private struct StrengthSetsEditor: View {
     @ViewBuilder
     private func row(at index: Int) -> some View {
         let set = rows[index].original
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Set \(set.setIndex + 1)")
                 .font(.dsFootnote.weight(.medium).monospacedDigit())
                 .foregroundStyle(.secondary)
@@ -312,7 +312,7 @@ private struct StrengthSetsEditor: View {
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, AppSpacing.xxs)
     }
 
     private var groups: [Int] {

@@ -23,7 +23,7 @@ struct RouteGeniusView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: AppSpacing.xl) {
                     configSection
                     generateButton
 
@@ -68,7 +68,7 @@ struct RouteGeniusView: View {
     // MARK: Config section
 
     private var configSection: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             distanceField
             routeTypePicker
             startPointPicker
@@ -78,7 +78,7 @@ struct RouteGeniusView: View {
     }
 
     private var distanceField: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Label("Distance", systemImage: "ruler")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -103,7 +103,7 @@ struct RouteGeniusView: View {
     }
 
     private var routeTypePicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Label("Route type", systemImage: "arrow.triangle.2.circlepath")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -122,7 +122,7 @@ struct RouteGeniusView: View {
     }
 
     private var startPointPicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Label("Starting point", systemImage: "mappin.and.ellipse")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -173,7 +173,7 @@ struct RouteGeniusView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(viewModel.addressResults, id: \.self) { item in
                         Button { viewModel.selectAddress(item) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                 Text(item.name ?? "Unknown")
                                     .font(.bodyRegular)
                                     .foregroundStyle(.primary)
@@ -247,7 +247,7 @@ struct RouteGeniusView: View {
     // MARK: Generating indicator
 
     private var generatingIndicator: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             ProgressView()
             Text("Plotting your route…").font(.bodyRegular).foregroundStyle(.secondary)
         }
@@ -276,7 +276,7 @@ struct RouteGeniusView: View {
 
     @ViewBuilder
     private func routeOptionsSection(startCoord: CLLocationCoordinate2D) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: AppSpacing.md) {
             Text("CHOOSE A ROUTE")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -305,7 +305,7 @@ struct RouteGeniusView: View {
 
     @ViewBuilder
     private func selectedRouteDetail(route: GeneratedRoute, startCoord: CLLocationCoordinate2D) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             RouteMapView(
                 coordinates: route.coordinates.map(\.clCoordinate),
                 startCoordinate: startCoord
@@ -336,7 +336,7 @@ struct RouteGeniusView: View {
 
     private var saveRouteSheet: some View {
         NavigationStack {
-            VStack(spacing: 20) {
+            VStack(spacing: AppSpacing.xl) {
                 ZStack {
                     // A tile is a tinted circle, never a rounded square. Larger than a
                     // card's 48pt because it leads the sheet, as an empty state's disc does.
@@ -418,7 +418,7 @@ private struct RouteOptionCard: View {
                 .allowsHitTesting(false)
 
                 // Stats
-                HStack(spacing: 16) {
+                HStack(spacing: AppSpacing.lg) {
                     Label(viewModel.formattedDistance(route.distanceMeters), systemImage: "arrow.triangle.swap")
                     Label(viewModel.formattedDuration(route.durationSeconds), systemImage: "clock")
                 }

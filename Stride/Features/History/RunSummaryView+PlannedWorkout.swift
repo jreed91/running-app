@@ -66,9 +66,9 @@ extension RunSummaryView {
     @ViewBuilder
     var plannedWorkoutSection: some View {
         if let scheduled = matchedScheduled {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
+                    HStack(spacing: AppSpacing.sm) {
                         Circle()
                             .fill(scheduled.workoutType.color)
                             .frame(width: 8, height: 8)
@@ -81,7 +81,7 @@ extension RunSummaryView {
                     }
 
                     if scheduled.targetDistanceMeters != nil || scheduled.targetPaceRange != nil {
-                        HStack(spacing: 8) {
+                        HStack(spacing: AppSpacing.sm) {
                             if let dist = scheduled.targetDistanceMeters {
                                 let converted = appSettings.unitPreference == .imperial ? dist / 1_609.344 : dist / 1_000
                                 plannedChip(icon: "arrow.right", text: "\(converted.decimalString(fractionDigits: 1)) \(appSettings.unitPreference.distanceLabel)")

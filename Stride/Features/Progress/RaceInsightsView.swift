@@ -199,7 +199,7 @@ struct RaceInsightsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: AppSpacing.lg) {
                 raceFitnessHeroCard
                     .strideEntrance(appeared)
 
@@ -230,13 +230,13 @@ struct RaceInsightsView: View {
         let goalTime = goalFinishSeconds
         let gap = goalGapSeconds
 
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("RACE FITNESS")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
 
             HStack(alignment: .top, spacing: 0) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text("Predicted \(raceName)")
                         .font(.dsCaption)
                         .foregroundStyle(.secondary)
@@ -244,7 +244,7 @@ struct RaceInsightsView: View {
                         .font(.metricSmall)
 
                     if goalTime > 0 {
-                        HStack(spacing: 4) {
+                        HStack(spacing: AppSpacing.xs) {
                             Text("Goal:")
                                 .font(.captionStrong)
                                 .foregroundStyle(.secondary)
@@ -274,11 +274,11 @@ struct RaceInsightsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: AppSpacing.xs) {
                     Text("Trend")
                         .font(.dsCaption)
                         .foregroundStyle(.secondary)
-                    HStack(spacing: 4) {
+                    HStack(spacing: AppSpacing.xs) {
                         Circle()
                             .fill(trend.color)
                             .frame(width: 8, height: 8)
@@ -323,7 +323,7 @@ struct RaceInsightsView: View {
                            let point = closestPredictionPoint(to: selected) {
                             selectionRule(x: .value("Date", point.date)) {
                                 StrideTooltip {
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                         Text("Week of \(point.date.formatted(.dateTime.month(.abbreviated).day()))")
                                             .font(.dsCaption2).foregroundStyle(.secondary)
                                         Text(point.predictedPaceSecondsPerKm.paceString(unit: appSettings.unitPreference))
@@ -492,7 +492,7 @@ struct RaceInsightsView: View {
         valueColor: Color = .primary,
         note: String? = nil
     ) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: AppSpacing.xs) {
             Text(value)
                 .font(.dsCallout.weight(.bold).monospacedDigit())
                 .foregroundStyle(valueColor)
@@ -517,7 +517,7 @@ struct RaceInsightsView: View {
 
     private var improvementTipsCard: some View {
         let tips = improvementTips
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("IMPROVEMENT TIPS")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)

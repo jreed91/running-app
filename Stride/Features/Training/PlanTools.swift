@@ -61,7 +61,7 @@ struct PlanToolTile<Icon: View>: View {
             icon()
                 .frame(width: 32, height: 32)
                 .background(Color.brand.opacity(0.13), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(title)
                     .font(.dsSubhead.weight(.semibold))
                     .foregroundStyle(.primary)
@@ -154,7 +154,7 @@ struct SmartAdaptProgressPanel: View {
 
     var body: some View {
         if state.showsProgress {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 if state.isRunning {
                     if let value = progress.fractionCompleted {
                         StrideProgressBar(value: value)
@@ -193,7 +193,7 @@ struct SmartAdaptProgressPanel: View {
                 }
 
                 ForEach(progress.updates) { update in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text(update.title)
                             .font(.captionStrong)
                             .foregroundStyle(.primary)

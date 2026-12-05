@@ -16,7 +16,7 @@ struct PlanDetailView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 16) {
+            LazyVStack(spacing: AppSpacing.lg) {
                 if PlanReplay.isAvailable(endDate: plan.endDate, isPregnancyPlan: plan.isPregnancyPlan) {
                     PlanReplayEntryCard(plan: plan)
                 }
@@ -84,7 +84,7 @@ struct PlanSummaryCard: View {
 
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("SUMMARY")
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
@@ -167,7 +167,7 @@ private struct SummaryStat: View {
     let label: String
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.bodyStrong.monospacedDigit())
                 .minimumScaleFactor(0.7)
@@ -190,7 +190,7 @@ private struct TypeBreakdownRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             ZStack {
                 Circle()
                     .fill(stat.type.color.opacity(0.15))
@@ -229,7 +229,7 @@ struct WeekCardView: View {
                 withAnimation(AppAnimation.quick) { isExpanded.toggle() }
             } label: {
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text("Week \(week.weekNumber) · \(week.phase.localizedName)")
                             .font(.bodyStrong)
                         Text(week.targetDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference) + " target")
@@ -276,7 +276,7 @@ struct ScheduledWorkoutRow: View {
     @Environment(AppSettings.self) private var appSettings
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: AppSpacing.md) {
             // Done is a filled dot; not done is a hollow ring, as Home marks a missed day.
             // A surfaceTertiary fill all but vanished on the card, and the ring is a shape
             // change, so it reads with Differentiate Without Color too.
@@ -291,7 +291,7 @@ struct ScheduledWorkoutRow: View {
             .padding(.leading)
             .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(workout.workoutType.localizedName).font(.bodyRegular)
                 Text(workout.scheduledDate, style: .date)
                     .font(.dsCaption)

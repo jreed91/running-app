@@ -130,7 +130,7 @@ struct CloudKitDebugView: View {
                 }
             } else {
                 ForEach(container.recentCloudKitEvents) { event in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         HStack {
                             Text(event.kind.displayName.capitalized)
                             Spacer()

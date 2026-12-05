@@ -94,7 +94,7 @@ struct RunAnalysisView: View {
     }
 
     private func cell(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.dsTitle3.monospacedDigit())
                 .lineLimit(1)

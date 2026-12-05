@@ -57,7 +57,7 @@ struct MissedWorkoutsRecoveryCard: View {
     // MARK: - Actions
 
     private var actionButtons: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: AppSpacing.sm) {
             Button("Pick up where I left off", action: onPickUpWhereLeftOff)
                 .buttonStyle(.strideButton(.secondary)) // Start is Home's one primary
             Button("Rebuild from today", action: onRebuild)
@@ -69,7 +69,7 @@ struct MissedWorkoutsRecoveryCard: View {
 }
 
 #Preview {
-    VStack(spacing: 20) {
+    VStack(spacing: AppSpacing.xl) {
         MissedWorkoutsRecoveryCard(
             info: MissedWorkoutInfo(count: 3, firstMissedDate: Date().adding(days: -5), daysToShift: 5),
             isLoading: false,

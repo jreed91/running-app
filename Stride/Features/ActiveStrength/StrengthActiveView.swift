@@ -119,7 +119,7 @@ struct StrengthActiveView: View {
                     VStack(spacing: 0) {
                         headerBar
                         ScrollView {
-                            VStack(spacing: 20) {
+                            VStack(spacing: AppSpacing.xl) {
                                 progressHeader
                                 exerciseCard(exercise: exercise)
                                 completedSetsHistory
@@ -212,7 +212,7 @@ struct StrengthActiveView: View {
                 noExercisesView
             } else if let exercise = currentExercise {
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: AppSpacing.xl) {
                         progressHeader
                         exerciseCard(exercise: exercise)
                         if restTimer.isResting {
@@ -250,7 +250,7 @@ struct StrengthActiveView: View {
 
             Spacer()
 
-            VStack(spacing: 2) {
+            VStack(spacing: AppSpacing.xxs) {
                 Text("Strength Workout")
                     .font(.dsSubhead.weight(.semibold))
                 // Tick on the wall clock so the elapsed time advances on its own
@@ -285,8 +285,8 @@ struct StrengthActiveView: View {
     // MARK: - Progress Header
 
     private var progressHeader: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 4) {
+        VStack(spacing: AppSpacing.sm) {
+            HStack(spacing: AppSpacing.xs) {
                 ForEach(Array(exercises.enumerated()), id: \.offset) { idx, _ in
                     progressSegment(idx)
                         .frame(height: 4)
@@ -325,7 +325,7 @@ struct StrengthActiveView: View {
     private func exerciseCard(exercise: StrengthExercise) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(exercise.name)
                         .font(.dsTitle2)
                     HStack(spacing: 6) {
@@ -346,7 +346,7 @@ struct StrengthActiveView: View {
 
             Divider()
 
-            HStack(spacing: 24) {
+            HStack(spacing: AppSpacing.xxl) {
                 statPill(label: "TARGET", value: targetRepsLabel(exercise))
                 if let weight = suggestion?.weightKilograms {
                     statPill(label: "WEIGHT", value: StrengthProgression.weightText(weight, unit: unit))
@@ -398,7 +398,7 @@ struct StrengthActiveView: View {
     @ViewBuilder
     private var lastTimeLine: some View {
         if let lastPerformance {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     StrideIcon(name: .history, size: 13, color: .secondary, strokeWeight: 2)
                     Text("Last time: \(StrengthProgression.summary(of: lastPerformance, unit: unit)), \(lastPerformance.date.formatted(.relative(presentation: .named)))")
@@ -419,7 +419,7 @@ struct StrengthActiveView: View {
     // MARK: - Log Set Card
 
     private func logSetCard(exercise: StrengthExercise) -> some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             Text("LOG SET \(currentSetIndex + 1)")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -427,7 +427,7 @@ struct StrengthActiveView: View {
 
             if let durationSeconds = exercise.durationSeconds {
                 // Timed exercise — just log completion with no rep count
-                VStack(spacing: 8) {
+                VStack(spacing: AppSpacing.sm) {
                     Text("Hold for \(durationSeconds) seconds")
                         .font(.dsHeadline)
                     Text("Tap below when done")
@@ -437,7 +437,7 @@ struct StrengthActiveView: View {
                 .frame(maxWidth: .infinity)
             } else {
                 // Rep-based exercise
-                VStack(spacing: 12) {
+                VStack(spacing: AppSpacing.md) {
                     HStack {
                         Text("Reps completed")
                             .font(.dsSubhead)
@@ -501,7 +501,7 @@ struct StrengthActiveView: View {
     // MARK: - Rest Timer Card
 
     private var restTimerCard: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             Text("REST")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -517,7 +517,7 @@ struct StrengthActiveView: View {
                     .rotationEffect(.degrees(-90))
                     .frame(width: 100, height: 100)
                     .animation(AppAnimation.countdown, value: restTimer.remainingSeconds)
-                VStack(spacing: 2) {
+                VStack(spacing: AppSpacing.xxs) {
                     Text("\(restTimer.remainingSeconds)")
                         .font(.dsTitle1.monospacedDigit())
                     Text("sec")
@@ -526,7 +526,7 @@ struct StrengthActiveView: View {
                 }
             }
 
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 Button {
                     adjustRest(by: -StrengthProgression.restAdjustSeconds)
                 } label: {
@@ -564,7 +564,7 @@ struct StrengthActiveView: View {
         let setsForCurrentExercise = completedSets
             .filter { $0.exerciseIndex == currentExerciseIndex && !$0.skipped }
         if !setsForCurrentExercise.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 Text("COMPLETED SETS")
                     .strideEyebrow()
                     .foregroundStyle(.secondary)
@@ -600,7 +600,7 @@ struct StrengthActiveView: View {
     // MARK: - Workout Complete
 
     private var workoutCompleteView: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: AppSpacing.xl) {
             Spacer()
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: completionGlyphSize))
@@ -622,7 +622,7 @@ struct StrengthActiveView: View {
     // MARK: - No Exercises
 
     private var noExercisesView: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: AppSpacing.md) {
             Spacer()
             Text("No exercises planned")
                 .font(.dsHeadline)
@@ -945,7 +945,7 @@ private struct StrengthWeightField: View {
     let unitLabel: String
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: AppSpacing.sm) {
             Button {
                 value = max(0, (value ?? 0) - step)
             } label: {
@@ -1001,7 +1001,7 @@ private struct StrengthExerciseGuide: View {
 
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array((StrengthLibrary.cues(forExerciseNamed: exercise.name) ?? []).enumerated()), id: \.offset) { index, cue in
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            HStack(alignment: .firstTextBaseline, spacing: AppSpacing.md) {
                                 Text(verbatim: "\(index + 1)")
                                     .font(.dsHeadline.monospacedDigit())
                                     .foregroundStyle(.brandText)
@@ -1168,7 +1168,7 @@ private struct StrengthSessionEditor: View {
                                 .frame(minHeight: 44)
                             }
                         }
-                        .padding(.vertical, 2)
+                        .padding(.vertical, AppSpacing.xxs)
                     }
                     .onDelete { exercises.remove(atOffsets: $0) }
                     .onMove { exercises.move(fromOffsets: $0, toOffset: $1) }
@@ -1206,7 +1206,7 @@ private struct StrengthSessionEditor: View {
                             exercises.append(StrengthLibrary.added(candidate, to: exercises))
                             showAdd = false
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                 Text(candidate.name)
                                     .font(.dsBody)
                                     .foregroundStyle(.primary)

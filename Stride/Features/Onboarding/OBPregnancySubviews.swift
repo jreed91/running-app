@@ -81,7 +81,7 @@ struct OBDueDateCard: View {
             )
             .font(.dsSubhead.weight(.semibold))
 
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 Text(gestationalAgeAtStart.noteForm)
                     .font(.dsSubhead.weight(.bold).monospacedDigit())
                     .foregroundStyle(.brandText)
@@ -137,7 +137,7 @@ struct OBPregnancyHealthCheckCard: View {
             Button {
                 withAnimation(AppAnimation.snappy) { isConfirmed.toggle() }
             } label: {
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: AppSpacing.md) {
                     ZStack {
                         RoundedRectangle(cornerRadius: AppRadius.xs)
                             .fill(isConfirmed ? Color.brand : Color.surfaceTertiary)
@@ -170,11 +170,11 @@ struct OBPregnancyHealthCheckCard: View {
         isExpanded: Binding<Bool>,
         items: [PregnancyContraindication]
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Button {
                 withAnimation(AppAnimation.snappy) { isExpanded.wrappedValue.toggle() }
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: AppSpacing.sm) {
                     Text(title)
                         .font(.dsFootnote.weight(.semibold))
                         .multilineTextAlignment(.leading)
@@ -193,7 +193,7 @@ struct OBPregnancyHealthCheckCard: View {
             if isExpanded.wrappedValue {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(items) { item in
-                        HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .top, spacing: AppSpacing.sm) {
                             Text("•").font(.dsCaption).foregroundStyle(.secondary)
                             Text(item.localizedText)
                                 .font(.dsCaption)
@@ -245,7 +245,7 @@ struct OBPrePregnancyRunningCard: View {
             Divider()
 
             Toggle(isOn: $habituallyVigorous) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("I regularly ran hard sessions")
                         .font(.dsFootnote.weight(.semibold))
                     Text("Intervals, tempo, or racing")
@@ -312,8 +312,8 @@ struct OBPregnancyReady: View {
                 .padding(.bottom, 22)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: AppSpacing.lg) {
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             Text("Your plan")
                                 .strideEyebrow()
                                 .foregroundStyle(.brandText)
@@ -335,9 +335,9 @@ struct OBPregnancyReady: View {
                         .padding(AppSpacing.lg)
                         .heroCard()
 
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: AppSpacing.md) {
                             ForEach(howItWorks, id: \.text) { row in
-                                HStack(alignment: .top, spacing: 12) {
+                                HStack(alignment: .top, spacing: AppSpacing.md) {
                                     StrideIcon(name: row.icon, size: 16, color: .brand, strokeWeight: 2.0)
                                         .padding(.top, 1)
                                     Text(row.text)
@@ -357,7 +357,7 @@ struct OBPregnancyReady: View {
                                 .strideEyebrow()
                                 .foregroundStyle(.secondary)
                             ForEach(PregnancyRedFlag.allCases) { flag in
-                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .font(.dsCaption2)
                                         .foregroundStyle(.destructive)

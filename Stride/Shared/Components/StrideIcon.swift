@@ -459,7 +459,7 @@ extension Label where Title == Text, Icon == StrideIcon {
     ]
     return LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 16) {
         ForEach(all, id: \.0) { name, icon in
-            VStack(spacing: 4) {
+            VStack(spacing: AppSpacing.xs) {
                 StrideIcon(name: icon, size: 28, color: .primary)
                 Text(name).font(.system(size: 9))
             }

@@ -165,7 +165,7 @@ struct YearRecapCardView: View {
     private var statRow: some View {
         HStack(alignment: .top, spacing: AppSpacing.xxl) {
             ForEach(card.stats, id: \.label) { stat in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(stat.label.uppercased())
                         .font(.system(size: 11, weight: .semibold))
                         .tracking(1.5)
@@ -209,7 +209,7 @@ struct YearRecapCardView: View {
         VStack(spacing: AppSpacing.md) {
             ForEach(Array(card.efforts.enumerated()), id: \.element.id) { index, effort in
                 HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text(effort.distance)
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(primaryText)

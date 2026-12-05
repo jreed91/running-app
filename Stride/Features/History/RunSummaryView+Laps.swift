@@ -10,8 +10,8 @@ extension RunSummaryView {
     /// Laps are the boundaries a runner chose by hand on the few runs that were lapped, so
     /// the breakdown list offers this page only for runs that have them.
     var lapsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 HStack {
                     Text("LAP")
                         .frame(width: 36, alignment: .leading)

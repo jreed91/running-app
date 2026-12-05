@@ -122,7 +122,7 @@ struct ProgressDashboardView: View {
                         // the next half second with none of it in the page's own code:
                         // that is SwiftUI laying out and drawing every card and chart at
                         // once, most of them below the fold.
-                        LazyVStack(alignment: .leading, spacing: 16) {
+                        LazyVStack(alignment: .leading, spacing: AppSpacing.lg) {
                             runTypeChips
                             // One `stagger` step per card, in reading order, capped at six.
                             heroTotals(dashboard)
@@ -134,7 +134,7 @@ struct ProgressDashboardView: View {
                                 .strideEntrance(progressAppeared, delay: AppAnimation.stagger)
                             // The chart and the runs it drills into sit together, so a
                             // tapped bar's runs are right under it.
-                            StrideColumns(spacing: 16) {
+                            StrideColumns(spacing: AppSpacing.lg) {
                                 volumeChart(dashboard)
                                     .strideEntrance(progressAppeared, delay: AppAnimation.stagger)
                             } trailing: {
@@ -367,7 +367,7 @@ struct ProgressDashboardView: View {
         return Button {
             withAnimation(AppAnimation.bouncy) { measure = metric }
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(units.figure(summary?.total ?? 0))
                     .font(.dsTitle2.monospacedDigit())
                     .foregroundStyle(.primary)
@@ -388,7 +388,7 @@ struct ProgressDashboardView: View {
                     .fill(.route)
                     .frame(width: 28, height: 3)
                     .opacity(isOn ? 1 : 0)
-                    .padding(.top, 2)
+                    .padding(.top, AppSpacing.xxs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(AppSpacing.sm)
@@ -770,7 +770,7 @@ struct ProgressDashboardView: View {
 
     private func strengthLiftRow(_ lift: StrengthPeriodStats.LiftTrend, unit: UnitPreference) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(verbatim: lift.exerciseName)
                     .font(.dsSubhead.weight(.semibold))
                 Text("\(StrengthProgression.weightText(lift.latestWeightKilograms, unit: unit)) × \(lift.latestReps)")
@@ -875,7 +875,7 @@ struct ProgressDashboardView: View {
     /// The card's answer: the latest week's easy pace, and how it moved over the period.
     private func easyPaceHeadline(_ trend: ProgressPeriodStats.EasyPaceTrend) -> some View {
         let unit = appSettings.unitPreference
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             if let latest = trend.latestWeekPaceSecondsPerKm {
                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
                     Text(latest.paceString(unit: unit))
@@ -950,7 +950,7 @@ struct ProgressDashboardView: View {
             if let run = selectedRun {
                 selectionRule(x: .value("Date", run.date)) {
                     StrideTooltip {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             let day = run.date.formatted(.dateTime.month(.abbreviated).day())
                             Text("\(day) · \(run.workoutType.localizedName)")
                                 .font(.dsCaption2).foregroundStyle(.secondary)
@@ -963,7 +963,7 @@ struct ProgressDashboardView: View {
             if let month = selectedMonth {
                 selectionRule(x: .value("Date", month.plotDate)) {
                     StrideTooltip {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(trendBucketTitle(month.weekStart))
                                 .font(.dsCaption2).foregroundStyle(.secondary)
                             Text(month.paceSecondsPerKm.paceString(unit: appSettings.unitPreference))
@@ -1044,7 +1044,7 @@ struct ProgressDashboardView: View {
                     if let selected {
                         selectionRule(x: .value("Date", selected.plotDate)) {
                             StrideTooltip {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(trendBucketTitle(selected.start))
                                         .font(.dsCaption2).foregroundStyle(.secondary)
                                     Text("\(Int(selected.value.rounded())) bpm · \(selected.count) \(selected.count == 1 ? String(localized: "run") : String(localized: "runs"))")
@@ -1176,7 +1176,7 @@ struct ProgressDashboardView: View {
                 if isLoadingZones || isBackfillingHeartRate {
                     // Say what's happening rather than claiming there is no data while
                     // it is being fetched (N25).
-                    HStack(spacing: 8) {
+                    HStack(spacing: AppSpacing.sm) {
                         ProgressView().controlSize(.small)
                         Text("Loading heart-rate data…")
                             .font(.dsCaption)
@@ -1232,7 +1232,7 @@ struct ProgressDashboardView: View {
                     if let selected {
                         selectionRule(x: .value("Date", selected.start, unit: period.grouping.component)) {
                             StrideTooltip {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(trendBucketTitle(selected.start))
                                         .font(.dsCaption2).foregroundStyle(.secondary)
                                     Text(String(format: "+%.0f %@", selected.value.elevationValue(unit: unit), unit.elevationLabel))
@@ -1293,7 +1293,7 @@ struct ProgressDashboardView: View {
                     if let selected {
                         selectionRule(x: .value("Date", selected.plotDate)) {
                             StrideTooltip {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                     Text(trendBucketTitle(selected.start))
                                         .font(.dsCaption2).foregroundStyle(.secondary)
                                     Text(String(format: "%.0f VDOT", selected.value))
@@ -1438,15 +1438,15 @@ extension ProgressDashboardView {
     /// named at the top since the chips stay on the page behind.
     private var moreStatsPage: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
+            LazyVStack(alignment: .leading, spacing: AppSpacing.lg) {
                 periodSummaryCard
-                StrideColumns(spacing: 16) {
+                StrideColumns(spacing: AppSpacing.lg) {
                     heartRateTrendChart
                 } trailing: {
                     heartRateZoneChart
                         .task(id: zoneKey) { await loadZoneSlices() }
                 }
-                StrideColumns(spacing: 16) {
+                StrideColumns(spacing: AppSpacing.lg) {
                     elevationTrendChart
                 } trailing: {
                     vo2MaxTrendChart
@@ -1461,7 +1461,7 @@ extension ProgressDashboardView {
     }
 
     private func summaryCell(value: String, label: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: AppSpacing.xs) {
             Text(value)
                 .font(.dsCallout.weight(.bold).monospacedDigit())
                 .minimumScaleFactor(0.7)

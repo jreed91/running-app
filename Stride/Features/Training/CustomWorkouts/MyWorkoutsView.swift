@@ -48,7 +48,7 @@ struct MyWorkoutsView: View {
                     Button {
                         editing = .new(starter.draft)
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(verbatim: starter.draft.name)
                                 .font(.dsBody.weight(.semibold))
                                 .foregroundStyle(.primary)
@@ -155,7 +155,7 @@ private struct SavedWorkoutRow: View {
             StrideIcon(name: .bolt, size: 16, color: .brand, strokeWeight: 2)
                 .frame(width: 32, height: 32)
                 .background(Color.brand.opacity(0.13), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(verbatim: workout.name)
                     .font(.dsBody.weight(.semibold))
                     .foregroundStyle(.primary)

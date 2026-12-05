@@ -29,7 +29,7 @@ struct RunPlaylistDetailView: View {
     // MARK: - Header
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
             Text(link.name)
                 .font(.dsTitle3.weight(.bold))
             Text(summary)
@@ -48,8 +48,8 @@ struct RunPlaylistDetailView: View {
     // MARK: - Sections
 
     private func sectionView(_ section: RunPlaylistTrackSection) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            HStack(spacing: AppSpacing.sm) {
                 Circle()
                     .fill(color(for: section.energy))
                     .frame(width: 8, height: 8)
@@ -80,8 +80,8 @@ struct RunPlaylistDetailView: View {
     }
 
     private func trackRow(_ track: RunPlaylistTrack) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: AppSpacing.md) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(track.title)
                     .font(.dsBody)
                     .lineLimit(1)

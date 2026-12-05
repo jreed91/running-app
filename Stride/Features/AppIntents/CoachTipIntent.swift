@@ -59,7 +59,7 @@ struct CoachTipIntentView: View {
     let card: SmartCoachCard?
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: AppSpacing.lg) {
             ZStack {
                 Circle()
                     .fill(tint.opacity(0.15))
@@ -68,7 +68,7 @@ struct CoachTipIntentView: View {
                     .font(.dsTitle2)
                     .foregroundStyle(tint)
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(verbatim: overline)
                     .strideEyebrow()
                     .foregroundStyle(.secondary)

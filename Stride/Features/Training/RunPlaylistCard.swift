@@ -31,7 +31,7 @@ struct RunPlaylistCard: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, AppSpacing.xs)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
                 energyBar
                 energyLegend
 
@@ -72,7 +72,7 @@ struct RunPlaylistCard: View {
     /// bookended by calm and hard in the middle, which is a claim Stride can actually keep.
     private var energyBar: some View {
         GeometryReader { proxy in
-            HStack(spacing: 2) {
+            HStack(spacing: AppSpacing.xxs) {
                 ForEach(Array(plan.blocks.enumerated()), id: \.offset) { _, block in
                     RoundedRectangle(cornerRadius: AppRadius.micro)
                         .fill(color(for: block.energy))
@@ -131,7 +131,7 @@ struct RunPlaylistCard: View {
             // Two `Text`s rather than one with a ternary: a ternary of literals resolves to
             // `Text(_ content: some StringProtocol)`, which is *not* localized, so both
             // strings would quietly fall out of `Localizable.xcstrings`.
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 if isBuilding {
                     ProgressView().controlSize(.small).tint(.onFill)
                     Text("Building…")
@@ -148,7 +148,7 @@ struct RunPlaylistCard: View {
     private func playlistRow(link: RunPlaylistLink, showsChevron: Bool) -> some View {
         HStack(spacing: 10) {
             StrideIcon(name: .music, size: 18, color: .secondary, strokeWeight: 2)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(link.name)
                     .font(.bodyStrong)
                     .lineLimit(1)

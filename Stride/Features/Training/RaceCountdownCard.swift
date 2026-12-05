@@ -36,7 +36,7 @@ struct RaceCountdownCard: View {
             Spacer(minLength: 0)
 
             StrideIcon(name: .chevronRight, size: 13, color: .secondary, strokeWeight: 2)
-                .padding(.top, 4)
+                .padding(.top, AppSpacing.xs)
         }
         .padding(AppSpacing.lg)
         // The screen's hero: daylight paper in light, raised ink in dark.
@@ -125,7 +125,7 @@ struct RaceCountdownCard: View {
         result: nil
     )
 
-    return VStack(spacing: 16) {
+    return VStack(spacing: AppSpacing.lg) {
         RaceCountdownCard(racePlan: plan, unit: .metric)
         RaceCountdownCard(
             racePlan: RaceDayPlan(

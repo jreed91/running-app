@@ -78,7 +78,7 @@ struct AICoachChatView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
-                    VStack(spacing: 16) {
+                    VStack(spacing: AppSpacing.lg) {
                         contextHeader
                         ForEach(messages) { message in
                             messageRow(message)
@@ -141,10 +141,10 @@ struct AICoachChatView: View {
     }
 
     private var contextHeader: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             HStack(spacing: 10) {
                 coachAvatar(size: 42)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("AI COACH")
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
@@ -179,7 +179,7 @@ struct AICoachChatView: View {
 
     private var quickReplies: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 ForEach(quickReplyPrompts, id: \.self) { prompt in
                     Button {
                         Task { await send(prompt) }
@@ -248,7 +248,7 @@ struct AICoachChatView: View {
                 Spacer(minLength: 44)
             }
 
-            VStack(alignment: message.sender == .coach ? .leading : .trailing, spacing: 8) {
+            VStack(alignment: message.sender == .coach ? .leading : .trailing, spacing: AppSpacing.sm) {
                 if message.sender == .coach {
                     coachBubbleHeader(message)
                 }
@@ -348,11 +348,11 @@ struct AICoachChatView: View {
     private func metricGrid(_ metrics: [AICoachMiniMetric]) -> some View {
         HStack(spacing: 6) {
             ForEach(metrics) { metric in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(metric.label)
                         .strideEyebrow()
                         .foregroundStyle(.secondary)
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                         Text(metric.value)
                             .font(.dsSubhead.weight(.bold).monospacedDigit())
                         if let delta = metric.delta {

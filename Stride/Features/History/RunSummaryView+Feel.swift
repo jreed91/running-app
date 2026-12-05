@@ -11,7 +11,7 @@ extension RunSummaryView {
     /// still in the runner's legs. It stays on every later open too, so a skipped answer
     /// can be given (or changed) afterwards; a second tap on the active choice clears it.
     var feelSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             // The chosen answer shows under the row, so the header doesn't repeat it.
             sectionHeader(title: "How did that feel?")
             VStack(alignment: .leading, spacing: 10) {

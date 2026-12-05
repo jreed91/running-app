@@ -18,7 +18,7 @@ struct NextUpCardView: View {
     var restDayNote: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             if let restDayNote {
                 HStack(spacing: AppSpacing.sm) {
                     StrideIcon(name: .moon, size: 16, color: .secondary, strokeWeight: 2)
@@ -120,7 +120,7 @@ struct NextUpCardView: View {
     private var metricRow: some View {
         HStack(alignment: .top, spacing: AppSpacing.xl) {
             ForEach(metrics) { metric in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(metric.value)
                         .font(.dsSubhead.weight(.semibold))
                         .monospacedDigit()
@@ -160,7 +160,7 @@ struct NextUpCardView: View {
 }
 
 #Preview {
-    VStack(spacing: 16) {
+    VStack(spacing: AppSpacing.lg) {
         NextUpCardView(
             briefing: NextUpBriefing(
                 title: "Long Run",

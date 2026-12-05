@@ -482,7 +482,7 @@ struct OnboardingView: View {
     // MARK: - Pregnancy content
 
     private var pregnancyTimingContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             OBDueDateCard(
                 dueDate: $dueDate,
                 gestationalAgeAtStart: gestationalAgeAtStart,
@@ -501,7 +501,7 @@ struct OnboardingView: View {
     }
 
     private var pregnancyHealthContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             OBPregnancyHealthCheckCard(isConfirmed: $pregnancyScreeningConfirmed)
             OBPrePregnancyRunningCard(
                 weeklyMinutes: $prePregnancyWeeklyMinutes,
@@ -545,7 +545,7 @@ struct OnboardingView: View {
     // MARK: - Timing content
 
     private var timingContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             if goalRace.isGoalRace {
                 OBRaceDetailsCard(
                     raceName: $raceName,
@@ -573,7 +573,7 @@ struct OnboardingView: View {
     // MARK: - Level + units content
 
     private var levelContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             VStack(spacing: 10) {
                 ForEach(OBFitnessSelection.allCases, id: \.self) { selection in
                     OBFitnessRow(
@@ -614,7 +614,7 @@ struct OnboardingView: View {
     /// `.pickerStyle(.segmented)` while Settings drew a custom brand-filled pill, so the
     /// same setting had two visual languages depending on where you met it (S24).
     private var unitsRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Units")
                 .font(.dsFootnote)
                 .foregroundStyle(.secondary)
@@ -629,7 +629,7 @@ struct OnboardingView: View {
 
     private var timeContent: some View {
         VStack(spacing: 18) {
-            VStack(spacing: 12) {
+            VStack(spacing: AppSpacing.md) {
                 HStack(spacing: 6) {
                     OBTimeWheelColumn(label: "HR", value: $fiveKHours, range: Array(0...4), isMuted: true)
                     Picker("Minutes", selection: $fiveKMinutes) {
@@ -654,7 +654,7 @@ struct OnboardingView: View {
                         .font(.dsSubhead.weight(.bold).monospacedDigit())
                         .foregroundStyle(.brandText)
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("VDOT \(String(format: "%.0f", vdotValue)) · \(vdotLabel)")
                         .font(.dsSubhead.weight(.bold))
                         .foregroundStyle(.primary)
@@ -676,7 +676,7 @@ struct OnboardingView: View {
     private var onboardingMaxHR: Int { maxHROverride ?? UserProfile.estimatedMaxHeartRate(forAge: age) }
 
     private var hrCalibrationCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: AppSpacing.md) {
             // Typable as well as steppable: going from the assumed 30 to 45 used to be
             // fifteen taps with no way to just say "45" (S25).
             NumericStepperField(
@@ -706,7 +706,7 @@ struct OnboardingView: View {
     // MARK: - Schedule content
 
     private var scheduleContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             // The shared day picker (route on, card off), with this week's dates.
             DayOfWeekPicker(selectedDays: $selectedDays, showsDates: true)
                 .padding(14)
@@ -742,10 +742,10 @@ struct OnboardingView: View {
     // MARK: - Strength content
 
     private var strengthContent: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: AppSpacing.xl) {
             OBEquipmentGrid(selectedEquipment: $selectedEquipment)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 // A dimmed section with a pre-checked radio and nothing saying why is the
                 // state this step opens in, since nothing is selected on arrival (S13). The
                 // hint used to sit under the dimmed picker, which on a phone put it behind
@@ -769,7 +769,7 @@ struct OnboardingView: View {
     // MARK: - Permissions content
 
     private var permissionsContent: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: AppSpacing.lg) {
             VStack(spacing: 10) {
                 OBPermissionRow(icon: .location, label: "Location",
                                 desc: "Record GPS routes during runs.",

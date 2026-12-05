@@ -49,7 +49,7 @@ extension RunSummaryView {
 
             if aiReadStream.isActive {
                 // The headline and the "Next" line, still being written.
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     CoachSkeletonLine().frame(maxWidth: 240, minHeight: 20, maxHeight: 20)
                     CoachSkeletonLine().frame(maxWidth: 200, minHeight: 12, maxHeight: 12)
                 }

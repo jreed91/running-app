@@ -60,8 +60,8 @@ extension RunSummaryView {
     @ViewBuilder
     var splitsCard: some View {
         if !chartedSplits.splits.isEmpty || !workout.splits.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                VStack(alignment: .leading, spacing: AppSpacing.md) {
                     if !chartedSplits.splits.isEmpty {
                         splitsChart
                     }
@@ -84,7 +84,7 @@ extension RunSummaryView {
     /// below regardless of which one appeared selected (N22).
     private var splitsChart: some View {
         let metric = SplitChartMetric.resolved(selection: selectedSplitMetric, in: availableSplitMetrics)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: AppSpacing.md) {
             if availableSplitMetrics.count > 1 {
                 // Bound to the resolved metric, so the highlighted segment is always the
                 // chart on screen even when the stored choice isn't available on this run.
@@ -218,7 +218,7 @@ extension RunSummaryView {
             let domain = SplitPaceStats.chartDomain(paces: splits.map(\.paceSecondsPerKm), average: average)
             let half = domain.upperBound - average
             let selected = selectedPaceSplit
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 if let shape = SplitPaceStats.shape(splits, unit: appSettings.unitPreference) {
                     Text(SplitPaceStats.shapeHeadline(shape, unit: appSettings.unitPreference))
                         .font(.dsHeadline)
@@ -279,7 +279,7 @@ extension RunSummaryView {
     }
 
     private func splitPaceTooltip(_ split: Split, average: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(splitTooltipTitle(split))
                 .font(.dsCaption2).foregroundStyle(.secondary)
             Text(split.paceSecondsPerKm.paceString(unit: appSettings.unitPreference))
@@ -399,7 +399,7 @@ extension RunSummaryView {
                         position: .top,
                         overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(splitTooltipTitle(split))
                                 .font(.dsCaption2).foregroundStyle(.secondary)
                             Text("\(Int(hr)) bpm")
@@ -446,7 +446,7 @@ extension RunSummaryView {
                         position: .top,
                         overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                     ) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(splitTooltipTitle(split))
                                 .font(.dsCaption2).foregroundStyle(.secondary)
                             Text("\(gain >= 0 ? "+" : "")\(Int(gain.rounded())) \(appSettings.unitPreference.elevationLabel)")
@@ -471,7 +471,7 @@ extension RunSummaryView {
     ///
     /// No card of its own: it sits under the chart in `splitsCard`.
     private var splitsTable: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             HStack {
                 Text(splitLabelUpper)
                     .frame(width: 36, alignment: .leading)

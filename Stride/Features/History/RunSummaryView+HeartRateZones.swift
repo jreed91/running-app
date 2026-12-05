@@ -15,13 +15,13 @@ extension RunSummaryView {
     }
 
     private func zoneCard(total: Double) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             // Stacked proportion bar. `GeometryReader` stays here deliberately (U7): five
             // segments each need a *width* from the container, and none of the modern
             // replacements set a frame — `visualEffect` only applies effects, and
             // `containerRelativeFrame` measures the scroll view rather than this card.
             GeometryReader { geo in
-                HStack(spacing: 2) {
+                HStack(spacing: AppSpacing.xxs) {
                     ForEach(zoneSlices) { slice in
                         if slice.seconds > 0 {
                             slice.zone.color
@@ -34,7 +34,7 @@ extension RunSummaryView {
             .frame(height: 14)
             .accessibilityHidden(true)
             // Per-zone rows, hardest zone first.
-            VStack(spacing: 8) {
+            VStack(spacing: AppSpacing.sm) {
                 ForEach(zoneSlices.reversed()) { slice in
                     zoneRow(slice, total: total)
                 }

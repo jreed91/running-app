@@ -261,7 +261,7 @@ struct FitnessFreshnessReadout: View {
 
     private func cell(value: Double, label: String, signed: Bool = false) -> some View {
         let rounded = Int(value.rounded())
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(signed && rounded > 0 ? "+\(rounded)" : "\(rounded)")
                 // Scales with the text size, like the hero's totals; the fixed `metric`
                 // sizes are for the run screen.

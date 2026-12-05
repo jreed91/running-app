@@ -541,7 +541,7 @@ struct RouteHeatmapScreen: View {
     }
 
     private func stat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.dsTitle3.weight(.bold))
                 .monospacedDigit()

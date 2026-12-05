@@ -93,7 +93,7 @@ extension RunSummaryView {
     private func evidenceStat(_ item: AICoachEvidenceItem) -> some View {
         let value = normalizedMarkdownText(item.value)
         let delta = item.delta.map(normalizedMarkdownText)
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(value)
                 .font(.dsHeadline.weight(.bold).monospacedDigit())
                 .lineLimit(1)
@@ -128,8 +128,8 @@ extension RunSummaryView {
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 coachSectionLabel("Do this next")
 
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
                         Text(markdownText(lead.title))
                             .font(.dsHeadline.weight(.bold))
                             .fixedSize(horizontal: false, vertical: true)
@@ -149,7 +149,7 @@ extension RunSummaryView {
                 }
 
                 ForEach(Array(actions.dropFirst().enumerated()), id: \.offset) { _, action in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
                         Circle()
                             .fill(Color.secondary)
                             .frame(width: 4, height: 4)
@@ -181,7 +181,7 @@ extension RunSummaryView {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             coachSectionLabel("Next session")
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(markdownText(insight.nextWorkoutSuggestion))
                     .font(.dsSubhead.weight(.bold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -310,7 +310,7 @@ extension RunSummaryView {
 
     /// Who wrote the read, whether it helped, and a quiet way to write it again.
     private var aiFooter: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: AppSpacing.xs) {
             SparkleShape()
                 .fill(Color.secondary)
                 .frame(width: 10, height: 10)

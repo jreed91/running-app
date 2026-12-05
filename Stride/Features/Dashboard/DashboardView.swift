@@ -294,7 +294,7 @@ private struct DayCell: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: AppSpacing.xs) {
             // Weekday in plain caption: only today's disc carries the brand, so the
             // letter above it stays secondary like the rest.
             Text(date.formatted(.dateTime.weekday(.narrow)))
@@ -835,7 +835,7 @@ struct DashboardView: View {
                 }
                 .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("This week")
                     .strideEyebrow()
                     .foregroundStyle(.secondary)
@@ -1190,7 +1190,7 @@ struct DashboardView: View {
         Button {
             unplannedStrength = UnplannedStrengthSession(plan: plan)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 StrideIcon(name: .dumbbell, size: 16, color: .brandText, strokeWeight: 2.2)
                 // The session screen restores an interrupted session from its checkpoint.
                 Text(canResumeUnplannedStrength ? "Resume strength session" : "Start a strength session")
@@ -1230,7 +1230,7 @@ struct DashboardView: View {
         Button {
             showRouteGenius = true
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 StrideIcon(name: .bolt, size: 16, color: .brandText, strokeWeight: 2.2)
                 Text("Plan a route")
             }

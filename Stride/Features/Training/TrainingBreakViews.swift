@@ -58,11 +58,11 @@ struct TrainingBreakCard: View {
     private func status(_ trainingBreak: TrainingBreak) -> some View {
         let phase = trainingBreak.phase(on: Date())
         return VStack(alignment: .leading, spacing: AppSpacing.md) {
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 StrideIcon(name: icon(for: trainingBreak.reason), size: 16, color: .brand, strokeWeight: 2)
                     .frame(width: 32, height: 32)
                     .background(Color.brand.opacity(0.13), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(verbatim: TrainingBreakText.headline(trainingBreak, phase: phase))
                         .font(.dsSubhead.weight(.semibold))
                     Text(verbatim: TrainingBreakText.detail(trainingBreak, phase: phase))
@@ -272,7 +272,7 @@ struct TrainingBreakSheet: View {
                 )
                 Divider()
                 Stepper(value: $days, in: 1...TrainingBreakPolicy.maximumDays) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text("^[\(days) day](inflect: true)")
                             .monospacedDigit()
                         Text(verbatim: TrainingBreakText.through(startDate: startDate, days: days))
@@ -332,7 +332,7 @@ struct TrainingBreakSheet: View {
     }
 
     private func editRow(_ edit: TrainingBreakPlanner.Edit) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
             Text(edit.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                 .font(.dsFootnote.weight(.semibold))
                 .monospacedDigit()

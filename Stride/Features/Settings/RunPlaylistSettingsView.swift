@@ -165,7 +165,7 @@ struct RunPlaylistSettingsView: View {
     private func tierRow(for energy: RunPlaylistEnergy) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(energy.localizedName)
                         .font(.bodyStrong)
                     Text(energy.localizedDescription)

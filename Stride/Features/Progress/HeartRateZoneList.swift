@@ -15,7 +15,7 @@ struct HeartRateZoneList: View {
     private var total: Double { slices.reduce(0) { $0 + $1.seconds } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             ForEach(slices.reversed()) { slice in
                 row(slice)
             }

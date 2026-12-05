@@ -370,9 +370,9 @@ struct OBShell<Content: View>: View {
                 }
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xxl) {
                         // Header
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             Text(kicker)
                                 .strideEyebrow()
                                 .foregroundStyle(.brandText)
@@ -630,7 +630,7 @@ struct OBCustomDistanceCard: View {
                 .tint(.brand)
                 .accessibilityIdentifier("onboarding.customDistanceSlider")
 
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 ForEach(quickPicks, id: \.label) { pick in
                     let isOn = abs(distanceKm - pick.km) < 0.05
                     Button { distanceKm = pick.km } label: {
@@ -670,7 +670,7 @@ struct OBRaceDetailsCard: View {
                     .foregroundStyle(.secondary)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 Text("Race name")
                     .font(.dsCaption.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -886,7 +886,7 @@ struct OBLevelRow: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(level.localizedName).font(.dsSubhead.weight(.semibold))
                     Text(desc)
@@ -989,7 +989,7 @@ struct OBPaceCell: View {
     var body: some View {
         HStack(spacing: 10) {
             Circle().fill(color).frame(width: 8, height: 8)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 // The zone colour stays on the dot; as small text it fails contrast.
                 Text(zone)
                     .strideEyebrow()
@@ -1022,7 +1022,7 @@ struct OBPermissionRow: View {
                     .frame(width: 40, height: 40)
                 StrideIcon(name: icon, size: 20, color: tint, strokeWeight: 2.2)
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(label).font(.dsSubhead.weight(.semibold))
                 Text(isActive ? "Requesting access…" : desc)
                     .font(.dsCaption).foregroundStyle(isActive ? Color.brandText : Color.secondary)
@@ -1160,9 +1160,9 @@ struct OBReady: View {
                 .padding(.bottom, 22)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: AppSpacing.lg) {
                         // Header
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
                             Text("Your plan")
                                 .strideEyebrow()
                                 .foregroundStyle(.brandText)
@@ -1291,7 +1291,7 @@ private struct WeeklyMileageChart: View {
 
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(Array(bars.enumerated()), id: \.element.n) { index, bar in
-                    VStack(spacing: 4) {
+                    VStack(spacing: AppSpacing.xs) {
                         Text("\(bar.mi)")
                             .font(.dsCaption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(.secondary)
@@ -1321,7 +1321,7 @@ private struct WeeklyMileageChart: View {
 
             // Legend. Driven off the same `tint` the bars use, rather than a second list of
             // colours that has to be kept in step with the first by hand.
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 ForEach([TrainingPhase.base, .build, .peak, .taper], id: \.self) { phase in
                     let name = phase.localizedName
                     HStack(spacing: 5) {
@@ -1351,8 +1351,8 @@ struct OBTitleTagLayout<Content: View>: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: AppSpacing.xxs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: AppSpacing.sm))
         layout(content)
     }
 }
@@ -1453,7 +1453,7 @@ struct OBStrengthFocusPicker: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, AppSpacing.xs)
 
-            VStack(spacing: 8) {
+            VStack(spacing: AppSpacing.sm) {
                 ForEach(StrengthFocus.allCases, id: \.self) { option in
                     OBStrengthFocusRow(
                         option: option,
@@ -1473,9 +1473,9 @@ private struct OBStrengthFocusRow: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 12) {
+            HStack(spacing: AppSpacing.md) {
                 OBRadio(isSelected: isSelected, color: .brand)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(option.localizedName)
                         .font(.dsSubhead.weight(.semibold))
                         .foregroundStyle(Color.primary)

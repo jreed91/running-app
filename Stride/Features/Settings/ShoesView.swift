@@ -146,7 +146,7 @@ private struct ShoeRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 Text(shoe.name.isEmpty ? String(localized: "Unnamed pair") : shoe.name)
                     .font(.bodyStrong)
                 if shoe.isDefault {
@@ -178,7 +178,7 @@ private struct ShoeRow: View {
                 .font(.dsCaption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, AppSpacing.xs)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -307,7 +307,7 @@ struct ShoeEditorView: View {
 
     private func distanceField(_ title: LocalizedStringKey, value: Binding<Double>) -> some View {
         LabeledContent(title) {
-            HStack(spacing: 4) {
+            HStack(spacing: AppSpacing.xs) {
                 TextField("0", value: value, format: .number.precision(.fractionLength(0...1)))
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)

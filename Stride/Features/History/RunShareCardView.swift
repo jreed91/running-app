@@ -173,14 +173,14 @@ struct RunShareCardView: View {
                     .padding(AppSpacing.lg)
             } else if model.isRouteHidden {
                 // Route privacy hid all of it; say so rather than call it indoors.
-                VStack(spacing: 8) {
+                VStack(spacing: AppSpacing.sm) {
                     StrideIcon(name: .lock, size: 34, color: secondaryText, strokeWeight: 2.2)
                     Text("Route kept private")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(secondaryText)
                 }
             } else {
-                VStack(spacing: 8) {
+                VStack(spacing: AppSpacing.sm) {
                     Image(systemName: "figure.run.treadmill")
                         .font(.system(size: 40, weight: .semibold))
                         .foregroundStyle(secondaryText)
@@ -220,7 +220,7 @@ struct RunShareCardView: View {
     @ViewBuilder
     private var secondaryChips: some View {
         if model.heartRate != nil || model.elevation != nil {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 if let heartRate = model.heartRate {
                     chip(icon: .heart, text: heartRate)
                 }
@@ -232,7 +232,7 @@ struct RunShareCardView: View {
     }
 
     private var splitsStrip: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
             HStack {
                 Text("SPLITS · \(model.splitUnitLabel)")
                     .font(.system(size: 11, weight: .semibold))
@@ -279,7 +279,7 @@ struct RunShareCardView: View {
     // MARK: Building blocks
 
     private func stat(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(label)
                 .font(.system(size: 11, weight: .semibold))
                 .tracking(1.5)

@@ -126,7 +126,7 @@ struct WorkoutDetailView: View {
     /// Replaces the old icon-and-title header plus the separate Target pace, Distance and
     /// summary-chip rows, which said the distance twice and spread one fact per section.
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppSpacing.md) {
             kicker
 
             if let lead = heroLead {
@@ -148,7 +148,7 @@ struct WorkoutDetailView: View {
 
             let details = heroDetails
             if !details.isEmpty {
-                HStack(spacing: 12) {
+                HStack(spacing: AppSpacing.md) {
                     ForEach(Array(details.enumerated()), id: \.offset) { index, detail in
                         if index > 0 {
                             Text("·").foregroundStyle(.tertiary)
@@ -184,7 +184,7 @@ struct WorkoutDetailView: View {
     /// "● EASY · FRI, NOV 6", the run detail hero's kicker. The dot carries the type's
     /// colour; the words stay neutral, since zone colours are data, not text decoration.
     private var kicker: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: AppSpacing.sm) {
             Circle()
                 .fill(workout.workoutType.color)
                 .frame(width: 8, height: 8)
@@ -266,7 +266,7 @@ struct WorkoutDetailView: View {
     private var paceSuffix: String { unit.paceLabel }
 
     private func metricInline(value: String, label: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
             Text(value)
                 .font(.dsFootnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.primary)
@@ -352,7 +352,7 @@ struct WorkoutDetailView: View {
         Button {
             showsCustomSwap = true
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 StrideIcon(name: .timer, size: 16, color: .brandText, strokeWeight: 2.2)
                 Text("Swap for one of my workouts")
             }
@@ -384,7 +384,7 @@ struct WorkoutDetailView: View {
         Button {
             showRouteGenius = true
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: AppSpacing.sm) {
                 StrideIcon(name: .bolt, size: 16, color: .brandText, strokeWeight: 2.2)
                 Text("Plan a route")
             }
@@ -598,7 +598,7 @@ private struct GoalRaceCelebrationCard: View {
                 ConfettiBurstView(isExpanded: burst)
             }
 
-            VStack(spacing: 8) {
+            VStack(spacing: AppSpacing.sm) {
                 StrideIcon(name: .trophy, size: 34, color: .brand, strokeWeight: 2.2)
                 Text(raceName)
                     .font(.dsTitle1.weight(.heavy))
@@ -847,7 +847,7 @@ struct PlannedStepRow: View {
             .frame(width: 12, height: 12)
             .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(step.title)
                     .font(.dsSubhead.weight(.semibold))
                 if let note = step.note {
@@ -859,7 +859,7 @@ struct PlannedStepRow: View {
 
             Spacer(minLength: AppSpacing.sm)
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: AppSpacing.xxs) {
                 if let amount = step.amount {
                     Text(amount)
                         .font(.dsSubhead.weight(.semibold).monospacedDigit())
@@ -871,7 +871,7 @@ struct PlannedStepRow: View {
                 }
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, AppSpacing.md)
         .accessibilityElement(children: .combine)
     }
 }
