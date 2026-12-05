@@ -45,6 +45,13 @@ enum DemoDataSeed {
         isEnabled && ProcessInfo.processInfo.arguments.contains("--seed-coach-read")
     }
 
+    /// `--seed-long-names`, on top of `--seed-demo-data`: the runner-typed names (saved
+    /// workouts, friends, the group) become long, accented, emoji and CJK, the way some
+    /// real runners name things. Only the hardening capture passes it.
+    static var seedsLongNames: Bool {
+        isEnabled && ProcessInfo.processInfo.arguments.contains("--seed-long-names")
+    }
+
     /// Weeks of history generated. Covers the 1M/3M/6M range filters on Progress with
     /// enough points either side of each boundary to tell them apart.
     private static let weeks = 18
@@ -132,7 +139,18 @@ enum DemoDataSeed {
             paces: PaceCalculatorService.trainingPaces(from5KTimeSeconds: 25 * 60 + 40),
             unit: unit
         )
-        let picks = [
+        let picks = seedsLongNames ? [
+            DemoSavedWorkout(
+                starter: "800s",
+                name: "Thursday canal-path progression with the Riverside Harriers 🏃‍♀️🌧️",
+                notes: "Meet at the café by the lock, jog 2 km, then 6 × 800 at 10K effort with 90 s standing recoveries",
+                daysAgo: 40, usedDaysAgo: 4
+            ),
+            DemoSavedWorkout(
+                starter: "pyramid", name: "金曜日のピラミッド走", notes: "Größere Runde im Park",
+                daysAgo: 12, usedDaysAgo: nil
+            )
+        ] : [
             DemoSavedWorkout(
                 starter: "800s", name: "Track Tuesday 6 × 800", notes: "Lane 1, 90 s standing jog",
                 daysAgo: 40, usedDaysAgo: 4
