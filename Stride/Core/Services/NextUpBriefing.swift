@@ -91,13 +91,15 @@ struct NextUpBriefing: Equatable, Sendable {
         return meters.distanceString(unit: unit)
     }
 
-    /// The target pace range, formatted the way the widget's card formats it — an en
-    /// dash, because this is a range and it is read aloud as one.
+    /// The target pace range with an en dash, because this is a range and it is read
+    /// aloud as one. "min/mi" as everywhere else in the app (the polish pass found
+    /// "8:57–9:14 /mi" here beside "9:51 min/mi" on Progress); only the widget and
+    /// Live Activity keep the short "/mi", for room.
     static func paceText(for workout: ScheduledWorkout, unit: UnitPreference) -> String? {
         guard let range = workout.targetPaceRange else { return nil }
         let low = range.lowerBound.paceValueString(unit: unit)
         let high = range.upperBound.paceValueString(unit: unit)
-        let suffix = unit == .metric ? "/km" : "/mi"
+        let suffix = unit.paceLabel
         return low == high ? "\(low) \(suffix)" : "\(low)–\(high) \(suffix)"
     }
 

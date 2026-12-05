@@ -143,7 +143,7 @@ struct NextUpBriefingTests {
         #expect(briefing.title == WorkoutType.longRun.localizedName)
         #expect(briefing.dayPhrase == "Tomorrow")
         #expect(briefing.distanceText == "18.0 km")
-        #expect(briefing.paceText == "6:10–6:40 /km")
+        #expect(briefing.paceText == "6:10–6:40 min/km")
         #expect(briefing.durationText != nil)
         #expect(briefing.note == "Keep it easy")
         #expect(briefing.isToday == false)
@@ -173,7 +173,7 @@ struct NextUpBriefingTests {
 
         let briefing = NextUpBriefing.make(for: workout, unit: .imperial, now: now)
         #expect(briefing.distanceText == "5.0 mi")
-        #expect(briefing.paceText == "8:02 /mi")
+        #expect(briefing.paceText == "8:02 min/mi")
     }
 
     @Test("Today's session is flagged as today")

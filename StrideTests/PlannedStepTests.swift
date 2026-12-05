@@ -31,7 +31,7 @@ struct PlannedStepTests {
 
         #expect(steps.map(\.title) == ["Warm-up", "Easy Run", "Cool-down"])
         #expect(steps.map(\.amount) == ["500 m", "4.0 km", "500 m"])
-        #expect(steps.map(\.pace) == ["7:00 /km", "6:40 /km", "7:00 /km"])
+        #expect(steps.map(\.pace) == ["7:00 min/km", "6:40 min/km", "7:00 min/km"])
         #expect(steps.map(\.isWork) == [false, true, false])
         // A single rep has nothing to recover between.
         #expect(steps[1].note == nil)
@@ -56,7 +56,7 @@ struct PlannedStepTests {
 
         #expect(main.title == "VO2max Intervals")
         #expect(main.amount == "5 × 800 m")
-        #expect(main.pace == "4:00 /km")
+        #expect(main.pace == "4:00 min/km")
         #expect(main.note == "1:30 recovery jog between")
     }
 
@@ -85,7 +85,7 @@ struct PlannedStepTests {
     @Test("Imperial distances and paces use miles")
     func imperialUnits() {
         #expect(PlannedStep.distanceText(500, unit: .imperial) == "0.3 mi")
-        #expect(PlannedStep.paceText(400, unit: .imperial) == "10:43 /mi")
+        #expect(PlannedStep.paceText(400, unit: .imperial) == "10:43 min/mi")
     }
 
     @Test("An adapted easy run cools down at the slow end of the band, like its warm-up")

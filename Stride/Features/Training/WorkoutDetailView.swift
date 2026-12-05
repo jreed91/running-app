@@ -263,7 +263,7 @@ struct WorkoutDetailView: View {
         return plan.estimatedDurationMinutes
     }
 
-    private var paceSuffix: String { unit == .metric ? "/km" : "/mi" }
+    private var paceSuffix: String { unit.paceLabel }
 
     private func metricInline(value: String, label: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -821,9 +821,10 @@ struct PlannedStep: Equatable {
         return meters.distanceString(unit: unit)
     }
 
-    /// "11:46 /mi": the short form, so a step's pace fits beside its distance.
+    /// "11:46 min/mi", as pace reads everywhere else in the app. It sits on its own
+    /// line under the step's distance, so the full unit fits.
     static func paceText(_ secondsPerKm: Double, unit: UnitPreference) -> String {
-        "\(secondsPerKm.paceValueString(unit: unit)) \(unit == .metric ? "/km" : "/mi")"
+        "\(secondsPerKm.paceValueString(unit: unit)) \(unit.paceLabel)"
     }
 }
 
