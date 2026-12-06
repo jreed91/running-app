@@ -23,6 +23,11 @@ import CoreGraphics
 // plus 9 paddings added since U1. The live run screen is left as it is. 0, 1, 3, 5, 6,
 // 10, 14 and 18 stay literal for the reason above; 10 alone is about 100 stacks.
 //
+// Half steps (2026-12-05, design-system audit D6): 10, 6 and 14 were the three most
+// common values off the scale, about 250 sites. They are tokens now, `smPlus`,
+// `xsPlus` and `mdPlus`, named where they sit rather than snapped, so nothing moves.
+// 3, 18 and the other one-offs stay literal.
+//
 // Consequences worth knowing before changing a value below: because adoption is partial,
 // re-pointing `lg` at 18 would move the 90 sites that say `AppSpacing.lg` and leave the
 // 15 that say `18` where they are. There is deliberately no SwiftLint rule guarding this
@@ -32,8 +37,14 @@ import CoreGraphics
 enum AppSpacing {
     static let xxs: CGFloat = 2
     static let xs:  CGFloat = 4
+    /// 6: the gap between a glyph and its label, or two tight lines.
+    static let xsPlus: CGFloat = 6
     static let sm:  CGFloat = 8
+    /// 10: rows and stacks a little looser than `sm`; the app's most used spacing.
+    static let smPlus: CGFloat = 10
     static let md:  CGFloat = 12
+    /// 14: inner padding of rows and tiles a little tighter than `lg`.
+    static let mdPlus: CGFloat = 14
     static let lg:  CGFloat = 16
     static let xl:  CGFloat = 20
     static let xxl: CGFloat = 24

@@ -94,7 +94,7 @@ struct OBWelcome: View {
                 Spacer(minLength: 30)
 
                 Button(action: onStart) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: AppSpacing.smPlus) {
                         Text("Get started")
                         StrideIcon(name: .chevronRight, size: 15, color: .onFill, strokeWeight: 2.6)
                     }
@@ -200,12 +200,12 @@ struct OBWelcomeBack: View {
             }
             .padding(.horizontal, AppSpacing.xxl)
 
-            VStack(spacing: 14) {
+            VStack(spacing: AppSpacing.mdPlus) {
                 if hasData {
                     Button {
                         authService.welcomeBackPending = false
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: AppSpacing.smPlus) {
                             Text("Continue to dashboard")
                             StrideIcon(name: .chevronRight, size: 15, color: .onFill, strokeWeight: 2.6)
                         }
@@ -347,7 +347,7 @@ struct OBShell<Content: View>: View {
                 // Progress chrome
                 VStack(spacing: 0) {
                     Spacer().frame(height: 54)
-                    HStack(spacing: 14) {
+                    HStack(spacing: AppSpacing.mdPlus) {
                         OBBackButton(identifier: "onboarding.back.\(stepIndex)", action: onBack)
 
                         // The app's route bar, filled to the step. Hidden from VoiceOver
@@ -399,9 +399,9 @@ struct OBShell<Content: View>: View {
     }
 
     private var ctaStack: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: AppSpacing.smPlus) {
             Button(action: onCTA) {
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     Text(ctaLabel)
                     StrideIcon(name: .chevronRight, size: 14, color: .onFill, strokeWeight: 2.6)
                 }
@@ -555,7 +555,7 @@ struct OBRaceCard: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: 14) {
+            HStack(spacing: AppSpacing.mdPlus) {
                 // Brand, not a per-race zone colour: zone colours are training-intensity data.
                 ZStack {
                     Circle().fill(Color.brand.opacity(0.15)).frame(width: 48, height: 48)
@@ -614,8 +614,8 @@ struct OBCustomDistanceCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .ruler, size: 18, color: .brand)
                 Text("RACE DISTANCE")
                     .strideEyebrow()
@@ -662,8 +662,8 @@ struct OBRaceDetailsCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .flag, size: 18, color: .brand)
                 Text("GOAL RACE")
                     .strideEyebrow()
@@ -678,7 +678,7 @@ struct OBRaceDetailsCard: View {
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .font(.dsSubhead)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, AppSpacing.mdPlus)
                     .padding(.vertical, AppSpacing.md)
                     // A field in a card is a well: the page's ground with the hairline,
                     // which turns red while the name is still missing.
@@ -726,8 +726,8 @@ struct OBStartDateCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .calendar, size: 18, color: .brand)
                 Text("START DATE")
                     .strideEyebrow()
@@ -821,8 +821,8 @@ struct OBFitnessRow: View {
 
     var body: some View {
         Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
+                HStack(spacing: AppSpacing.smPlus) {
                     HStack(alignment: .bottom, spacing: 3) {
                         ForEach(0..<4, id: \.self) { index in
                             RoundedRectangle(cornerRadius: AppRadius.micro)
@@ -854,7 +854,7 @@ struct OBFitnessRow: View {
                         .padding(.leading, 38)
                 }
             }
-            .padding(14)
+            .padding(AppSpacing.mdPlus)
             .strideCard(cornerRadius: AppRadius.md)
             .overlay(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
@@ -922,7 +922,7 @@ struct OBTimeWheelColumn: View {
     var isMuted = false
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: AppSpacing.xsPlus) {
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -956,7 +956,7 @@ struct OBWheelColumnStyle: ViewModifier {
     let label: String
 
     func body(content: Content) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: AppSpacing.xsPlus) {
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -987,7 +987,7 @@ struct OBPaceCell: View {
     let pace: String
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             Circle().fill(color).frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 // The zone colour stays on the dot; as small text it fails contrast.
@@ -999,7 +999,7 @@ struct OBPaceCell: View {
             }
             Spacer()
         }
-        .padding(.horizontal, AppSpacing.md).padding(.vertical, 10)
+        .padding(.horizontal, AppSpacing.md).padding(.vertical, AppSpacing.smPlus)
         .strideCard(cornerRadius: AppRadius.md)
     }
 }
@@ -1015,7 +1015,7 @@ struct OBPermissionRow: View {
     var isActive: Bool = false
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 RoundedRectangle(cornerRadius: AppRadius.md)
                     .fill(tint.opacity(isActive ? 0.25 : 0.15))
@@ -1039,7 +1039,7 @@ struct OBPermissionRow: View {
                     ProgressView().tint(tint)
                         .frame(height: 28)
                 } else if isOn {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         ZStack {
                             Circle().fill(Color.success)
                                 .frame(width: 22, height: 22)
@@ -1140,7 +1140,7 @@ struct OBReady: View {
             VStack(spacing: 0) {
                 // Chrome: the progress bar full, with the counter at total/total
                 Spacer().frame(height: 54)
-                HStack(spacing: 14) {
+                HStack(spacing: AppSpacing.mdPlus) {
                     OBBackButton(
                         identifier: "onboarding.back.\(progressTotal)",
                         isDisabled: isCreatingPlan,
@@ -1219,7 +1219,7 @@ struct OBReady: View {
                 if isCreatingPlan {
                     ProgressView().tint(.onFill)
                 } else {
-                    HStack(spacing: 10) {
+                    HStack(spacing: AppSpacing.smPlus) {
                         Text("Start training")
                         StrideIcon(name: .chevronRight, size: 15, color: .onFill, strokeWeight: 2.6)
                     }
@@ -1242,7 +1242,7 @@ private struct OBSummaryStat: View {
     let value: String
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: AppSpacing.xsPlus) {
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
@@ -1284,12 +1284,12 @@ private struct WeeklyMileageChart: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("WEEKLY \(unit == .imperial ? "MILEAGE" : "KILOMETRES")")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
 
-            HStack(alignment: .bottom, spacing: 6) {
+            HStack(alignment: .bottom, spacing: AppSpacing.xsPlus) {
                 ForEach(Array(bars.enumerated()), id: \.element.n) { index, bar in
                     VStack(spacing: AppSpacing.xs) {
                         Text("\(bar.mi)")
@@ -1371,7 +1371,7 @@ struct OBEquipmentGrid: View {
     }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 10) {
+        LazyVGrid(columns: columns, spacing: AppSpacing.smPlus) {
             ForEach(StrengthEquipment.allCases, id: \.self) { item in
                 OBEquipmentCard(
                     equipment: item,
@@ -1411,7 +1411,7 @@ struct OBEquipmentCard: View {
                 labelView
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppSpacing.mdPlus)
             .padding(.vertical, AppSpacing.md)
             .strideCard(cornerRadius: AppRadius.md)
             .overlay(
@@ -1447,7 +1447,7 @@ struct OBStrengthFocusPicker: View {
     @Binding var focus: StrengthFocus
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("Training focus")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -1486,7 +1486,7 @@ private struct OBStrengthFocusRow: View {
                 }
                 Spacer()
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppSpacing.mdPlus)
             .padding(.vertical, AppSpacing.md)
             .strideCard(cornerRadius: AppRadius.md)
             .overlay(

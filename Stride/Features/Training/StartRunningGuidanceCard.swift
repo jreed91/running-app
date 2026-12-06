@@ -34,7 +34,7 @@ struct StartRunningGuidanceCard: View {
 
     var body: some View {
         if let guidance {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
                 if guidance.isFinished {
                     finishedHeader
                 } else {
@@ -170,7 +170,7 @@ struct StartRunningGuidanceCard: View {
     }
 
     private func guidanceRow(icon: StrideIconName, text: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: AppSpacing.smPlus) {
             StrideIcon(name: icon, size: 16, color: .brandText, strokeWeight: 2.0)
                 .frame(width: 18)
             Text(text)

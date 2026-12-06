@@ -14,8 +14,8 @@ extension RunSummaryView {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             // The chosen answer shows under the row, so the header doesn't repeat it.
             sectionHeader(title: "How did that feel?")
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+                HStack(spacing: AppSpacing.xsPlus) {
                     ForEach(RunFeel.allCases) { feel in
                         feelButton(feel)
                     }

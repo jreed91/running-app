@@ -69,7 +69,7 @@ private struct SavedRouteRow: View {
     let viewModel: RouteGeniusViewModel
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             // Icon
             ZStack {
                 Circle()
@@ -83,7 +83,7 @@ private struct SavedRouteRow: View {
                     .font(.bodyStrong)
                     .lineLimit(1)
 
-                HStack(spacing: 6) {
+                HStack(spacing: AppSpacing.xsPlus) {
                     Text(viewModel.formattedDistance(route.actualDistanceMeters))
                         .font(.dsCaption)
                         .foregroundStyle(.textSecondary)
@@ -155,7 +155,7 @@ struct SavedRouteDetailView: View {
             Text("TURN-BY-TURN")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
-                .padding(.bottom, 10)
+                .padding(.bottom, AppSpacing.smPlus)
 
             VStack(spacing: 0) {
                 ForEach(Array(route.steps.enumerated()), id: \.offset) { index, step in

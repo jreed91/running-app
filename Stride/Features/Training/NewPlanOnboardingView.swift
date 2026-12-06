@@ -300,7 +300,7 @@ struct NewPlanOnboardingView: View {
     // MARK: - Step content
 
     private var raceContent: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: AppSpacing.smPlus) {
             ForEach(RaceType.allCases, id: \.self) { race in
                 OBRaceCard(race: race, isSelected: goalRace == race) {
                     goalRace = race
@@ -317,7 +317,7 @@ struct NewPlanOnboardingView: View {
     }
 
     private var levelContent: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: AppSpacing.smPlus) {
             ForEach(FitnessLevel.allCases, id: \.self) { level in
                 OBLevelRow(
                     level: level,
@@ -365,7 +365,7 @@ struct NewPlanOnboardingView: View {
             .padding(AppSpacing.xl)
             .strideCard(cornerRadius: AppRadius.lg)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 Text("YOUR TRAINING PACES (\(appSettings.unitPreference.paceLabel.uppercased()))")
                     .strideEyebrow()
                     .foregroundStyle(.textSecondary)
@@ -377,13 +377,13 @@ struct NewPlanOnboardingView: View {
                 }
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .timer, size: 16, color: .secondary)
                 Text("Don't know your 5K time? Estimate from a recent run or use your current fitness level as a guide.")
                     .font(.dsCaption)
                     .foregroundStyle(.textSecondary)
             }
-            .padding(14)
+            .padding(AppSpacing.mdPlus)
             .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.md))
         }
     }
@@ -400,7 +400,7 @@ struct NewPlanOnboardingView: View {
                 .onChange(of: raceDate) { _, _ in recalibrateDates() }
             }
 
-            VStack(spacing: 14) {
+            VStack(spacing: AppSpacing.mdPlus) {
                 if goalRace.isGoalRace {
                     LabeledContent("Duration") {
                         Text("\(effectiveWeeks) weeks")
@@ -452,7 +452,7 @@ struct NewPlanOnboardingView: View {
             .padding(AppSpacing.lg)
             .strideCard(cornerRadius: AppRadius.lg)
 
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .calendar, size: 16, color: .secondary)
                 Text(goalRace.isGoalRace
                      ? "Race plans can target any future date."
@@ -460,7 +460,7 @@ struct NewPlanOnboardingView: View {
                     .font(.dsCaption)
                     .foregroundStyle(.textSecondary)
             }
-            .padding(14)
+            .padding(AppSpacing.mdPlus)
             .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.md))
         }
     }
@@ -471,7 +471,7 @@ struct NewPlanOnboardingView: View {
                 // The shared day picker (route on, card off), with this week's dates.
                 DayOfWeekPicker(selectedDays: $selectedDays, showsDates: true)
 
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     Text("\(selectedDays.count)")
                         .font(.dsTitle2.monospacedDigit())
                         .foregroundStyle(.brandText)
@@ -481,7 +481,7 @@ struct NewPlanOnboardingView: View {
                     }
                     Spacer()
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, AppSpacing.mdPlus)
                 .padding(.vertical, AppSpacing.md)
                 // The same well as this flow's other notes, not a brand-tinted box.
                 .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.md))
@@ -491,14 +491,14 @@ struct NewPlanOnboardingView: View {
 
             if selectedDays.isEmpty {
                 // The problem shows in the glyph; the words and the well stay neutral.
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     StrideIcon(name: .flag, size: 16, color: .destructive)
                     Text("Select at least one run day to continue.")
                         .font(.dsCaption)
                         .foregroundStyle(.primary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                .padding(AppSpacing.mdPlus)
                 .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.md))
             }
         }

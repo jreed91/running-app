@@ -67,7 +67,7 @@ struct YearRecapCardView: View {
     // MARK: Sections
 
     private var wordmark: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             StrideAppMark(size: 22)
             Text("STRIDE")
                 .font(.system(size: 18, weight: .heavy, design: .rounded))
@@ -182,9 +182,9 @@ struct YearRecapCardView: View {
     }
 
     private var monthBars: some View {
-        HStack(alignment: .bottom, spacing: 6) {
+        HStack(alignment: .bottom, spacing: AppSpacing.xsPlus) {
             ForEach(card.months) { bar in
-                VStack(spacing: 6) {
+                VStack(spacing: AppSpacing.xsPlus) {
                     RoundedRectangle(cornerRadius: AppRadius.micro, style: .continuous)
                         .fill(bar.isBiggest ? AnyShapeStyle(LinearGradient.routeBar) : AnyShapeStyle(Color.onInk.opacity(0.24)))
                         .frame(height: max(3, CGFloat(bar.height) * 150))
@@ -233,7 +233,7 @@ struct YearRecapCardView: View {
                         .foregroundStyle(primaryText)
                 }
                 .padding(.horizontal, AppSpacing.md)
-                .padding(.vertical, 10)
+                .padding(.vertical, AppSpacing.smPlus)
                 .background(Color.onInk.opacity(0.06), in: RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
                 // At most four rows, one stagger step each after the route.
                 .strideEntrance(revealed, delay: AppAnimation.stagger * Double(4 + index))

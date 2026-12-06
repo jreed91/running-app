@@ -13,7 +13,7 @@ extension RunSummaryView {
     var paceInsightsSection: some View {
         if let insights = tempoInsights {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                VStack(spacing: 10) {
+                VStack(spacing: AppSpacing.smPlus) {
                     tempoInsightPaceRow(insights)
                     if insights.derivedVDOT != nil || insights.previousVDOT != nil {
                         Divider().padding(.horizontal, -2)

@@ -28,7 +28,7 @@ struct CoachPlanChangeCard: View {
     private static let historyRunCount = 50
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             HStack(spacing: AppSpacing.sm) {
                 Image(systemName: symbol)
                     .font(.dsSubhead.weight(.semibold))

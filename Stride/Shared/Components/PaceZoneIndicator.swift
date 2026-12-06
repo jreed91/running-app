@@ -81,7 +81,7 @@ struct PaceZoneIndicator: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: zone.strideIcon, size: 18, color: zone.color, strokeWeight: 2.0)
 
             Text(zone.rawValue.uppercased())
@@ -89,7 +89,7 @@ struct PaceZoneIndicator: View {
                 .foregroundStyle(zone.color)
         }
         .padding(.horizontal, AppSpacing.xl)
-        .padding(.vertical, 10)
+        .padding(.vertical, AppSpacing.smPlus)
         .background(zone.color.opacity(0.15), in: Capsule())
         .adaptiveAnimation(AppAnimation.gentle, value: zone.rawValue)
     }

@@ -72,7 +72,7 @@ extension RunSummaryView {
 
             let evidence = Array(insight.evidence.prefix(Self.coachEvidenceLimit))
             if !evidence.isEmpty {
-                HStack(alignment: .top, spacing: 6) {
+                HStack(alignment: .top, spacing: AppSpacing.xsPlus) {
                     ForEach(evidence, id: \.self) { item in
                         evidenceStat(item)
                     }
@@ -112,7 +112,7 @@ extension RunSummaryView {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, AppSpacing.smPlus)
         .padding(.vertical, AppSpacing.sm)
         .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.sm))
         .accessibilityElement(children: .combine)
@@ -198,7 +198,7 @@ extension RunSummaryView {
                 Button {
                     Task { await applyNextSessionFeedback(insight) }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         if nextSessionUpdate.isApplying {
                             ProgressView().controlSize(.small)
                         }
@@ -232,7 +232,7 @@ extension RunSummaryView {
                 .padding(.horizontal, AppSpacing.xs)
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
+                HStack(spacing: AppSpacing.xsPlus) {
                     ForEach(postRunCoachPrompts, id: \.self) { prompt in
                         Button {
                             coachChatRequest = AICoachChatRequest(prompt: prompt)
@@ -248,7 +248,7 @@ extension RunSummaryView {
             Button {
                 coachChatRequest = AICoachChatRequest(prompt: nil)
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     SparkleShape()
                         .fill(Color.brand)
                         .frame(width: 13, height: 13)

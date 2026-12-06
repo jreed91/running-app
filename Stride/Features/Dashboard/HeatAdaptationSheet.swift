@@ -63,7 +63,7 @@ struct HeatAdaptationSheet: View {
     // MARK: - Forecast
 
     private var forecastSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("\(advisory.workoutType.localizedName) · \(advisory.plannedStart.formatted(.dateTime.weekday(.wide).hour().minute()))")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -110,7 +110,7 @@ struct HeatAdaptationSheet: View {
     // MARK: - Changes
 
     private func changesSection(_ adaptation: HeatAdaptationPolicy.Adaptation) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("What changes")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -133,7 +133,7 @@ struct HeatAdaptationSheet: View {
     // MARK: - Cooler hour
 
     private func coolerSection(_ cooler: HeatAdvisory.CoolerOption) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("A cooler hour")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -159,7 +159,7 @@ struct HeatAdaptationSheet: View {
     // MARK: - Guidance
 
     private var guidanceSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("Out there")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)

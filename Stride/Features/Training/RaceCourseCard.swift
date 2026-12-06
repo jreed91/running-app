@@ -18,7 +18,7 @@ struct RaceCourseCard: View {
     let onRemove: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("COURSE")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)

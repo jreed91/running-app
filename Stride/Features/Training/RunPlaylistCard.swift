@@ -86,7 +86,7 @@ struct RunPlaylistCard: View {
     }
 
     private var energyLegend: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ForEach(orderedEnergiesInPlan, id: \.self) { energy in
                 HStack(spacing: 5) {
                     Circle()
@@ -146,7 +146,7 @@ struct RunPlaylistCard: View {
     }
 
     private func playlistRow(link: RunPlaylistLink, showsChevron: Bool) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: .music, size: 18, color: .secondary, strokeWeight: 2)
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text(link.name)
@@ -167,7 +167,7 @@ struct RunPlaylistCard: View {
     }
 
     private func builtState(link: RunPlaylistLink) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             // Tapping through to the track list is how a runner sees what they are about to
             // run to, and Stride is the only place they can: iOS opens neither the playlist
             // nor the library. A link written before tracks were stored has none, so it stays
@@ -188,11 +188,11 @@ struct RunPlaylistCard: View {
             // library playlist — not to the playlist and not even to the library root, both of
             // which make Music open and then show an error. The handoff is a queue on the
             // system music player, and the button below only launches Music.
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 Button {
                     Task { await play(link) }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         StrideIcon(name: .play, size: 14, color: .onFill, strokeWeight: 2)
                         Text("Play")
                     }
@@ -202,7 +202,7 @@ struct RunPlaylistCard: View {
                 Button {
                     Task { await build() }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         if isBuilding { ProgressView().controlSize(.mini) }
                         Text("Rebuild")
                     }

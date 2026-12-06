@@ -116,7 +116,7 @@ struct PlanRowView: View {
 
     var body: some View {
         let summary = self.summary
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             HStack {
                 Text(planTitle).font(.bodyStrong)
                 PlanStatusBadge(status: summary.status)

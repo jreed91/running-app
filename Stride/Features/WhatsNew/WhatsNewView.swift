@@ -113,7 +113,7 @@ private struct WhatsNewPageDots: View {
     let current: Int
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             ForEach(0..<count, id: \.self) { index in
                 Capsule()
                     .fill(index == current ? AnyShapeStyle(LinearGradient.route) : AnyShapeStyle(Color.surfaceTertiary))

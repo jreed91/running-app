@@ -16,10 +16,10 @@ struct RaceCountdownCard: View {
     let unit: UnitPreference
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: AppSpacing.mdPlus) {
             iconBadge
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                 Text(verbatim: racePlan.raceName)
                     .font(.bodyStrong)
                     .foregroundStyle(.primary)
@@ -60,7 +60,7 @@ struct RaceCountdownCard: View {
     private var countdownLine: some View {
         switch racePlan.phase {
         case .building(let days), .raceWeek(let days):
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                 Text(verbatim: "\(days)")
                     .font(.dsTitle2)
                     .monospacedDigit()

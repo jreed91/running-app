@@ -24,7 +24,7 @@ struct HeatmapPosterView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 StrideAppMark(size: 22)
                 Text("STRIDE")
                     .font(.dsHeadline.weight(.heavy))

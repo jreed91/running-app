@@ -16,7 +16,7 @@ extension RunSummaryView {
     var planVerdict: some View {
         if let scheduled = matchedScheduled,
            scheduled.targetDistanceMeters != nil || scheduled.targetPaceRange != nil {
-            let chips = HStack(spacing: 6) {
+            let chips = HStack(spacing: AppSpacing.xsPlus) {
                 if let target = scheduled.targetDistanceMeters {
                     verdictChip(
                         label: String(localized: "Distance", comment: "Plan verdict chip label"),
@@ -30,20 +30,20 @@ extension RunSummaryView {
                     )
                 }
             }
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                 Text("Against the plan")
                     .font(.dsCaption2.weight(.semibold))
                     .foregroundStyle(.textSecondary)
                 // Two chips side by side, stacked when large text will not fit them.
                 ViewThatFits(in: .horizontal) {
                     chips
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                         chips
                     }
                 }
             }
         } else if matchedScheduled == nil, let avg = workout.averageHeartRate, avg >= 155 {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                 Image(systemName: "exclamationmark.circle.fill")
                     .font(.dsCaption.weight(.bold))
                     .foregroundStyle(.warning)
@@ -141,7 +141,7 @@ extension RunSummaryView {
     }
 
     private func planComparisonRow(label: String, planned: String, actual: String, status: PaceStatus) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             Text(label)
                 .font(.dsCaption.weight(.medium))
                 .foregroundStyle(.textSecondary)
