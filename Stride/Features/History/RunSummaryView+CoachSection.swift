@@ -218,7 +218,7 @@ extension RunSummaryView {
             if let message = nextSessionUpdate.message {
                 Text(message)
                     .font(.dsCaption.weight(.medium))
-                    .foregroundStyle(nextSessionUpdate.isSuccess ? Color.success : Color.secondary)
+                    .foregroundStyle(nextSessionUpdate.isSuccess ? Color.successText : Color.textSecondary)
             }
         }
         .padding(.horizontal, AppSpacing.xs)

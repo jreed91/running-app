@@ -111,21 +111,22 @@ struct RaceInsightsView: View {
         }
     }
 
-    private var paceTrend: (label: String, color: Color) {
+    /// `color` fills the dot; `textColor` is the darker shade for the word beside it.
+    private var paceTrend: (label: String, color: Color, textColor: Color) {
         guard pacePredictionPoints.count >= 3 else {
-            return ("Not enough data", .secondary)
+            return ("Not enough data", .secondary, .textSecondary)
         }
         let rawPoints = pacePredictionPoints.map {
             (x: $0.date.timeIntervalSinceReferenceDate, y: $0.predictedPaceSecondsPerKm)
         }
         guard let slopePerSecond = PaceCalculatorService.linearRegressionSlope(rawPoints) else {
-            return ("Stable", .secondary)
+            return ("Stable", .secondary, .textSecondary)
         }
         let slopePerWeek = slopePerSecond * 7 * 86_400
         switch slopePerWeek {
-        case ..<(-1.0): return ("Improving", Color.success)
-        case 1.0...:    return ("Declining", Color.destructive)
-        default:        return ("Stable", .secondary)
+        case ..<(-1.0): return ("Improving", Color.success, Color.successText)
+        case 1.0...:    return ("Declining", Color.destructive, Color.destructiveText)
+        default:        return ("Stable", .secondary, .textSecondary)
         }
     }
 
@@ -284,7 +285,7 @@ struct RaceInsightsView: View {
                             .frame(width: 8, height: 8)
                         Text(trend.label)
                             .font(.bodyStrong)
-                            .foregroundStyle(trend.color)
+                            .foregroundStyle(trend.textColor)
                     }
                 }
             }
@@ -458,7 +459,7 @@ struct RaceInsightsView: View {
                         metricsCell(
                             value: String(format: "%.2f", fatigue),
                             label: "Interval fatigue",
-                            valueColor: fatigue > 1.15 ? .destructive : .success,
+                            valueColor: fatigue > 1.15 ? .destructiveText : .successText,
                             // The colour alone is not the verdict.
                             note: fatigue > 1.15 ? String(localized: "High") : String(localized: "Normal")
                         )
@@ -467,7 +468,7 @@ struct RaceInsightsView: View {
                         metricsCell(
                             value: String(format: "%.0f%%", ratio * 100),
                             label: "vs interval target",
-                            valueColor: ratio < 1.0 ? .success : (ratio > 1.07 ? .destructive : .primary),
+                            valueColor: ratio < 1.0 ? .successText : (ratio > 1.07 ? .destructiveText : .primary),
                             note: ratio < 1.0 ? String(localized: "Faster")
                                 : (ratio > 1.07 ? String(localized: "Slower") : String(localized: "On target"))
                         )

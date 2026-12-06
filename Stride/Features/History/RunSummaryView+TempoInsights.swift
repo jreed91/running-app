@@ -60,7 +60,7 @@ extension RunSummaryView {
                                 : "Matches best"))
                             .font(.dsCaption.weight(.semibold))
                     }
-                    .foregroundStyle(isNew ? Color.success : (delta < -1 ? Color.destructive : Color.secondary))
+                    .foregroundStyle(isNew ? Color.successText : (delta < -1 ? Color.destructiveText : Color.textSecondary))
                 }
             }
             Spacer()
@@ -111,7 +111,10 @@ extension RunSummaryView {
                                  ? String(format: "+%.1f", delta)
                                  : String(format: "%.1f", delta))
                                 .font(.dsCaption.weight(.bold))
-                                .foregroundStyle(delta >= 0.3 ? Color.success : (delta <= -0.3 ? Color.destructive : Color.secondary))
+                                .foregroundStyle(
+                                    delta >= 0.3 ? Color.successText
+                                        : (delta <= -0.3 ? Color.destructiveText : Color.textSecondary)
+                                )
                         }
                     }
                 }
