@@ -27,7 +27,8 @@ struct RaceDayHubView: View {
     /// The newest hundred runs: more than the eight-week fitness sample the prediction
     /// draws on, and more than enough to find race day's own run, without loading a
     /// lifetime of history to answer a question about one week.
-    @Query(RunWorkout.runsOnlyDescriptor(fetchLimit: 100))
+    /// Without routes, heart-rate samples or distance series (`RunWorkout.light`).
+    @Query(RunWorkout.light(RunWorkout.runsOnlyDescriptor(fetchLimit: 100)))
     private var recentRuns: [RunWorkout]
 
     /// Which rung the split table is being drawn for. Starts on the goal the runner set.

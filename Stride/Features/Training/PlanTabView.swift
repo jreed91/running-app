@@ -20,7 +20,9 @@ struct PlanTabView: View {
     ///
     /// The last ``historyWeeks`` weeks rather than every run ever logged (P3), which this
     /// tab root loaded with every route and sample in it. Each reader looks back less far.
-    @Query(RunWorkout.runsOnlyDescriptor(since: PlanTabView.historyStart()))
+    /// Without routes, heart-rate samples or distance series (`RunWorkout.light`): none
+    /// of those readers draws a route or buckets samples.
+    @Query(RunWorkout.light(RunWorkout.runsOnlyDescriptor(since: PlanTabView.historyStart())))
     private var recentWorkouts: [RunWorkout]
 
     /// The widest look back on this tab, with room to spare: the fitness estimate behind

@@ -421,12 +421,12 @@ struct DashboardView: View {
     ///
     /// Imported walks are excluded in the fetch rather than in the bars: every number on
     /// this screen is a running number, and the limit has to count runs to mean what the
-    /// comment above says (N38).
+    /// comment above says (N38). `light`: Home draws no route or samples (PR #593).
     static var recentRunsDescriptor: FetchDescriptor<RunWorkout> {
-        RunWorkout.runsOnlyDescriptor(
+        RunWorkout.light(RunWorkout.runsOnlyDescriptor(
             sortBy: [SortDescriptor(\RunWorkout.date, order: .reverse)],
             fetchLimit: 60
-        )
+        ))
     }
 
     @Query(DashboardView.recentRunsDescriptor)
