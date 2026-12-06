@@ -138,6 +138,14 @@ public final class RunWorkout {
         set { routeData = .encoded(newValue, keeping: routeData) }
     }
 
+    /// Whether the run stores a route, without decoding it (see
+    /// `Data.holdsJSONArrayElements`). For the "is there one?" questions — a backfill
+    /// check, a toolbar item — that run on every open of a run.
+    public var hasStoredRoute: Bool { Data.holdsJSONArrayElements(routeData) }
+
+    /// Whether the run stores a distance series, without decoding it.
+    public var hasStoredDistanceSeries: Bool { Data.holdsJSONArrayElements(distanceSeriesData) }
+
     /// The run's cumulative distance readings, empty when it was recorded before the series
     /// was persisted. `SplitChartSeries` re-buckets these for the split charts (N34).
     public var distanceSeries: [SplitBucketing.DistancePoint] {

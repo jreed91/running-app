@@ -88,6 +88,27 @@ struct BestEffortsCacheTests {
         #expect(await cache.computed == 1)
     }
 
+    /// The run screen hands over its own run's series on every open. Unchanged, that is
+    /// no work and no write: it used to work the run out again and rewrite the file.
+    @Test func aRunHandedOverAgainUnchangedIsNotWorkedOutOrWritten() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("best-efforts-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let cache = BestEffortsCache(storeURL: url)
+        let run = BestEffortsCache.Input(id: UUID(), date: day, series: series(5_200))
+        _ = await cache.efforts(for: [run.key], adding: [run])
+        try FileManager.default.removeItem(at: url)
+
+        let again = await cache.efforts(for: [run.key], adding: [run])
+        #expect(again.first?.efforts[.fiveK] != nil)
+        #expect(await cache.computed == 1)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+
+        // A series that grew (a backfill) is worked out again, and saved.
+        _ = await cache.efforts(for: [run.key], adding: [.init(id: run.id, date: day, series: series(10_400))])
+        #expect(await cache.computed == 2)
+        #expect(FileManager.default.fileExists(atPath: url.path))
+    }
+
     @Test func keepsEffortsOnDiskBetweenLaunches() async throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("best-efforts-\(UUID()).json")
         defer { try? FileManager.default.removeItem(at: url) }

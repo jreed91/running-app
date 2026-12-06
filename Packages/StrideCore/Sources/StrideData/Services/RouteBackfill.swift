@@ -32,7 +32,9 @@ public enum RouteBackfill {
     public static func needsRoute(_ run: RunWorkout) -> Bool {
         guard run.workoutLocation == .outdoor else { return false }
         guard run.healthKitWorkoutID != nil else { return false }
-        return run.routeCoordinates.isEmpty
+        // By the blob's length: decoding the whole route to ask whether it is empty ran
+        // on every open of a run.
+        return !run.hasStoredRoute
     }
 
     /// The runs a sync pass should query, newest first and capped at `limit`.

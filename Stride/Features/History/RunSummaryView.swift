@@ -173,14 +173,20 @@ struct RunSummaryView: View {
     /// Loads the time-in-zone breakdown for this run: uses persisted HR samples when present,
     /// otherwise backfills from HealthKit on demand for older imported runs (A6). No-op when the
     /// runner has no max HR configured.
-    func loadHeartRateZones() async {
-        guard let maxHR = maxHeartRate else { zoneSlices = []; return }
+    ///
+    /// - Returns: whether the run gained heart-rate samples from HealthKit, which is when
+    ///   its split charts are worth bucketing again.
+    @discardableResult
+    func loadHeartRateZones() async -> Bool {
+        guard let maxHR = maxHeartRate else { zoneSlices = []; return false }
         var samples = workout.heartRateSamples
+        var backfilled = false
         if samples.isEmpty, let hkID = workout.healthKitWorkoutID {
             samples = await container.healthKitRepository.fetchHeartRateSamples(forWorkoutID: hkID)
             if !samples.isEmpty {
                 workout.heartRateSamples = samples   // cache so we don't re-fetch next time
                 context.saveOrLog("backfilled heart-rate samples")
+                backfilled = true
             }
         }
         zoneSlices = HeartRateZoneService.timeInZones(
@@ -188,6 +194,7 @@ struct RunSummaryView: View {
             totalSeconds: workout.durationSeconds,
             maxHR: maxHR
         )
+        return backfilled
     }
 
     /// Fetches the route of an outdoor run imported without one, most often a Watch run
@@ -222,14 +229,17 @@ struct RunSummaryView: View {
     /// the charts re-bucket a short imported run into fractions of a mile instead of drawing
     /// its one whole-mile split as a lone marker. A run that already has splits but no
     /// series — everything imported between N9 and N34 — comes here for the series alone.
-    private func backfillSplits() async {
+    ///
+    /// - Returns: whether the run gained splits or a series, which is when its split charts
+    ///   are worth bucketing again.
+    private func backfillSplits() async -> Bool {
         let unit = appSettings.unitPreference
         let needsSplits = SplitBackfill.needsSplits(workout, splitLengthMeters: unit.splitLengthMeters)
         let needsSeries = SplitBackfill.needsDistanceSeries(workout)
-        guard needsSplits || needsSeries, let hkID = workout.healthKitWorkoutID else { return }
+        guard needsSplits || needsSeries, let hkID = workout.healthKitWorkoutID else { return false }
 
         let points = await container.healthKitRepository.fetchDistanceSeries(forWorkoutID: hkID)
-        guard !points.isEmpty else { return }
+        guard !points.isEmpty else { return false }
 
         var changed = false
         if needsSeries {
@@ -249,7 +259,7 @@ struct RunSummaryView: View {
                 changed = true
             }
         }
-        guard changed else { return }
+        guard changed else { return false }
 
         do {
             try context.save()
@@ -258,6 +268,7 @@ struct RunSummaryView: View {
             // for this visit; only the cache is lost.
             AppLogger.log("Split backfill save failed: \(error)", label: "HealthKit", level: .error)
         }
+        return true
     }
 
     /// Writes this run's route out as GPX and presents the share sheet (B6).
@@ -271,7 +282,7 @@ struct RunSummaryView: View {
         // A shared file is trimmed like the card. A route privacy hides completely (a short
         // run round the block from home) leaves nothing to send, and the runner is told so
         // rather than handed an empty file or nothing at all.
-        guard !workout.routeCoordinates.isEmpty else { return }
+        guard workout.hasStoredRoute else { return }
         guard let document = GPXExport.document(for: workout, privacy: RoutePrivacy.load()) else {
             gpxExport.fail("Route privacy hides all of this run, so there's no route to export. You can change what's hidden in Settings, Route privacy.")
             return
@@ -285,13 +296,6 @@ struct RunSummaryView: View {
             AppLogger.log("GPX export failed: \(error.localizedDescription)", label: "Share", level: .error)
             gpxExport.fail(error.localizedDescription)
         }
-    }
-
-    /// Whether the run has a route to export, without decoding it: the toolbar is built on
-    /// every redraw, and decoding the GPS trace to ask whether it is empty cost as much as
-    /// drawing it. An encoded empty route is `[]`, two bytes.
-    private var hasStoredRoute: Bool {
-        (workout.routeData?.count ?? 0) > 2
     }
 
     var recentHistory: [RunWorkout] {
@@ -447,10 +451,15 @@ struct RunSummaryView: View {
             // than showing the one whole-mile bar for as long as the two loads below take,
             // and again after them so a backfilled heart-rate or distance series lands in
             // the charts on the same open that fetched it (N34).
+            //
+            // Bucketed again only when a backfill gave the run something new: the second
+            // pass re-read the same splits and series for nothing on every other open.
             resolveSplitChartSeries()
-            await loadHeartRateZones()
-            await backfillSplits()
-            resolveSplitChartSeries()
+            let gainedHeartRate = await loadHeartRateZones()
+            let gainedSplits = await backfillSplits()
+            if gainedHeartRate || gainedSplits {
+                resolveSplitChartSeries()
+            }
             await backfillRoute()
         }
         .background(Color.surfacePrimary.ignoresSafeArea())
@@ -500,7 +509,9 @@ struct RunSummaryView: View {
                         .accessibilityIdentifier("runSummary.shareCard")
                         // Only for runs that have a route — an indoor run has nothing to put in
                         // a GPX, so the option is absent rather than disabled and unexplained.
-                        if hasStoredRoute {
+                        // `hasStoredRoute`, not decoding the route: the toolbar is built
+                        // on every redraw of this screen.
+                        if workout.hasStoredRoute {
                             Button {
                                 exportGPX()
                             } label: {

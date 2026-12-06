@@ -20,4 +20,15 @@ extension Data {
     public static func encoded<T: Encodable>(_ value: T, keeping current: Data?) -> Data? {
         (try? JSONEncoder().encode(value)) ?? current
     }
+
+    /// Whether `data` holds a JSON array with anything in it, judged by its length
+    /// alone, without decoding it.
+    ///
+    /// `JSONEncoder` writes an empty array as `[]`, two bytes, and any element makes it
+    /// longer. A run's route or distance series is thousands of points, and asking "is
+    /// there one?" by decoding the whole blob cost as much as drawing it, on the main
+    /// thread, on every open of a run.
+    public static func holdsJSONArrayElements(_ data: Data?) -> Bool {
+        (data?.count ?? 0) > 2
+    }
 }

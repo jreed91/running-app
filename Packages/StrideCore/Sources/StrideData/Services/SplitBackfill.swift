@@ -46,7 +46,8 @@ public enum SplitBackfill {
     /// boundary is exactly the one whose charts the finer buckets rescue.
     public static func needsDistanceSeries(_ run: RunWorkout) -> Bool {
         guard !run.isCrossTraining else { return false }
-        guard run.distanceSeries.isEmpty else { return false }
+        // By the blob's length, not by decoding a few thousand readings to count them.
+        guard !run.hasStoredDistanceSeries else { return false }
         guard run.healthKitWorkoutID != nil else { return false }
         return run.distanceMeters > 0
     }
