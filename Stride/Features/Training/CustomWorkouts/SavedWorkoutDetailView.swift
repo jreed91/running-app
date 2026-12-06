@@ -138,7 +138,7 @@ private struct SendToWorkoutAppButton: View {
             isPresented = true
         } label: {
             HStack(spacing: AppSpacing.sm) {
-                Image(systemName: "applewatch")
+                StrideIcon(name: .watch, size: 17, color: .primary)
                 Text("Send to the Workout app")
             }
         }

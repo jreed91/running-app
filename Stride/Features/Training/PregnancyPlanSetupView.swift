@@ -195,8 +195,7 @@ struct PregnancyPlanSetupView: View {
                     Text(flag.localizedText)
                         .font(.dsCallout)
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.destructive)
+                    StrideIcon(name: .warning, size: 17, color: .destructive)
                 }
             }
         } header: {

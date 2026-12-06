@@ -187,9 +187,7 @@ struct AchievementsView: View {
             Button {
                 editingGoal = true
             } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.dsCallout.weight(.semibold))
-                    .foregroundStyle(.brand)
+                StrideIcon(name: .filter, size: 17, color: .brand, strokeWeight: 2)
                     .padding(AppSpacing.sm)
                     .background(Color.brand.opacity(0.12), in: Circle())
             }

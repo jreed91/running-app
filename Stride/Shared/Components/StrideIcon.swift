@@ -43,6 +43,15 @@ enum StrideIconName: String {
     case person
     case cloud
     case export
+    // Added 2026-12-05 (design-system audit D7), drawn on the same grid
+    case warning
+    case sparkles
+    case link
+    case shoe
+    case search
+    case filter
+    case more
+    case watch
 
     /// The SF Symbol that stands in for the hand-drawn glyph, or nil to draw the path.
     ///
@@ -433,6 +442,188 @@ struct StrideIcon: View {
             beam.move(to: CGPoint(x: 9, y: 6))
             beam.addLine(to: CGPoint(x: 19.5, y: 4))
             ctx.stroke(beam, with: .foreground, style: stroke)
+
+        case .warning, .sparkles, .link, .shoe, .search, .filter, .more, .watch:
+            drawAdded(ctx, stroke: stroke)
+        }
+    }
+
+    /// The glyphs added in the design-system audit (D7), kept out of `draw` so its switch
+    /// stays under the cyclomatic-complexity limit. `ctx` is already scaled to the grid.
+    // swiftlint:disable:next function_body_length
+    private func drawAdded(_ ctx: GraphicsContext, stroke: StrokeStyle) {
+        switch name {
+        case .warning:
+            var p0 = Path()
+            p0.move(to: CGPoint(x: 10.3, y: 4.6))
+            p0.addCurve(to: CGPoint(x: 13.7, y: 4.6),
+                        control1: CGPoint(x: 11.1, y: 3.3),
+                        control2: CGPoint(x: 12.9, y: 3.3))
+            p0.addLine(to: CGPoint(x: 21.2, y: 17.6))
+            p0.addCurve(to: CGPoint(x: 19.5, y: 20.6),
+                        control1: CGPoint(x: 22, y: 19),
+                        control2: CGPoint(x: 21, y: 20.6))
+            p0.addLine(to: CGPoint(x: 4.5, y: 20.6))
+            p0.addCurve(to: CGPoint(x: 2.8, y: 17.6),
+                        control1: CGPoint(x: 3, y: 20.6),
+                        control2: CGPoint(x: 2, y: 19))
+            p0.closeSubpath()
+            ctx.stroke(p0, with: .foreground, style: stroke)
+            var p1 = Path()
+            p1.move(to: CGPoint(x: 12, y: 9.5))
+            p1.addLine(to: CGPoint(x: 12, y: 13.5))
+            ctx.stroke(p1, with: .foreground, style: stroke)
+            ctx.fill(Path(ellipseIn: CGRect(x: 10.9, y: 15.8, width: 2.2, height: 2.2)), with: .foreground)
+
+        case .sparkles:
+            var p0 = Path()
+            p0.move(to: CGPoint(x: 10, y: 4))
+            p0.addQuadCurve(to: CGPoint(x: 17, y: 11), control: CGPoint(x: 10.8, y: 10.2))
+            p0.addQuadCurve(to: CGPoint(x: 10, y: 18), control: CGPoint(x: 10.8, y: 11.8))
+            p0.addQuadCurve(to: CGPoint(x: 3, y: 11), control: CGPoint(x: 9.2, y: 11.8))
+            p0.addQuadCurve(to: CGPoint(x: 10, y: 4), control: CGPoint(x: 9.2, y: 10.2))
+            p0.closeSubpath()
+            ctx.stroke(p0, with: .foreground, style: stroke)
+            var p1 = Path()
+            p1.move(to: CGPoint(x: 18, y: 2.5))
+            p1.addQuadCurve(to: CGPoint(x: 20.5, y: 5), control: CGPoint(x: 18.3, y: 4.7))
+            p1.addQuadCurve(to: CGPoint(x: 18, y: 7.5), control: CGPoint(x: 18.3, y: 5.3))
+            p1.addQuadCurve(to: CGPoint(x: 15.5, y: 5), control: CGPoint(x: 17.7, y: 5.3))
+            p1.addQuadCurve(to: CGPoint(x: 18, y: 2.5), control: CGPoint(x: 17.7, y: 4.7))
+            p1.closeSubpath()
+            ctx.stroke(p1, with: .foreground, style: stroke)
+            var p2 = Path()
+            p2.move(to: CGPoint(x: 17.5, y: 16))
+            p2.addQuadCurve(to: CGPoint(x: 19, y: 17.5), control: CGPoint(x: 17.7, y: 17.3))
+            p2.addQuadCurve(to: CGPoint(x: 17.5, y: 19), control: CGPoint(x: 17.7, y: 17.7))
+            p2.addQuadCurve(to: CGPoint(x: 16, y: 17.5), control: CGPoint(x: 17.3, y: 17.7))
+            p2.addQuadCurve(to: CGPoint(x: 17.5, y: 16), control: CGPoint(x: 17.3, y: 17.3))
+            p2.closeSubpath()
+            ctx.stroke(p2, with: .foreground, style: stroke)
+
+        case .link:
+            var p0 = Path()
+            p0.move(to: CGPoint(x: 13.5, y: 10.5))
+            p0.addCurve(to: CGPoint(x: 8.8, y: 10.5),
+                        control1: CGPoint(x: 12.2, y: 9.2),
+                        control2: CGPoint(x: 10.1, y: 9.2))
+            p0.addLine(to: CGPoint(x: 5.5, y: 13.8))
+            p0.addCurve(to: CGPoint(x: 5.5, y: 18.5),
+                        control1: CGPoint(x: 4.2, y: 15.1),
+                        control2: CGPoint(x: 4.2, y: 17.2))
+            p0.addCurve(to: CGPoint(x: 10.2, y: 18.5),
+                        control1: CGPoint(x: 6.8, y: 19.8),
+                        control2: CGPoint(x: 8.9, y: 19.8))
+            p0.addLine(to: CGPoint(x: 11.5, y: 17.2))
+            ctx.stroke(p0, with: .foreground, style: stroke)
+            var p1 = Path()
+            p1.move(to: CGPoint(x: 10.5, y: 13.5))
+            p1.addCurve(to: CGPoint(x: 15.2, y: 13.5),
+                        control1: CGPoint(x: 11.8, y: 14.8),
+                        control2: CGPoint(x: 13.9, y: 14.8))
+            p1.addLine(to: CGPoint(x: 18.5, y: 10.2))
+            p1.addCurve(to: CGPoint(x: 18.5, y: 5.5),
+                        control1: CGPoint(x: 19.8, y: 8.9),
+                        control2: CGPoint(x: 19.8, y: 6.8))
+            p1.addCurve(to: CGPoint(x: 13.8, y: 5.5),
+                        control1: CGPoint(x: 17.2, y: 4.2),
+                        control2: CGPoint(x: 15.1, y: 4.2))
+            p1.addLine(to: CGPoint(x: 12.5, y: 6.8))
+            ctx.stroke(p1, with: .foreground, style: stroke)
+
+        case .shoe:
+            var p0 = Path()
+            p0.move(to: CGPoint(x: 2.5, y: 16))
+            p0.addLine(to: CGPoint(x: 2.5, y: 12))
+            p0.addCurve(to: CGPoint(x: 4, y: 10.6),
+                        control1: CGPoint(x: 2.5, y: 11),
+                        control2: CGPoint(x: 3.2, y: 10.4))
+            p0.addLine(to: CGPoint(x: 8, y: 11.6))
+            p0.addCurve(to: CGPoint(x: 10, y: 10),
+                        control1: CGPoint(x: 9, y: 11.8),
+                        control2: CGPoint(x: 9.6, y: 11))
+            p0.addLine(to: CGPoint(x: 11, y: 7.5))
+            p0.addCurve(to: CGPoint(x: 12.6, y: 7),
+                        control1: CGPoint(x: 11.3, y: 6.8),
+                        control2: CGPoint(x: 12, y: 6.6))
+            p0.addLine(to: CGPoint(x: 14.6, y: 8.6))
+            p0.addCurve(to: CGPoint(x: 18, y: 10.3),
+                        control1: CGPoint(x: 15.6, y: 9.4),
+                        control2: CGPoint(x: 16.8, y: 10))
+            p0.addLine(to: CGPoint(x: 19.6, y: 10.7))
+            p0.addCurve(to: CGPoint(x: 21.5, y: 13.2),
+                        control1: CGPoint(x: 20.8, y: 11),
+                        control2: CGPoint(x: 21.5, y: 12))
+            p0.addLine(to: CGPoint(x: 21.5, y: 16))
+            p0.addCurve(to: CGPoint(x: 20.5, y: 17),
+                        control1: CGPoint(x: 21.5, y: 16.6),
+                        control2: CGPoint(x: 21.1, y: 17))
+            p0.addLine(to: CGPoint(x: 3.5, y: 17))
+            p0.addCurve(to: CGPoint(x: 2.5, y: 16),
+                        control1: CGPoint(x: 2.9, y: 17),
+                        control2: CGPoint(x: 2.5, y: 16.6))
+            p0.closeSubpath()
+            ctx.stroke(p0, with: .foreground, style: stroke)
+            var p1 = Path()
+            p1.move(to: CGPoint(x: 2.5, y: 14.5))
+            p1.addLine(to: CGPoint(x: 21.5, y: 14.5))
+            ctx.stroke(p1, with: .foreground, style: stroke)
+            var p2 = Path()
+            p2.move(to: CGPoint(x: 11.6, y: 9.6))
+            p2.addLine(to: CGPoint(x: 13.4, y: 10.8))
+            ctx.stroke(p2, with: .foreground, style: stroke)
+
+        case .search:
+            ctx.stroke(Path(ellipseIn: CGRect(x: 4, y: 4, width: 13, height: 13)), with: .foreground, style: stroke)
+            var p1 = Path()
+            p1.move(to: CGPoint(x: 15.5, y: 15.5))
+            p1.addLine(to: CGPoint(x: 20.5, y: 20.5))
+            ctx.stroke(p1, with: .foreground, style: stroke)
+
+        case .filter:
+            var p0 = Path()
+            p0.move(to: CGPoint(x: 4, y: 7))
+            p0.addLine(to: CGPoint(x: 13, y: 7))
+            p0.move(to: CGPoint(x: 17, y: 7))
+            p0.addLine(to: CGPoint(x: 20, y: 7))
+            p0.move(to: CGPoint(x: 4, y: 12))
+            p0.addLine(to: CGPoint(x: 7, y: 12))
+            p0.move(to: CGPoint(x: 11, y: 12))
+            p0.addLine(to: CGPoint(x: 20, y: 12))
+            p0.move(to: CGPoint(x: 4, y: 17))
+            p0.addLine(to: CGPoint(x: 14, y: 17))
+            p0.move(to: CGPoint(x: 18, y: 17))
+            p0.addLine(to: CGPoint(x: 20, y: 17))
+            ctx.stroke(p0, with: .foreground, style: stroke)
+            ctx.stroke(Path(ellipseIn: CGRect(x: 13, y: 5, width: 4, height: 4)), with: .foreground, style: stroke)
+            ctx.stroke(Path(ellipseIn: CGRect(x: 7, y: 10, width: 4, height: 4)), with: .foreground, style: stroke)
+            ctx.stroke(Path(ellipseIn: CGRect(x: 14, y: 15, width: 4, height: 4)), with: .foreground, style: stroke)
+
+        case .more:
+            ctx.fill(Path(ellipseIn: CGRect(x: 3.3, y: 10.3, width: 3.4, height: 3.4)), with: .foreground)
+            ctx.fill(Path(ellipseIn: CGRect(x: 10.3, y: 10.3, width: 3.4, height: 3.4)), with: .foreground)
+            ctx.fill(Path(ellipseIn: CGRect(x: 17.3, y: 10.3, width: 3.4, height: 3.4)), with: .foreground)
+
+        case .watch:
+            let body = Path(roundedRect: CGRect(x: 6, y: 6, width: 12, height: 12), cornerRadius: 3.5)
+            ctx.stroke(body, with: .foreground, style: stroke)
+            var p1 = Path()
+            p1.move(to: CGPoint(x: 8.5, y: 6))
+            p1.addLine(to: CGPoint(x: 9.2, y: 2.5))
+            p1.addLine(to: CGPoint(x: 14.8, y: 2.5))
+            p1.addLine(to: CGPoint(x: 15.5, y: 6))
+            p1.move(to: CGPoint(x: 8.5, y: 18))
+            p1.addLine(to: CGPoint(x: 9.2, y: 21.5))
+            p1.addLine(to: CGPoint(x: 14.8, y: 21.5))
+            p1.addLine(to: CGPoint(x: 15.5, y: 18))
+            ctx.stroke(p1, with: .foreground, style: stroke)
+            var p2 = Path()
+            p2.move(to: CGPoint(x: 18, y: 10.5))
+            p2.addLine(to: CGPoint(x: 19.2, y: 10.5))
+            ctx.stroke(p2, with: .foreground, style: stroke)
+
+        default:
+            break
         }
     }
 }
@@ -456,6 +647,8 @@ extension Label where Title == Text, Icon == StrideIcon {
         ("chevronR", .chevronRight), ("check", .check), ("pause", .pause),
         ("stop", .stop), ("lock", .lock), ("timer", .timer), ("flag", .flag), ("gear", .gear),
         ("person", .person), ("cloud", .cloud), ("export", .export),
+        ("warning", .warning), ("sparkles", .sparkles), ("link", .link), ("shoe", .shoe),
+        ("search", .search), ("filter", .filter), ("more", .more), ("watch", .watch),
     ]
     return LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 16) {
         ForEach(all, id: \.0) { name, icon in

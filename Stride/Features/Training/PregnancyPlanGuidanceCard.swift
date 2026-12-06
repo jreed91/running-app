@@ -51,8 +51,7 @@ struct PregnancyPlanGuidanceCard: View {
                     Label {
                         Text("When to stop and call your provider")
                     } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.destructive)
+                        StrideIcon(name: .warning, size: 17, color: .destructive)
                     }
                 }
                 .buttonStyle(.strideButton(.quiet, compact: true, fullWidth: false))
@@ -115,8 +114,7 @@ struct PregnancyRedFlagListView: View {
                     Label {
                         Text(flag.localizedText)
                     } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.destructive)
+                        StrideIcon(name: .warning, size: 17, color: .destructive)
                     }
                 }
             } footer: {

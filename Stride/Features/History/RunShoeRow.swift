@@ -44,9 +44,7 @@ struct RunShoeRow: View {
                 }
             } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "shoeprints.fill")
-                        .font(.dsSubhead.weight(.semibold))
-                        .foregroundStyle(.brand)
+                    StrideIcon(name: .shoe, size: 16, color: .brand, strokeWeight: 2)
                     Text("Shoes")
                         .font(.dsSubhead.weight(.semibold))
                         .foregroundStyle(.primary)

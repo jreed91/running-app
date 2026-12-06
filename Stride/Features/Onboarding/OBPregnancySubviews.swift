@@ -358,9 +358,7 @@ struct OBPregnancyReady: View {
                                 .foregroundStyle(.textSecondary)
                             ForEach(PregnancyRedFlag.allCases) { flag in
                                 HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .font(.dsCaption2)
-                                        .foregroundStyle(.destructive)
+                                    StrideIcon(name: .warning, size: 11, color: .destructive, strokeWeight: 2.2)
                                         .accessibilityHidden(true)
                                     Text(flag.localizedText)
                                         .font(.dsCaption)

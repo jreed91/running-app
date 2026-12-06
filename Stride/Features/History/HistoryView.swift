@@ -666,9 +666,7 @@ struct WorkoutRowView: View {
                             .font(.dsCaption)
                             .foregroundStyle(.textSecondary)
                         if workout.scheduledWorkout != nil {
-                            Image(systemName: "link")
-                                .font(.dsCaption2.weight(.semibold))
-                                .foregroundStyle(.brand)
+                            StrideIcon(name: .link, size: 11, color: .brand, strokeWeight: 2.2)
                         }
                     }
                 }
@@ -784,9 +782,7 @@ struct StrengthWorkoutRowView: View {
                             .font(.dsCaption)
                             .foregroundStyle(.textSecondary)
                         if workout.scheduledWorkout != nil {
-                            Image(systemName: "link")
-                                .font(.dsCaption2.weight(.semibold))
-                                .foregroundStyle(.brand)
+                            StrideIcon(name: .link, size: 11, color: .brand, strokeWeight: 2.2)
                         }
                         if isFromHealth {
                             StrideIcon(name: .heart, size: 11, color: .destructive, strokeWeight: 2)
