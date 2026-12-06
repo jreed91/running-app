@@ -120,39 +120,13 @@ extension RunSummaryView {
 
     // MARK: Route map
 
+    /// The route, drawn by its own view so it decodes the route once per change of the
+    /// stored route rather than on every redraw of this screen. This screen redraws for
+    /// each word of a streaming coach read, and each redraw decoded the whole GPS trace
+    /// (thousands of points of JSON) two or three times and rebuilt the map's polyline.
     var routeMap: some View {
-        Group {
-            if workout.routeCoordinates.isEmpty {
-                RoundedRectangle(cornerRadius: AppRadius.md)
-                    .fill(.surfaceSecondary)
-                    .frame(height: 180)
-                    .overlay {
-                        Label("No route data", systemImage: "map")
-                            .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(.textSecondary)
-                    }
-            } else {
-                // No label on the map: the run's type is already the title and the hero's
-                // eyebrow, and a third "Easy" on the route only crowded it.
-                // Pinch to zoom, but no panning: a one-finger drag that started on the map
-                // moved the map instead of scrolling the summary.
-                Map(interactionModes: [.zoom]) {
-                    MapPolyline(coordinates: workout.routeCoordinates.map(\.clCoordinate))
-                        .stroke(.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
-                    if let start = workout.routeCoordinates.first {
-                        Annotation("Start", coordinate: start.clCoordinate, anchor: .center) {
-                            StartPin(diameter: 18)
-                                .appShadow(.e2)
-                        }
-                        .annotationTitles(.hidden)
-                    }
-                }
-                // Muted, so the route reads first — the night map of the Route Loop.
-                .mapStyle(.standard(emphasis: .muted))
-                .frame(height: 180)
-                .clipShape(RoundedRectangle(cornerRadius: AppRadius.md))
-            }
-        }
+        RunRouteMap(routeData: workout.routeData)
+            .equatable()
     }
 
     // MARK: Vitals
@@ -259,6 +233,50 @@ extension RunSummaryView {
             .padding(.horizontal, AppSpacing.md)
             .padding(.vertical, AppSpacing.md)
             .strideCard(cornerRadius: AppRadius.md)
+        }
+    }
+}
+
+// MARK: - RunRouteMap
+
+/// The run screen's route map. Equatable on the stored route, so a redraw of the screen
+/// around it (a coach read streaming in, a chart selection) skips it entirely.
+struct RunRouteMap: View, Equatable {
+    let routeData: Data?
+
+    var body: some View {
+        let coordinates = (routeData?.decode([Coordinate].self) ?? []).map(\.clCoordinate)
+        Group {
+            if coordinates.isEmpty {
+                RoundedRectangle(cornerRadius: AppRadius.md)
+                    .fill(.surfaceSecondary)
+                    .frame(height: 180)
+                    .overlay {
+                        Label("No route data", systemImage: "map")
+                            .font(.dsCaption.weight(.semibold))
+                            .foregroundStyle(.textSecondary)
+                    }
+            } else {
+                // No label on the map: the run's type is already the title and the hero's
+                // eyebrow, and a third "Easy" on the route only crowded it.
+                // Pinch to zoom, but no panning: a one-finger drag that started on the map
+                // moved the map instead of scrolling the summary.
+                Map(interactionModes: [.zoom]) {
+                    MapPolyline(coordinates: coordinates)
+                        .stroke(.route, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    if let start = coordinates.first {
+                        Annotation("Start", coordinate: start, anchor: .center) {
+                            StartPin(diameter: 18)
+                                .appShadow(.e2)
+                        }
+                        .annotationTitles(.hidden)
+                    }
+                }
+                // Muted, so the route reads first — the night map of the Route Loop.
+                .mapStyle(.standard(emphasis: .muted))
+                .frame(height: 180)
+                .clipShape(RoundedRectangle(cornerRadius: AppRadius.md))
+            }
         }
     }
 }

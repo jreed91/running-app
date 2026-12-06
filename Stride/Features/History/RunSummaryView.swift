@@ -120,18 +120,26 @@ struct RunSummaryView: View {
         // Runs only: both coach requests read this as the runner's training history, and
         // the limit has to count runs for the "one more than the longest slice" promise
         // above to hold (N38).
-        _recentRuns = Query(RunWorkout.runsOnlyDescriptor(
+        //
+        // Without their routes, heart-rate samples and distance series: those are this
+        // screen's to draw for its own run only, and a plain fetch read all 51 runs' worth
+        // on the main thread before the screen could appear — and again after every save
+        // the screen makes (a backfill, the coach read's cache). The coach's prompts read
+        // splits and weather, which `light` keeps.
+        _recentRuns = Query(RunWorkout.light(RunWorkout.runsOnlyDescriptor(
             fetchLimit: Self.adaptationHistoryRunCount + 1
-        ))
+        )))
 
         let tempo = WorkoutType.tempo.rawValue
         let race = WorkoutType.race.rawValue
-        _qualityRuns = Query(
+        // Numbers only: `tempoInsights` reads distances, paces and dates, and this is
+        // every tempo and race run ever, which read every one of their routes.
+        _qualityRuns = Query(RunWorkout.summary(
             FetchDescriptor<RunWorkout>(
                 predicate: #Predicate { $0.workoutTypeRaw == tempo || $0.workoutTypeRaw == race },
                 sortBy: [SortDescriptor(\.date, order: .reverse)]
             )
-        )
+        ))
     }
 
     /// The plan day this run fulfilled. The relationship is the fast path; the id-matched
@@ -277,6 +285,13 @@ struct RunSummaryView: View {
             AppLogger.log("GPX export failed: \(error.localizedDescription)", label: "Share", level: .error)
             gpxExport.fail(error.localizedDescription)
         }
+    }
+
+    /// Whether the run has a route to export, without decoding it: the toolbar is built on
+    /// every redraw, and decoding the GPS trace to ask whether it is empty cost as much as
+    /// drawing it. An encoded empty route is `[]`, two bytes.
+    private var hasStoredRoute: Bool {
+        (workout.routeData?.count ?? 0) > 2
     }
 
     var recentHistory: [RunWorkout] {
@@ -485,7 +500,7 @@ struct RunSummaryView: View {
                         .accessibilityIdentifier("runSummary.shareCard")
                         // Only for runs that have a route — an indoor run has nothing to put in
                         // a GPX, so the option is absent rather than disabled and unexplained.
-                        if !workout.routeCoordinates.isEmpty {
+                        if hasStoredRoute {
                             Button {
                                 exportGPX()
                             } label: {

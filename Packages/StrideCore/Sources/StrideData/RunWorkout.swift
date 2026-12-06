@@ -353,6 +353,30 @@ extension RunWorkout {
         return descriptor
     }
 
+    /// Every stored column except the three blobs that grow with a run's length: the
+    /// route, the heart-rate samples and the distance series. A long run's three come to
+    /// hundreds of kilobytes; everything left (splits, laps, weather, the cached coach
+    /// read) is a few kilobytes at most.
+    ///
+    /// For bounded fetches whose readers want more than ``summaryProperties`` — the
+    /// coach's prompt reads splits, Home's heat card reads weather — but never draw a
+    /// route or bucket samples. A plain fetch of the newest 50 runs read all 50 routes and
+    /// sample series, on the main thread, on every open of a run. Reading one of the three
+    /// off a result still works: SwiftData faults that run's row in.
+    public static var lightProperties: [PartialKeyPath<RunWorkout>] {
+        summaryProperties + [
+            \.splitsData, \.lapsData, \.weatherData, \.cachedAIInsightData,
+            \.customWorkoutID, \.workoutTypeLegacy, \.workoutLocationLegacy,
+        ]
+    }
+
+    /// `descriptor` with only ``lightProperties`` loaded.
+    public static func light(_ descriptor: FetchDescriptor<RunWorkout>) -> FetchDescriptor<RunWorkout> {
+        var descriptor = descriptor
+        descriptor.propertiesToFetch = lightProperties
+        return descriptor
+    }
+
     /// Runs only, oldest first, numbers only: for the screens that chart every run.
     public static var allRunsSummaryDescriptor: FetchDescriptor<RunWorkout> {
         summary(runsOnlyDescriptor(sortBy: [SortDescriptor(\.date)]))
