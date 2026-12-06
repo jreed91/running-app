@@ -232,7 +232,7 @@ final class WorkoutSyncService {
 
         // After the HealthKit import, so a run whose Health copy is already here is skipped
         // rather than imported from iCloud first and filled in straight after.
-        await importRelayedRuns(source: source, force: false)
+        await importRelayedRuns(source: source)
 
         // Runs imported by this very pass are skipped: their route was just read, and a
         // Watch route that wasn't there a moment ago won't be now. The next pass gets them.
