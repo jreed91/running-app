@@ -34,7 +34,7 @@ struct RaceCourseCard: View {
                 if let errorMessage {
                     Text(verbatim: errorMessage)
                         .font(.dsCaption)
-                        .foregroundStyle(.destructive)
+                        .foregroundStyle(.destructiveText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

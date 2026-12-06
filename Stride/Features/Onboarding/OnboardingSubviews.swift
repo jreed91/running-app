@@ -1047,7 +1047,7 @@ struct OBPermissionRow: View {
                         }
                         Text("Allowed")
                             .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(Color.success)
+                            .foregroundStyle(Color.successText)
                     }
                     .frame(height: 28)
                 } else {

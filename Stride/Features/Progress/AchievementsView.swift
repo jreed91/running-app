@@ -263,7 +263,7 @@ struct AchievementsView: View {
             if badge.isEarned {
                 Text("Earned")
                     .font(.dsCaption)
-                    .foregroundStyle(Color.success)
+                    .foregroundStyle(Color.successText)
             } else {
                 // `.secondary`: `.tertiary` is about 2.4:1 on a card and failed contrast.
                 Text("\(Int(badge.progress * 100))%")

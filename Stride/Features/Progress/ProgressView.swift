@@ -784,7 +784,7 @@ struct ProgressDashboardView: View {
                 if percent > 0 {
                     Text("+\(percent)%")
                         .font(.dsSubhead.weight(.bold)).monospacedDigit()
-                        .foregroundStyle(Color.success)
+                        .foregroundStyle(Color.successText)
                 } else if percent < 0 {
                     Text("\(percent)%")
                         .font(.dsSubhead.weight(.bold)).monospacedDigit()
@@ -892,7 +892,7 @@ struct ProgressDashboardView: View {
                         .font(.dsFootnote).foregroundStyle(.textSecondary)
                 } else if change < 0 {
                     Text("\(seconds)s per \(unit.distanceLabel) faster than earlier in this period")
-                        .font(.dsFootnote.weight(.semibold)).foregroundStyle(Color.success)
+                        .font(.dsFootnote.weight(.semibold)).foregroundStyle(Color.successText)
                 } else {
                     // Slower easy runs are not a warning: they're often the right call in a
                     // hot spell or a heavy week, so this stays neutral.
