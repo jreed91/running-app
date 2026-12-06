@@ -99,7 +99,7 @@ struct HealthKitImportView: View {
                             "\(imported) workout\(imported == 1 ? "" : "s") imported",
                             systemImage: "checkmark.circle.fill"
                         )
-                        .foregroundStyle(Color.success)
+                        .foregroundStyle(Color.successText)
                     }
 
                     if skipped > 0 {

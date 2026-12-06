@@ -158,7 +158,7 @@ struct PregnancyPlanSetupView: View {
         } footer: {
             if selectedDays.isEmpty {
                 Text("Select at least one run day.")
-                    .foregroundStyle(.destructive)
+                    .foregroundStyle(.destructiveText)
             } else {
                 Text("How often you run stays the same all the way through. It's the length of each run that comes down.")
             }

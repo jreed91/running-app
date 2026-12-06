@@ -356,7 +356,7 @@ struct TrainingBreakSheet: View {
             if let failure {
                 Text(verbatim: failure)
                     .font(.dsCaption)
-                    .foregroundStyle(.destructive)
+                    .foregroundStyle(.destructiveText)
             }
             Button {
                 confirm()

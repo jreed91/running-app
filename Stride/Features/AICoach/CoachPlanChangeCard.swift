@@ -62,7 +62,7 @@ struct CoachPlanChangeCard: View {
             case .applied:
                 Label("Your plan is updated", systemImage: "checkmark.circle.fill")
                     .font(.dsFootnote.weight(.semibold))
-                    .foregroundStyle(Color.success)
+                    .foregroundStyle(Color.successText)
             case .failed(let message):
                 Text(message)
                     .font(.dsFootnote)

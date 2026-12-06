@@ -304,7 +304,7 @@ struct RaceDayHubView: View {
         case .raceDay:
             Text("Today is the day")
                 .font(.dsTitle3)
-                .foregroundStyle(.success)
+                .foregroundStyle(.successText)
         case .finished(let days):
             Text(days == 1 ? "Raced yesterday" : "Raced \(days) days ago")
                 .font(.dsTitle3)

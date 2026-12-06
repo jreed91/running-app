@@ -259,15 +259,15 @@ struct RaceInsightsView: View {
                                 // m:ss, like Pace insights' "2:57 ahead of goal".
                                 Text("\(gap.durationString) behind goal")
                                     .font(.captionStrong)
-                                    .foregroundStyle(.destructive)
+                                    .foregroundStyle(.destructiveText)
                             } else if gap < 0 {
                                 Text("\((-gap).durationString) ahead of goal")
                                     .font(.captionStrong)
-                                    .foregroundStyle(.success)
+                                    .foregroundStyle(.successText)
                             } else {
                                 Text("On goal pace")
                                     .font(.captionStrong)
-                                    .foregroundStyle(.success)
+                                    .foregroundStyle(.successText)
                             }
                         }
                     }

@@ -50,7 +50,7 @@ struct RunPlaylistCard: View {
                 if let errorMessage {
                     Text(errorMessage)
                         .font(.dsFootnote)
-                        .foregroundStyle(.destructive)
+                        .foregroundStyle(.destructiveText)
                 }
             }
             .padding(AppSpacing.lg)
