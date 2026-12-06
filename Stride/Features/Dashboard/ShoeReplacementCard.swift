@@ -37,8 +37,8 @@ struct ShoeReplacementCard: View {
         let tone: Color = wear == .worn ? .destructive : .warning
         let total = totalMeters.distanceString(unit: unit)
         let limit = shoe.replacementDistanceMeters.distanceString(unit: unit)
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
+        return VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.mdPlus) {
                 ZStack {
                     Circle()
                         .fill(tone.opacity(0.15))

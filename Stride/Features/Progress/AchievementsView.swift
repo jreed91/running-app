@@ -133,7 +133,7 @@ struct AchievementsView: View {
             }
 
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                     Text("\(streak.current)")
                         .font(.metricS)
                         .monospacedDigit()

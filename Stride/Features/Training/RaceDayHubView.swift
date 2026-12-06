@@ -267,7 +267,7 @@ struct RaceDayHubView: View {
     // MARK: - Header
 
     private func header(_ racePlan: RaceDayPlan) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             Text(verbatim: racePlan.raceName)
                 .font(.dsTitle2)
                 .foregroundStyle(.primary)
@@ -323,7 +323,7 @@ struct RaceDayHubView: View {
     // MARK: - Goal ladder
 
     private func goalLadder(_ racePlan: RaceDayPlan) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("GOAL TIMES")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -380,7 +380,7 @@ private struct RaceGoalRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: AppSpacing.md) {
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                HStack(spacing: 6) {
+                HStack(spacing: AppSpacing.xsPlus) {
                     Text(verbatim: goal.tier.localizedName)
                         .font(.bodyStrong)
                     if achieved {
@@ -431,8 +431,8 @@ private struct RaceSplitsTable: View {
     var pacedForCourse = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 Text("SPLITS")
                     .strideEyebrow()
                 Text(verbatim: goal.tier.localizedName)
@@ -540,7 +540,7 @@ private struct RaceTaperCard: View {
     let unit: UnitPreference
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             // Above the card, as every other section header on the screen is.
             Text("THIS WEEK")
                 .strideEyebrow()
@@ -593,7 +593,7 @@ private struct RaceResultCard: View {
     let unit: UnitPreference
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             HStack(spacing: AppSpacing.md) {
                 ZStack {
                     Circle()

@@ -608,7 +608,7 @@ struct SettingsView: View {
                         .buttonStyle(.strideButton(.quiet, compact: true, fullWidth: false))
                 }
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                     settingsRow(icon: .lock, iconColor: .secondary, title: "Apple Account") {
                         EmptyView()
                     }
@@ -977,7 +977,7 @@ struct SettingsView: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    HStack(spacing: 14) {
+                    HStack(spacing: AppSpacing.mdPlus) {
                         settingsRowIcon(icon, color: iconColor)
                         Text(title).font(.bodyRegular)
                         Spacer(minLength: 0)
@@ -988,7 +988,7 @@ struct SettingsView: View {
                     }
                 }
             } else {
-                HStack(spacing: 14) {
+                HStack(spacing: AppSpacing.mdPlus) {
                     settingsRowIcon(icon, color: iconColor)
                     Text(title).font(.bodyRegular)
                         .lineLimit(1)

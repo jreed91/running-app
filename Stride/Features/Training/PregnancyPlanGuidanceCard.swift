@@ -27,7 +27,7 @@ struct PregnancyPlanGuidanceCard: View {
 
     var body: some View {
         if let guidance {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
                 header(guidance)
 
                 Text(guidance.headline)
@@ -89,7 +89,7 @@ struct PregnancyPlanGuidanceCard: View {
     }
 
     private func guidanceRow(icon: String, text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: AppSpacing.smPlus) {
             Image(systemName: icon)
                 .font(.dsFootnote)
                 .foregroundStyle(.brandText)

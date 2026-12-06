@@ -33,8 +33,8 @@ extension RunSummaryView {
     }
 
     private func coachSummaryContent(opensPage: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 SparkleShape()
                     .fill(Color.brand)
                     .frame(width: 11, height: 11)
@@ -63,7 +63,7 @@ extension RunSummaryView {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if aiInsight.apiReady, let first = aiInsight.actionItems.first {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                         Text("Next")
                             .font(.dsCaption.weight(.bold))
                             .foregroundStyle(Color.brandText)

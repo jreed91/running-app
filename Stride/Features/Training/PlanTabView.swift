@@ -774,7 +774,7 @@ private struct PlanOverviewCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.lg) {
             // Header row: race icon + title + goal
-            HStack(alignment: .top, spacing: 14) {
+            HStack(alignment: .top, spacing: AppSpacing.mdPlus) {
                 ZStack {
                     Circle()
                         .fill(Color.brand.opacity(0.12))
@@ -888,7 +888,7 @@ private struct PhaseProgressBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: AppSpacing.xsPlus) {
             // `GeometryReader` stays here deliberately (U7). The phase ticks are offsets and
             // could move to `visualEffect`, but the fill needs a measured width, so the reader
             // would remain either way — and the ticks have to be positioned in the same
@@ -1056,11 +1056,11 @@ private struct PlanWeekSummaryRow: View {
             Button {
                 withAnimation(AppAnimation.quick) { isExpanded.toggle() }
             } label: {
-                HStack(spacing: 14) {
+                HStack(spacing: AppSpacing.mdPlus) {
                     statusIcon
 
                     VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                        HStack(spacing: 6) {
+                        HStack(spacing: AppSpacing.xsPlus) {
                             Text("Week \(week.weekNumber)")
                                 .font(isCurrentWeek ? .bodyStrong : .bodyRegular)
                             Text("·")

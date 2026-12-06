@@ -18,7 +18,7 @@ struct SmartCoachCardsSection: View {
     private var supporting: ArraySlice<SmartCoachCard> { cards.dropFirst() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             // A plain eyebrow like every other section's. The bolt it carried also marked
             // Plan a Route a few cards down, so one glyph meant two things.
             Text("Coach Tips")
@@ -43,8 +43,8 @@ private struct PrimaryCoachCardView: View {
     @State private var showsWorking = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 14) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            HStack(alignment: .top, spacing: AppSpacing.mdPlus) {
                 CoachCardIcon(card: card, size: 44, glyph: 20)
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(verbatim: card.categoryLabel)

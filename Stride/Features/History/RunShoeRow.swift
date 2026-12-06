@@ -43,7 +43,7 @@ struct RunShoeRow: View {
                     }
                 }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     Image(systemName: "shoeprints.fill")
                         .font(.dsSubhead.weight(.semibold))
                         .foregroundStyle(.brand)

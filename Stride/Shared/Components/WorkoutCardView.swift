@@ -6,7 +6,7 @@ struct WorkoutCardView: View {
     @Environment(AppSettings.self) private var appSettings
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             typeIcon
 
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
@@ -24,7 +24,7 @@ struct WorkoutCardView: View {
                 }
 
                 if let dist = workout.targetDistanceMeters {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         Text(dist.distanceString(unit: appSettings.unitPreference))
                         if let range = workout.targetPaceRange {
                             Text("·")

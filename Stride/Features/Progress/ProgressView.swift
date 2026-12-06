@@ -754,7 +754,7 @@ struct ProgressDashboardView: View {
                             .font(.dsCaption)
                             .foregroundStyle(.textSecondary)
                     } else {
-                        VStack(spacing: 10) {
+                        VStack(spacing: AppSpacing.smPlus) {
                             ForEach(stats.lifts, id: \.exerciseName) { lift in
                                 strengthLiftRow(lift, unit: unit)
                             }
@@ -1330,7 +1330,7 @@ struct ProgressDashboardView: View {
     // MARK: - Period summary card
 
     private func emptyDataPlaceholder(_ message: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
             Text(message)
                 .font(.bodyRegular)

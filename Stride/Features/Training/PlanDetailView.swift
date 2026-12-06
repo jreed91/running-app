@@ -82,7 +82,7 @@ struct PlanSummaryCard: View {
     var body: some View {
         let summary = PlanSummaryService.summary(for: plan)
 
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
             HStack {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("SUMMARY")
@@ -97,7 +97,7 @@ struct PlanSummaryCard: View {
             }
 
             // Adherence
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                 HStack(alignment: .lastTextBaseline) {
                     Text("\(Int((summary.adherence * 100).rounded()))%")
                         .font(.dsTitle1.monospacedDigit())
@@ -113,7 +113,10 @@ struct PlanSummaryCard: View {
             Divider()
 
             // Totals grid
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
+            LazyVGrid(
+                columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())],
+                spacing: AppSpacing.mdPlus
+            ) {
                 SummaryStat(
                     value: summary.completedDistanceMeters.distanceString(unit: appSettings.unitPreference),
                     label: "Distance"
@@ -148,7 +151,7 @@ struct PlanSummaryCard: View {
             if !summary.typeBreakdown.isEmpty {
                 Divider()
 
-                VStack(spacing: 10) {
+                VStack(spacing: AppSpacing.smPlus) {
                     ForEach(summary.typeBreakdown) { stat in
                         TypeBreakdownRow(stat: stat)
                     }
@@ -308,6 +311,6 @@ struct ScheduledWorkoutRow: View {
             StrideIcon(name: .chevronRight, size: 10, color: Color.secondary.opacity(0.5), strokeWeight: 2)
                 .padding(.trailing)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, AppSpacing.smPlus)
     }
 }

@@ -23,7 +23,7 @@ struct OBSpecializedPlanCard: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: 14) {
+            HStack(spacing: AppSpacing.mdPlus) {
                 ZStack {
                     Circle().fill(Color.brand.opacity(0.15)).frame(width: 48, height: 48)
                     StrideIcon(name: .heart, size: 22, color: .brand, strokeWeight: 2.2)
@@ -65,8 +65,8 @@ struct OBDueDateCard: View {
     let minimumDate: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .calendar, size: 18, color: .brand)
                 Text("DUE DATE")
                     .strideEyebrow()
@@ -109,8 +109,8 @@ struct OBPregnancyHealthCheckCard: View {
     @State private var showRelative = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .heart, size: 18, color: .brand)
                 Text("HEALTH CHECK")
                     .strideEyebrow()
@@ -191,7 +191,7 @@ struct OBPregnancyHealthCheckCard: View {
             .foregroundStyle(.primary)
 
             if isExpanded.wrappedValue {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                     ForEach(items) { item in
                         HStack(alignment: .top, spacing: AppSpacing.sm) {
                             Text("•").font(.dsCaption).foregroundStyle(.textSecondary)
@@ -225,8 +225,8 @@ struct OBPrePregnancyRunningCard: View {
     var onEditMinutes: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .timer, size: 18, color: .brand)
                 Text("BEFORE PREGNANCY")
                     .strideEyebrow()
@@ -294,7 +294,7 @@ struct OBPregnancyReady: View {
 
             VStack(spacing: 0) {
                 Spacer().frame(height: 54)
-                HStack(spacing: 14) {
+                HStack(spacing: AppSpacing.mdPlus) {
                     OBBackButton(
                         identifier: "onboarding.back.\(progressTotal)",
                         isDisabled: isCreatingPlan,
@@ -352,7 +352,7 @@ struct OBPregnancyReady: View {
 
                         // A card like the one above. The warning is in each row's glyph, as on
                         // the plan's own red-flag list, not in a red ground or a red eyebrow.
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                             Text("STOP AND CALL YOUR PROVIDER")
                                 .strideEyebrow()
                                 .foregroundStyle(.textSecondary)
@@ -395,7 +395,7 @@ struct OBPregnancyReady: View {
                 if isCreatingPlan {
                     ProgressView().tint(.onFill)
                 } else {
-                    HStack(spacing: 10) {
+                    HStack(spacing: AppSpacing.smPlus) {
                         Text("Start my plan")
                         StrideIcon(name: .chevronRight, size: 15, color: .onFill, strokeWeight: 2.6)
                     }
@@ -418,7 +418,7 @@ private struct OBPregnancyStat: View {
     let value: String
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: AppSpacing.xsPlus) {
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.secondary)

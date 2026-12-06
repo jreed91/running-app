@@ -225,7 +225,7 @@ struct TrainingBreakSheet: View {
     // MARK: Sections
 
     private var reasonSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("What's going on?")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -239,7 +239,7 @@ struct TrainingBreakSheet: View {
     }
 
     private var modeSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("What should the plan do?")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -295,7 +295,7 @@ struct TrainingBreakSheet: View {
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 if !onBreak.isEmpty {
                     Text(verbatim: TrainingBreakText.breakHeading(reason: reason))
                         .font(.bodyStrong)

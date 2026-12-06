@@ -19,7 +19,7 @@ struct DayOfWeekPicker: View {
 
     var body: some View {
         let weekStart = Date().startOfWeek
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             ForEach(0..<7) { index in
                 DayToggleButton(
                     // Seven three-letter names don't fit across an iPhone at accessibility

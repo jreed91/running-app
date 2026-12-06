@@ -8,7 +8,7 @@ struct MissedWorkoutsRecoveryCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
             header
             Divider().opacity(0.5)
             actionButtons
@@ -31,7 +31,7 @@ struct MissedWorkoutsRecoveryCard: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 Circle()
                     .fill(Color.warning.opacity(0.15))

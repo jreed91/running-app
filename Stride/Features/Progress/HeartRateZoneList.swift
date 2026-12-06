@@ -32,7 +32,7 @@ struct HeartRateZoneList: View {
         let share = total > 0 ? slice.seconds / total : 0
         let percent = Int((share * 100).rounded())
         return VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 Circle().fill(slice.zone.color).frame(width: 9, height: 9)
                 Text(slice.zone.displayTitle).font(.dsCaption)
                 Spacer()

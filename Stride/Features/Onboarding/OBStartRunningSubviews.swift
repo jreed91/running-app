@@ -17,7 +17,7 @@ struct OBStartRunningPlanCard: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: 14) {
+            HStack(spacing: AppSpacing.mdPlus) {
                 ZStack {
                     Circle().fill(Color.brand.opacity(0.15)).frame(width: 48, height: 48)
                     StrideIcon(name: .walk, size: 22, color: .brand, strokeWeight: 2.2)
@@ -59,7 +59,7 @@ struct OBStartingPointPicker: View {
     @Binding var selection: StartRunningProgram.StartingPoint
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: AppSpacing.smPlus) {
             ForEach(StartRunningProgram.StartingPoint.allCases) { point in
                 row(point)
             }
@@ -93,7 +93,7 @@ struct OBStartingPointPicker: View {
                 Spacer()
                 OBRadio(isSelected: isSelected, color: .brand)
             }
-            .padding(14)
+            .padding(AppSpacing.mdPlus)
             .strideCard(cornerRadius: AppRadius.md)
             .overlay(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
                 .strokeBorder(isSelected ? Color.brand : Color.clear, lineWidth: 2))
@@ -113,8 +113,8 @@ struct OBStartRunningSwitchHint: View {
     let onSwitch: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .walk, size: 18, color: .brand, strokeWeight: 2.0)
                 Text("Can't run for 20 minutes yet?")
                     .font(.dsSubhead.weight(.semibold))
@@ -161,7 +161,7 @@ struct OBStartRunningReady: View {
 
             VStack(spacing: 0) {
                 Spacer().frame(height: 54)
-                HStack(spacing: 14) {
+                HStack(spacing: AppSpacing.mdPlus) {
                     OBBackButton(
                         identifier: "onboarding.back.\(progressTotal)",
                         isDisabled: isCreatingPlan,
@@ -202,7 +202,7 @@ struct OBStartRunningReady: View {
                         .padding(AppSpacing.lg)
                         .heroCard()
 
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                             Text("WEEK 1")
                                 .strideEyebrow()
                                 .foregroundStyle(.textSecondary)
@@ -254,7 +254,7 @@ struct OBStartRunningReady: View {
                 if isCreatingPlan {
                     ProgressView().tint(.onFill)
                 } else {
-                    HStack(spacing: 10) {
+                    HStack(spacing: AppSpacing.smPlus) {
                         Text("Start my plan")
                         StrideIcon(name: .chevronRight, size: 15, color: .onFill, strokeWeight: 2.6)
                     }
@@ -277,7 +277,7 @@ private struct OBStartRunningStat: View {
     let value: String
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: AppSpacing.xsPlus) {
             Text(label)
                 .strideEyebrow()
                 .foregroundStyle(.secondary)

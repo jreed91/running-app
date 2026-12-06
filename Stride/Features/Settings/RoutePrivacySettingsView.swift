@@ -52,7 +52,7 @@ struct RoutePrivacySettingsView: View {
     // MARK: - Start and finish
 
     private var endsCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("Start and finish")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -92,7 +92,7 @@ struct RoutePrivacySettingsView: View {
     // MARK: - Private places
 
     private var placesCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("Private places")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)

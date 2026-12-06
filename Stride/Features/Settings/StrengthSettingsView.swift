@@ -36,7 +36,7 @@ struct StrengthSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                     Text("Equipment")
                         .strideEyebrow()
                         .foregroundStyle(.textSecondary)
@@ -88,7 +88,7 @@ struct StrengthSettingsView: View {
     /// Sessions a week and minutes a session. "Automatic" is the plan's own rule, which is
     /// what every runner had before these existed.
     private var amountCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("How much")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -137,7 +137,7 @@ struct StrengthSettingsView: View {
 
     /// Standing swaps made with "Every session" on the session screen.
     private var replacementsCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("Always swapped")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -171,7 +171,7 @@ struct StrengthSettingsView: View {
     /// Exercises taken out with "Don't suggest again" on the session screen. Putting one
     /// back makes it eligible again from the next Save.
     private var excludedCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("Never suggested")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)

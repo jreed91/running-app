@@ -14,7 +14,7 @@ extension RunSummaryView {
             Spacer()
         }
         .padding(.horizontal, AppSpacing.xs)
-        .padding(.top, 10)
+        .padding(.top, AppSpacing.smPlus)
     }
 
     /// The coach's tone words as status colours. Zone colours stay data (Route Loop rule 6),

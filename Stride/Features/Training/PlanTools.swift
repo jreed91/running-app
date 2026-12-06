@@ -169,17 +169,17 @@ struct SmartAdaptProgressPanel: View {
                     .foregroundStyle(.textSecondary)
 
                 if !progress.streamingSummaries.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                         Text("Live summary")
                             .font(.captionStrong)
                             .foregroundStyle(.primary)
 
                         ForEach(progress.streamingSummaries, id: \.self) { summary in
-                            HStack(alignment: .top, spacing: 6) {
+                            HStack(alignment: .top, spacing: AppSpacing.xsPlus) {
                                 Circle()
                                     .fill(Color.brand)
                                     .frame(width: 5, height: 5)
-                                    .padding(.top, 6)
+                                    .padding(.top, AppSpacing.xsPlus)
                                 Text(summary)
                                     .font(.dsCaption)
                                     .foregroundStyle(.textSecondary)
