@@ -153,11 +153,12 @@ private struct HistoryMonthHero: View {
 
     init(now: Date = Date(), calendar: Calendar = .current) {
         let start = calendar.dateInterval(of: .month, for: now)?.start ?? now
-        _monthRuns = Query(
-            filter: #Predicate<RunWorkout> { $0.date >= start },
-            sort: \.date,
-            order: .reverse
-        )
+        // Numbers only: three totals, where a plain fetch read every route and sample
+        // series of the month.
+        _monthRuns = Query(RunWorkout.summary(FetchDescriptor<RunWorkout>(
+            predicate: #Predicate<RunWorkout> { $0.date >= start },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )))
     }
 
     private var runs: [RunWorkout] { monthRuns.runsOnly }
