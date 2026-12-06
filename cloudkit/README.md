@@ -67,6 +67,11 @@ doesn't check it. Each training group is a custom zone (`TrainingGroup-<UUID>`) 
 owner's private database, shared with a zone-wide `CKShare`; members reach it through the
 shared database. Reads use zone changes, not queries, so no field needs `QUERYABLE`.
 
+`WatchRun` is also written by hand: the Watch app's `WatchRunRelayUploader` puts each run
+it records into a `WatchRuns` zone in the runner's private database (asset `payload`, the
+encoded `WatchRunRelay`), so the phone gets it without being near the Watch. The phone
+reads the zone with zone changes and deletes each record once the run is stored.
+
 The first time a group is created against Development, CloudKit adds the system
 `cloudkit.share` record type there. Export the Development schema after that and add its
 `cloudkit.share` block to this file, or the next import is refused for missing it.

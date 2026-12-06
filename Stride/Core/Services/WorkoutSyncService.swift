@@ -22,6 +22,12 @@ final class WorkoutSyncService {
     private let notificationService: NotificationService
     private let weatherService: WeatherService
     private let context: ModelContext
+    /// Runs the Watch uploaded to iCloud for when the phone isn't nearby (``WatchRunRelay``).
+    private let relaySource: any WatchRunRelaySource
+    /// When iCloud was last asked for Watch runs, so foregrounds and HealthKit wakes in
+    /// quick succession don't each make a round trip.
+    private var lastRelayFetch: Date?
+    static let minimumRelayFetchInterval: TimeInterval = 30
     private var isObserving = false
     /// Idle, or a pass running with at most one follow-up queued (M1). See `SyncPassQueue`.
     private var syncQueue: SyncPassQueue = .idle
@@ -50,12 +56,14 @@ final class WorkoutSyncService {
         healthKitRepository: HealthKitRepositoryProtocol,
         notificationService: NotificationService,
         weatherService: WeatherService,
-        context: ModelContext
+        context: ModelContext,
+        relaySource: any WatchRunRelaySource = OfflineWatchRunRelaySource()
     ) {
         self.healthKitRepository = healthKitRepository
         self.notificationService = notificationService
         self.weatherService = weatherService
         self.context = context
+        self.relaySource = relaySource
     }
 
     // MARK: Public API
@@ -150,13 +158,22 @@ final class WorkoutSyncService {
 
     private func runSyncPass(source: String, lookbackDays: Int? = nil) async {
         let existingIDs: Set<String>
+        let hasHistory: Bool
         do {
             // Ids only (P3): every pass compares against every stored workout, and a full
             // fetch would read each one's route and samples to do it.
             let stored = try context.fetch(RunWorkout.identityDescriptor)
             let tombstoned = try context.fetch(FetchDescriptor<DeletedWorkout>())
-            existingIDs = Set(stored.compactMap(\.healthKitWorkoutID))
-                .union(tombstoned.map(\.healthKitWorkoutID))
+            let storedIDs = Set(stored.compactMap(\.healthKitWorkoutID))
+            let tombstonedIDs = Set(tombstoned.map(\.healthKitWorkoutID))
+            hasHistory = !storedIDs.isEmpty || !tombstonedIDs.isEmpty
+            // Runs that came from the Watch through iCloud are let through once more, so
+            // their Health copy can fill them in (`fillInRelayedRuns`).
+            var ledger = WatchRunRelayLedger.load()
+            ledger.prune(now: Date(), keeping: storedIDs)
+            ledger.save()
+            existingIDs = storedIDs.union(tombstonedIDs)
+                .subtracting(ledger.awaitingHealthCopy(stored: storedIDs, tombstoned: tombstonedIDs))
         } catch {
             AppLogger.log(
                 "Failed to fetch existing workouts before HealthKit sync (\(source)): \(error.localizedDescription)",
@@ -170,7 +187,7 @@ final class WorkoutSyncService {
         // to recover runs that may not have synced to CloudKit before the app was removed.
         // For normal syncs (store already has data) keep the window short for performance,
         // unless the caller asked for a wider one.
-        let window = existingIDs.isEmpty
+        let window = !hasHistory
             ? Self.freshInstallLookbackDays
             : max(Self.defaultLookbackDays, lookbackDays ?? 0)
         let cutoff = Calendar.current.date(byAdding: .day, value: -window, to: Date()) ?? Date()
@@ -204,74 +221,18 @@ final class WorkoutSyncService {
             return
         }
 
+        newWorkouts = fillInRelayedRuns(newWorkouts, source: source)
         newWorkouts = relinkOwnExports(newWorkouts, source: source)
 
         if newWorkouts.isEmpty {
             AppLogger.log("No new HealthKit running workouts found during \(source) sync.", label: "HealthKit", level: .debug)
         } else {
-            for workout in newWorkouts {
-                context.insert(workout)
-            }
-            ShoeAssignment.assignDefaultShoe(to: newWorkouts, in: context)
-            nameCustomWorkoutRuns(newWorkouts)
-            linkToScheduledWorkouts(newWorkouts)
-            do {
-                try context.save()
-            } catch {
-                AppLogger.log(
-                    "Failed to save imported HealthKit workouts (\(source)): \(error.localizedDescription)",
-                    label: "HealthKit",
-                    level: .error
-                )
-            }
-
-            // The evening streak nudge is otherwise only re-armed by the foreground
-            // refresh, which needs a scene. A run recorded on the Watch or in another app
-            // arrives here with the app in the background and no scene connected, and the
-            // 18:00 banner would tell the runner they have not run today straight after
-            // they did.
-            if !newWorkouts.runsOnly.isEmpty {
-                await onRunsImported?()
-            }
-
-            if Self.shouldBatchSyncNotifications(count: newWorkouts.count) {
-                // A large import (fresh-install 90-day recovery) fired one banner per
-                // recovered run — 50+ simultaneous notifications. Send one summary
-                // instead, and skip the auto-review sheet: surfacing one arbitrary
-                // weeks-old run for review makes no sense for a bulk recovery (M5).
-                try? await notificationService.notifyRunBatchSynced(count: newWorkouts.count)
-            } else {
-                let unit = AppSettings.syncedUnitPreference()
-                for workout in newWorkouts {
-                    try? await notificationService.notifyNewRunSynced(workout, unit: unit)
-                }
-                if let first = newWorkouts.first {
-                    UserDefaults.standard.set(
-                        first.id.uuidString,
-                        forKey: NotificationService.pendingReviewWorkoutIDKey
-                    )
-                }
-                onWorkoutsSynced?(newWorkouts)
-            }
-
-            // Weather comes last (P2.6). It is a WeatherKit round trip per run, and a
-            // background wake has a short budget: with weather first, a slow fetch held
-            // the "Run synced" banner back or lost it when the app was suspended. The
-            // runs are already saved and the review sheet holds the live model, so the
-            // weather shows up there when it lands; the review snapshot is rewritten
-            // so a tap that restores from it gets the weather too.
-            for workout in newWorkouts {
-                if let coordinate = workout.routeCoordinates.first {
-                    await attachWeather(to: workout, coordinate: coordinate)
-                    notificationService.refreshReviewSnapshot(for: workout)
-                }
-            }
-            AppLogger.log(
-                "Imported \(newWorkouts.count) HealthKit running workout(s) during \(source) sync.",
-                label: "HealthKit",
-                level: .info
-            )
+            await insertImportedRuns(newWorkouts, source: source)
         }
+
+        // After the HealthKit import, so a run whose Health copy is already here is skipped
+        // rather than imported from iCloud first and filled in straight after.
+        await importRelayedRuns(source: source, force: false)
 
         // Runs imported by this very pass are skipped: their route was just read, and a
         // Watch route that wasn't there a moment ago won't be now. The next pass gets them.
@@ -283,6 +244,254 @@ final class WorkoutSyncService {
         await syncWalkingWorkouts(source: source, lookbackCutoff: cutoff, existingIDs: existingIDs)
         await syncCrossTrainingWorkouts(source: source, lookbackCutoff: cutoff, existingIDs: existingIDs)
         await syncStrengthWorkouts(source: source, lookbackCutoff: cutoff)
+    }
+
+    /// Inserts newly imported runs and does everything that follows an import: shoe, plan
+    /// link, save, notifications, the review sheet and weather. Shared by the HealthKit
+    /// pass and the Watch's iCloud relay. Returns whether the save succeeded.
+    @discardableResult
+    private func insertImportedRuns(_ newWorkouts: [RunWorkout], source: String) async -> Bool {
+        var saved = true
+        for workout in newWorkouts {
+            context.insert(workout)
+        }
+        ShoeAssignment.assignDefaultShoe(to: newWorkouts, in: context)
+        nameCustomWorkoutRuns(newWorkouts)
+        linkToScheduledWorkouts(newWorkouts)
+        do {
+            try context.save()
+        } catch {
+            saved = false
+            AppLogger.log(
+                "Failed to save imported HealthKit workouts (\(source)): \(error.localizedDescription)",
+                label: "HealthKit",
+                level: .error
+            )
+        }
+
+        // The evening streak nudge is otherwise only re-armed by the foreground
+        // refresh, which needs a scene. A run recorded on the Watch or in another app
+        // arrives here with the app in the background and no scene connected, and the
+        // 18:00 banner would tell the runner they have not run today straight after
+        // they did.
+        if !newWorkouts.runsOnly.isEmpty {
+            await onRunsImported?()
+        }
+
+        if Self.shouldBatchSyncNotifications(count: newWorkouts.count) {
+            // A large import (fresh-install 90-day recovery) fired one banner per
+            // recovered run — 50+ simultaneous notifications. Send one summary
+            // instead, and skip the auto-review sheet: surfacing one arbitrary
+            // weeks-old run for review makes no sense for a bulk recovery (M5).
+            try? await notificationService.notifyRunBatchSynced(count: newWorkouts.count)
+        } else {
+            let unit = AppSettings.syncedUnitPreference()
+            for workout in newWorkouts {
+                try? await notificationService.notifyNewRunSynced(workout, unit: unit)
+            }
+            if let first = newWorkouts.first {
+                UserDefaults.standard.set(
+                    first.id.uuidString,
+                    forKey: NotificationService.pendingReviewWorkoutIDKey
+                )
+            }
+            onWorkoutsSynced?(newWorkouts)
+        }
+
+        // Weather comes last (P2.6). It is a WeatherKit round trip per run, and a
+        // background wake has a short budget: with weather first, a slow fetch held
+        // the "Run synced" banner back or lost it when the app was suspended. The
+        // runs are already saved and the review sheet holds the live model, so the
+        // weather shows up there when it lands; the review snapshot is rewritten
+        // so a tap that restores from it gets the weather too.
+        for workout in newWorkouts {
+            if let coordinate = workout.routeCoordinates.first {
+                await attachWeather(to: workout, coordinate: coordinate)
+                notificationService.refreshReviewSnapshot(for: workout)
+            }
+        }
+        AppLogger.log(
+            "Imported \(newWorkouts.count) HealthKit running workout(s) during \(source) sync.",
+            label: "HealthKit",
+            level: .info
+        )
+        return saved
+    }
+
+    // MARK: - Watch runs through iCloud
+
+    /// Imports runs the Watch uploaded to iCloud (``WatchRunRelay``) without a HealthKit
+    /// pass: for the app coming to the front, which is when a runner who left the phone
+    /// behind looks for the run. Every sync pass does this too.
+    func importWatchRelays(source: String) async {
+        await importRelayedRuns(source: source)
+    }
+
+    /// Reads the Watch's runs from iCloud and imports any the store doesn't have yet.
+    ///
+    /// A run already stored (its Health copy got here first), or deleted by the runner, is
+    /// only cleared from iCloud. An imported one is noted in the ``WatchRunRelayLedger``,
+    /// so the HealthKit pass fills it in when the Health copy arrives instead of skipping
+    /// it as a duplicate.
+    private func importRelayedRuns(source: String) async {
+        let now = Date()
+        if let last = lastRelayFetch, now.timeIntervalSince(last) < Self.minimumRelayFetchInterval { return }
+        // Claimed before the first await, so a second caller in the meantime stands down
+        // rather than importing the same runs twice.
+        lastRelayFetch = now
+
+        let relays: [WatchRunRelay]
+        do {
+            relays = try await relaySource.fetchRelays()
+        } catch {
+            AppLogger.log(
+                "Could not read Watch runs from iCloud (\(source)): \(error.localizedDescription)",
+                label: "WatchRelay",
+                level: .warning
+            )
+            return
+        }
+        guard !relays.isEmpty else { return }
+
+        // Re-read after the await: a HealthKit pass may have stored some meanwhile.
+        guard let stored = try? context.fetch(RunWorkout.identityDescriptor),
+              let tombstoned = try? context.fetch(FetchDescriptor<DeletedWorkout>()) else { return }
+        let known = Set(stored.compactMap(\.healthKitWorkoutID)).union(tombstoned.map(\.healthKitWorkoutID))
+
+        let plan = Self.planRelayImport(relays, known: known)
+        let importContext = WorkoutImportContext.resolve(from: context)
+        let runs = plan.toImport.map { Self.makeRun(from: $0, context: importContext) }
+
+        var cleared = plan.alreadyKnown
+        if !runs.isEmpty, await insertImportedRuns(runs, source: "\(source)-watch-relay") {
+            var ledger = WatchRunRelayLedger.load()
+            for run in runs {
+                guard let id = run.healthKitWorkoutID else { continue }
+                ledger.add(id, at: now)
+                cleared.append(id)
+            }
+            ledger.save()
+        }
+        await relaySource.delete(healthKitWorkoutIDs: cleared)
+    }
+
+    /// Which relays to import, and which only to clear from iCloud: the store has them,
+    /// the runner deleted them, or they are too small to be a run (the same floor the
+    /// HealthKit import applies). Each run once, should iCloud hand one back twice.
+    static func planRelayImport(
+        _ relays: [WatchRunRelay],
+        known: Set<String>
+    ) -> (toImport: [WatchRunRelay], alreadyKnown: [String]) {
+        var toImport: [WatchRunRelay] = []
+        var alreadyKnown: [String] = []
+        var seen = Set<String>()
+        for relay in relays where seen.insert(relay.healthKitWorkoutID).inserted {
+            if known.contains(relay.healthKitWorkoutID)
+                || !HealthKitRepository.isImportableWorkout(
+                    distanceMeters: relay.distanceMeters, durationSeconds: relay.durationSeconds
+                ) {
+                alreadyKnown.append(relay.healthKitWorkoutID)
+            } else {
+                toImport.append(relay)
+            }
+        }
+        return (toImport, alreadyKnown)
+    }
+
+    /// The run a relay stands for, built the way the HealthKit import builds one, minus
+    /// what only Health has (cadence, elevation); the Health copy fills those in later.
+    static func makeRun(from relay: WatchRunRelay, context: WorkoutImportContext) -> RunWorkout {
+        let run = RunWorkout(
+            date: relay.startDate,
+            distanceMeters: relay.distanceMeters,
+            durationSeconds: relay.durationSeconds,
+            workoutType: HealthKitRepository.inferWorkoutType(
+                distanceMeters: relay.distanceMeters,
+                durationSeconds: relay.durationSeconds,
+                paces: context.paces
+            ),
+            workoutLocation: .outdoor
+        )
+        run.healthKitWorkoutID = relay.healthKitWorkoutID
+        run.namedSessionID = relay.sessionID
+        run.averageHeartRate = relay.averageHeartRate
+        run.maxHeartRate = relay.maxHeartRate
+        if !relay.heartRateSamples.isEmpty { run.heartRateSamples = relay.heartRateSamples }
+        if !relay.route.isEmpty { run.routeCoordinates = relay.route }
+        if !relay.distanceSeries.isEmpty { run.distanceSeries = relay.distanceSeries }
+        let splits = SplitBucketing.splits(
+            from: relay.distanceSeries,
+            splitLengthMeters: context.splitUnit.splitLengthMeters,
+            heartRateSamples: relay.heartRateSamples,
+            totalDurationSeconds: relay.durationSeconds
+        )
+        if !splits.isEmpty {
+            run.splits = splits
+            run.splitUnit = context.splitUnit
+        }
+        return run
+    }
+
+    /// Takes out of a HealthKit import the runs already stored from a Watch relay, and
+    /// fills the stored ones in from Health instead. Returns the rest, to insert.
+    ///
+    /// Checked against the store as it is now, not the pass's snapshot: a relay imported
+    /// while the HealthKit query was in flight is caught here too, rather than stored twice.
+    private func fillInRelayedRuns(_ imported: [RunWorkout], source: String) -> [RunWorkout] {
+        guard !imported.isEmpty,
+              let stored = try? context.fetch(RunWorkout.identityDescriptor) else { return imported }
+        let storedIDs = Set(stored.compactMap(\.healthKitWorkoutID))
+        var remaining: [RunWorkout] = []
+        var ledger = WatchRunRelayLedger.load()
+        var filled = 0
+        for health in imported {
+            guard let hkID = health.healthKitWorkoutID, storedIDs.contains(hkID) else {
+                remaining.append(health)
+                continue
+            }
+            let descriptor = FetchDescriptor<RunWorkout>(predicate: #Predicate { $0.healthKitWorkoutID == hkID })
+            if let existing = try? context.fetch(descriptor).first {
+                Self.fillIn(existing, from: health)
+                filled += 1
+            }
+            ledger.remove(hkID)
+        }
+        guard filled > 0 else { return remaining }
+        ledger.save()
+        do {
+            try context.save()
+            AppLogger.log(
+                "Filled in \(filled) Watch run(s) from their Apple Health copy during \(source) sync.",
+                label: "WatchRelay",
+                level: .info
+            )
+        } catch {
+            AppLogger.log(
+                "Failed to save Watch runs filled in from Health (\(source)): \(error.localizedDescription)",
+                label: "WatchRelay",
+                level: .error
+            )
+        }
+        return remaining
+    }
+
+    /// Health's numbers over the relay's. What the runner set on the run (type, notes,
+    /// feel, shoe, plan link) and the weather stay as they are.
+    static func fillIn(_ run: RunWorkout, from health: RunWorkout) {
+        run.distanceMeters = health.distanceMeters
+        run.durationSeconds = health.durationSeconds
+        run.averagePaceSecondsPerKm = health.averagePaceSecondsPerKm
+        run.averageHeartRate = health.averageHeartRate ?? run.averageHeartRate
+        run.maxHeartRate = health.maxHeartRate ?? run.maxHeartRate
+        run.averageCadenceStepsPerMinute = health.averageCadenceStepsPerMinute ?? run.averageCadenceStepsPerMinute
+        run.elevationGainMeters = health.elevationGainMeters ?? run.elevationGainMeters
+        if !health.heartRateSamples.isEmpty { run.heartRateSamples = health.heartRateSamples }
+        if !health.routeCoordinates.isEmpty { run.routeCoordinates = health.routeCoordinates }
+        if !health.distanceSeries.isEmpty { run.distanceSeries = health.distanceSeries }
+        if !health.splits.isEmpty {
+            run.splits = health.splits
+            run.splitUnit = health.splitUnit
+        }
     }
 
     // MARK: - Late route backfill

@@ -420,10 +420,17 @@ struct ContentView: View {
         // The runner's week in their training groups rides along (no modifier of its own,
         // for the type-checker's sake): the same moments are when a friend would want it
         // current. It throttles itself, and costs nothing for a runner with no groups.
+        //
+        // So do runs the Watch sent through iCloud while the phone was away from it
+        // (`WatchRunRelay`): opening the app is when a runner who left the phone at home
+        // looks for the run. Throttled in the sync service.
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active || phase == .background else { return }
             WidgetRefreshService.refresh(context: context, appSettings: appSettings)
             Task { await FriendsWeekPublisher.publishIfDue(context: context, groups: container.trainingGroups) }
+            if phase == .active {
+                Task { await container.workoutSyncService.importWatchRelays(source: "foreground") }
+            }
         }
     }
 
