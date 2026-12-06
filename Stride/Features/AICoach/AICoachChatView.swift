@@ -198,9 +198,7 @@ struct AICoachChatView: View {
 
     private var composer: some View {
         HStack(spacing: AppSpacing.smPlus) {
-            Image(systemName: "sparkles")
-                .font(.dsSubhead.weight(.bold))
-                .foregroundStyle(.brand)
+            StrideIcon(name: .sparkles, size: 16, color: .brand, strokeWeight: 2.2)
 
             TextField("Ask your coach...", text: $draft, axis: .vertical)
                 .font(.dsSubhead)
@@ -374,9 +372,7 @@ struct AICoachChatView: View {
         // means progress or go.
         ZStack {
             Circle().fill(Color.brand.opacity(0.12))
-            Image(systemName: "sparkles")
-                .font(.system(size: size * 0.38, weight: .bold))
-                .foregroundStyle(.brandText)
+            StrideIcon(name: .sparkles, size: size * 0.42, color: .brandText, strokeWeight: 2.2)
         }
         .frame(width: size, height: size)
     }

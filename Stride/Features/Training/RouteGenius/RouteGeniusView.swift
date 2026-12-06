@@ -146,8 +146,7 @@ struct RouteGeniusView: View {
     private var addressSearchField: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             HStack {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.textSecondary)
+                StrideIcon(name: .search, size: 17, color: .textSecondary)
                     .accessibilityHidden(true)
                 TextField("Search address…", text: $viewModel.addressQuery)
                     .autocorrectionDisabled()
@@ -261,9 +260,7 @@ struct RouteGeniusView: View {
     private func errorCard(_ message: String) -> some View {
         // Status shows in the icon, not a tinted ground: a card like every other one.
         HStack(alignment: .top, spacing: AppSpacing.smPlus) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.dsSubhead)
-                .foregroundStyle(.warning)
+            StrideIcon(name: .warning, size: 15, color: .warning, strokeWeight: 2)
                 .accessibilityHidden(true)
             Text(message).font(.bodyRegular).foregroundStyle(.textSecondary)
         }

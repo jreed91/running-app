@@ -15,9 +15,7 @@ extension RunSummaryView {
             showAssociateSheet = true
         } label: {
             HStack(spacing: AppSpacing.smPlus) {
-                Image(systemName: "link")
-                    .font(.dsSubhead.weight(.semibold))
-                    .foregroundStyle(.brand)
+                StrideIcon(name: .link, size: 16, color: .brand, strokeWeight: 2)
                 Text("Link to a planned workout")
                     .font(.dsSubhead.weight(.semibold))
                     .foregroundStyle(.brandText)

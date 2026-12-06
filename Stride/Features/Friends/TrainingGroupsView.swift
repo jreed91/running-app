@@ -233,7 +233,7 @@ private struct TrainingGroupRow: View {
                 Menu {
                     Button(group.isOwner ? "End group" : "Leave group", role: .destructive, action: onLeave)
                 } label: {
-                    Image(systemName: "ellipsis")
+                    StrideIcon(name: .more, size: 20, color: .brand)
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }

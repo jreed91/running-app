@@ -128,10 +128,8 @@ struct SmartAdaptTile: View {
                     ProgressView()
                         .controlSize(.small)
                 } else {
-                    // No sparkles in StrideIconName.
-                    Image(systemName: "sparkles")
-                        .font(.dsCallout.weight(.semibold))
-                        .foregroundStyle(.brand)
+                    // The coach's glyph.
+                    StrideIcon(name: .sparkles, size: 17, color: .brand, strokeWeight: 2)
                 }
             }
         }

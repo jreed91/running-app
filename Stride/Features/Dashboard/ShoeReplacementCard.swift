@@ -43,12 +43,8 @@ struct ShoeReplacementCard: View {
                     Circle()
                         .fill(tone.opacity(0.15))
                         .frame(width: 48, height: 48)
-                    // No shoe in `StrideIconName`, so the SF Symbol, sized like the other tiles' glyphs.
-                    Image(systemName: "shoeprints.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(tone)
+                    // Sized like the other tiles' glyphs.
+                    StrideIcon(name: .shoe, size: 22, color: tone, strokeWeight: 2)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Group {
