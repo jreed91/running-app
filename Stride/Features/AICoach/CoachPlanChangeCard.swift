@@ -148,7 +148,10 @@ struct CoachPlanChangeCard: View {
             phase = .failed(String(localized: "There's no active plan to change.", comment: "Coach plan change card error"))
             return
         }
-        let history = (try? modelContext.fetch(RunWorkout.runsOnlyDescriptor(fetchLimit: Self.historyRunCount))) ?? []
+        // `light`: the plan change reads distances and dates, not routes or samples.
+        let history = (try? modelContext.fetch(
+            RunWorkout.light(RunWorkout.runsOnlyDescriptor(fetchLimit: Self.historyRunCount))
+        )) ?? []
 
         let session: ScheduledWorkout
         do {

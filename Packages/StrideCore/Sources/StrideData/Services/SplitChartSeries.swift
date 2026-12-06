@@ -107,13 +107,16 @@ public enum SplitChartSeries {
     public static func resolve(for workout: RunWorkout, unit: UnitPreference) -> Resolved {
         let stored = Resolved(splits: workout.splits, fraction: 1, unit: workout.splitUnit)
 
-        let series = workout.distanceSeries
-        guard !series.isEmpty else { return stored }
-
+        // The fraction first: it needs only the distance, and a run long enough for whole
+        // units (most of them) never reads its series. Decoding it first cost a few
+        // thousand readings, twice, on every open of a long run, for nothing.
         let fraction = bucketFraction(
             distanceMeters: workout.distanceMeters, unitLengthMeters: unit.splitLengthMeters
         )
         guard fraction < 1 else { return stored }
+
+        let series = workout.distanceSeries
+        guard !series.isEmpty else { return stored }
 
         let splits = SplitBucketing.splits(
             from: series,

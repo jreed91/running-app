@@ -86,16 +86,22 @@ public actor BestEffortsCache {
     /// The best efforts of every run in `keys` that has any, in the order given, after
     /// working out `adding` (the series of the runs ``missing`` named). Runs no longer
     /// in `keys` are dropped, so a deleted run's record goes with it.
+    ///
+    /// An input whose run is already worked out from a series of the same size is skipped:
+    /// the run screen hands over its own run's series on every open, in case a backfill
+    /// just added it, and working it out again rewrote the whole cache to disk each time.
     public func efforts(for keys: [Key], adding inputs: [Input]) -> [BestEfforts.RunEfforts] {
         loadIfNeeded()
-        for input in inputs {
+        var changed = false
+        for input in inputs where !isCurrent(input) {
             entries[input.id] = Entry(date: input.date, seriesSize: input.series.count, efforts: Self.work(input))
             computed += 1
+            changed = true
         }
         let wanted = Set(keys.map(\.id))
         let before = entries.count
         entries = entries.filter { wanted.contains($0.key) }
-        if !inputs.isEmpty || entries.count != before { save() }
+        if changed || entries.count != before { save() }
         return keys.compactMap { key in
             guard let entry = entries[key.id], entry.date == key.date, let efforts = entry.efforts else { return nil }
             return BestEfforts.RunEfforts(id: key.id, date: key.date, efforts: efforts)
@@ -107,12 +113,15 @@ public actor BestEffortsCache {
     /// The best efforts of every run in `inputs` that has any, in the order given.
     /// Works out a run again when its series changed size.
     public func efforts(for inputs: [Input]) -> [BestEfforts.RunEfforts] {
-        loadIfNeeded()
-        let stale = inputs.filter { input in
-            guard let entry = entries[input.id], entry.date == input.date else { return true }
-            return entry.seriesSize.map { $0 != input.series.count } ?? false
-        }
-        return efforts(for: inputs.map(\.key), adding: stale)
+        efforts(for: inputs.map(\.key), adding: inputs)
+    }
+
+    /// Whether `input`'s run is already worked out from this series: same date, and a
+    /// series of the same size. An entry read back from an older cache file with no size
+    /// is kept as it is, as it always was.
+    private func isCurrent(_ input: Input) -> Bool {
+        guard let entry = entries[input.id], entry.date == input.date else { return false }
+        return entry.seriesSize.map { $0 == input.series.count } ?? true
     }
 
     // MARK: Work

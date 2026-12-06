@@ -124,11 +124,14 @@ final class NotificationRefreshService {
     /// newest twenty runs, walks excluded, because "when and where does this person run"
     /// is a training question (N38).
     func refreshHeatAdvisory(plan: TrainingPlan?, preferences: NotificationPreferences) async {
+        // Numbers only: this runs on every foreground, and the advisory reads dates and
+        // one run's first route point. That run's route faults in on its own; the plain
+        // fetch read all twenty routes and sample series on the main thread each time.
         let recentRuns = (try? context.fetch(
-            RunWorkout.runsOnlyDescriptor(
+            RunWorkout.summary(RunWorkout.runsOnlyDescriptor(
                 sortBy: [SortDescriptor(\RunWorkout.date, order: .reverse)],
                 fetchLimit: 20
-            )
+            ))
         )) ?? []
 
         await heatAdvisoryService.refresh(

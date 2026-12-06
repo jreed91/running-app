@@ -186,12 +186,13 @@ struct MonthCalendarView: View {
         let end = interval.end
         let walkRaw = WorkoutType.walk.rawValue
         let crossTrainingRaw = WorkoutType.crossTraining.rawValue
-        let descriptor = FetchDescriptor<RunWorkout>(
+        // Numbers only: this marks days, and a plain fetch read the month's routes.
+        let descriptor = RunWorkout.summary(FetchDescriptor<RunWorkout>(
             predicate: #Predicate {
                 $0.date >= start && $0.date < end
                     && $0.workoutTypeRaw != walkRaw && $0.workoutTypeRaw != crossTrainingRaw
             }
-        )
+        ))
         let runs = (try? context.fetch(descriptor)) ?? []
         runDays = Set(runs.map { cal.startOfDay(for: $0.date) })
     }

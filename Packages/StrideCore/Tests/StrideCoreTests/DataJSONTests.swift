@@ -36,4 +36,14 @@ struct DataJSONTests {
         let result = Data.encoded([Double.nan], keeping: nil)
         #expect(result == nil)
     }
+
+    @Test("holdsJSONArrayElements agrees with decoding, without decoding")
+    func holdsJSONArrayElementsMatchesDecode() throws {
+        #expect(!Data.holdsJSONArrayElements(nil))
+        #expect(!Data.holdsJSONArrayElements(Data()))
+        #expect(!Data.holdsJSONArrayElements(try #require(Data.encoded([Double]()))))
+        #expect(!Data.holdsJSONArrayElements(try #require(Data.encoded([Coordinate]()))))
+        #expect(Data.holdsJSONArrayElements(try #require(Data.encoded([0.0]))))
+        #expect(Data.holdsJSONArrayElements(try #require(Data.encoded([Coordinate(latitude: 0, longitude: 0)]))))
+    }
 }

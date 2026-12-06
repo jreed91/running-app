@@ -18,7 +18,6 @@ struct RaceInsightsView: View {
 
     @Environment(AppSettings.self) private var appSettings
 
-    @State private var selectedPredictionDate: Date? = nil
     @State private var appeared = false
 
     init() {
@@ -85,14 +84,6 @@ struct RaceInsightsView: View {
 
     // MARK: - Prediction points
 
-    private struct PacePredictionPoint: Identifiable {
-        /// The week's start. Stable across recomputes, so the selected point's id still
-        /// matches the one drawn (a fresh `UUID()` per compute never did).
-        var id: Date { date }
-        let date: Date
-        let predictedPaceSecondsPerKm: Double
-    }
-
     /// One point per week, the week's fastest prediction (Impeccable audit F1). One point
     /// per run zigzagged by minutes per mile, because an easy run predicts a slow race and
     /// an interval session a fast one, and the trend chip was fitted to that zigzag.
@@ -112,11 +103,13 @@ struct RaceInsightsView: View {
     }
 
     /// `color` fills the dot; `textColor` is the darker shade for the word beside it.
-    private var paceTrend: (label: String, color: Color, textColor: Color) {
-        guard pacePredictionPoints.count >= 3 else {
+    private typealias PaceTrend = (label: String, color: Color, textColor: Color)
+
+    private func paceTrend(_ points: [PacePredictionPoint]) -> PaceTrend {
+        guard points.count >= 3 else {
             return ("Not enough data", .secondary, .textSecondary)
         }
-        let rawPoints = pacePredictionPoints.map {
+        let rawPoints = points.map {
             (x: $0.date.timeIntervalSinceReferenceDate, y: $0.predictedPaceSecondsPerKm)
         }
         guard let slopePerSecond = PaceCalculatorService.linearRegressionSlope(rawPoints) else {
@@ -199,12 +192,15 @@ struct RaceInsightsView: View {
     // MARK: - Body
 
     var body: some View {
+        // Worked out once per pass: the hero's trend and the chart both read it, and it
+        // runs a prediction for every run of the year.
+        let points = pacePredictionPoints
         ScrollView {
             VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                raceFitnessHeroCard
+                raceFitnessHeroCard(trend: paceTrend(points))
                     .strideEntrance(appeared)
 
-                predictedRacePaceChart
+                predictedRacePaceChart(points)
                     .strideEntrance(appeared, delay: AppAnimation.stagger)
 
                 trainingZonesCard
@@ -225,8 +221,7 @@ struct RaceInsightsView: View {
 
     // MARK: - Card 1: Race Fitness Hero
 
-    private var raceFitnessHeroCard: some View {
-        let trend = paceTrend
+    private func raceFitnessHeroCard(trend: PaceTrend) -> some View {
         let raceName = raceDisplayName
         let goalTime = goalFinishSeconds
         let gap = goalGapSeconds
@@ -296,86 +291,18 @@ struct RaceInsightsView: View {
 
     // MARK: - Card 2: Predicted Race Pace Chart
 
-    private var predictedRacePaceChart: some View {
+    /// The chart is its own view, `PredictedPaceChart`, holding its own selection: a drag
+    /// across it used to re-run this whole screen's body on every touch, and each pass
+    /// worked out the year's predictions again once per drawn point (to find the selected
+    /// one) and the performance snapshot twice.
+    private func predictedRacePaceChart(_ points: [PacePredictionPoint]) -> some View {
         chartCard("PREDICTED RACE PACE") {
-            if pacePredictionPoints.isEmpty {
+            if points.isEmpty {
                 emptyDataPlaceholder("Log at least 2 runs of 1.5 km+ to see a prediction.")
             } else {
-                VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    Chart {
-                        ForEach(pacePredictionPoints) { point in
-                            LineMark(
-                                x: .value("Date", point.date),
-                                y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
-                            )
-                            .foregroundStyle(.route)
-                            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                            .interpolationMethod(.catmullRom)
-                            PointMark(
-                                x: .value("Date", point.date),
-                                y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
-                            )
-                            .foregroundStyle(Color.brand)
-                            .symbolSize(
-                                selectedPredictionDate.flatMap { closestPredictionPoint(to: $0) }?.id == point.id ? 80 : 36
-                            )
-                        }
-                        if let selected = selectedPredictionDate,
-                           let point = closestPredictionPoint(to: selected) {
-                            selectionRule(x: .value("Date", point.date)) {
-                                StrideTooltip {
-                                    VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                                        Text("Week of \(point.date.formatted(.dateTime.month(.abbreviated).day()))")
-                                            .font(.dsCaption2).foregroundStyle(.textSecondary)
-                                        Text(point.predictedPaceSecondsPerKm.paceString(unit: appSettings.unitPreference))
-                                            .font(.dsCaption).bold()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .frame(height: 140)
-                    // Reversed so a faster pace sits higher and the line climbs as fitness grows.
-                    .chartYScale(domain: .automatic(includesZero: false, reversed: true))
-                    .chartYAxis {
-                        AxisMarks { value in
-                            AxisValueLabel {
-                                if let secs = value.as(Double.self) {
-                                    Text(secs.paceString(unit: appSettings.unitPreference)
-                                        .replacingOccurrences(of: " \(appSettings.unitPreference.paceLabel)", with: ""))
-                                }
-                            }
-                        }
-                    }
-                    .chartXAxis {
-                        AxisMarks(values: .stride(by: .month)) {
-                            AxisValueLabel(format: .dateTime.month(.abbreviated))
-                        }
-                    }
-                    .chartXSelection(value: $selectedPredictionDate)
-                    .chartAccessibility("Predicted race pace chart", predictedPaceSeries)
-                    Text("Your fastest prediction each week, so easy runs don't pull the line down.")
-                        .font(.dsCaption)
-                        .foregroundStyle(.textSecondary)
-                }
+                PredictedPaceChart(points: points, unit: appSettings.unitPreference)
             }
         }
-    }
-
-    /// The prediction series' accessible form (N18); built here rather than inline so the
-    /// chart body stays one expression. A `Series` rather than a finished summary string,
-    /// so the chart is playable as an Audio Graph too (U10).
-    private var predictedPaceSeries: ChartAccessibility.Series {
-        let unit = appSettings.unitPreference
-        return ChartAccessibility.Series(
-            points: pacePredictionPoints.map {
-                ChartAccessibility.Point(
-                    label: $0.date.formatted(.dateTime.month(.abbreviated).day()),
-                    value: $0.predictedPaceSecondsPerKm
-                )
-            },
-            valueAxisLabel: String(localized: "Predicted pace", comment: "Chart value axis")
-        ) { SpokenMetric.spoken(measurement: $0.paceString(unit: unit)) }
     }
 
     // MARK: - Card 3: Training Zones
@@ -574,8 +501,106 @@ struct RaceInsightsView: View {
         .frame(height: 60)
     }
 
-    private func closestPredictionPoint(to date: Date) -> PacePredictionPoint? {
-        pacePredictionPoints.min(by: {
+}
+
+// MARK: - Prediction points
+
+/// One week's fastest race prediction, as the chart and the trend read it.
+private struct PacePredictionPoint: Identifiable {
+    /// The week's start. Stable across recomputes, so the selected point's id still
+    /// matches the one drawn (a fresh `UUID()` per compute never did).
+    var id: Date { date }
+    let date: Date
+    let predictedPaceSecondsPerKm: Double
+}
+
+// MARK: - PredictedPaceChart
+
+/// The predicted-race-pace chart, with its own selection. Its own view so a drag across
+/// it re-runs only this body, with the points already worked out, rather than the whole
+/// Race insights screen on every touch.
+private struct PredictedPaceChart: View {
+    let points: [PacePredictionPoint]
+    let unit: UnitPreference
+
+    @State private var selectedDate: Date?
+
+    var body: some View {
+        // Found once per pass, not once per drawn point.
+        let selected = selectedDate.flatMap(closestPoint(to:))
+        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+            Chart {
+                ForEach(points) { point in
+                    LineMark(
+                        x: .value("Date", point.date),
+                        y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
+                    )
+                    .foregroundStyle(.route)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.catmullRom)
+                    PointMark(
+                        x: .value("Date", point.date),
+                        y: .value("Predicted pace", point.predictedPaceSecondsPerKm)
+                    )
+                    .foregroundStyle(Color.brand)
+                    .symbolSize(selected?.id == point.id ? 80 : 36)
+                }
+                if let point = selected {
+                    selectionRule(x: .value("Date", point.date)) {
+                        StrideTooltip {
+                            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                                Text("Week of \(point.date.formatted(.dateTime.month(.abbreviated).day()))")
+                                    .font(.dsCaption2).foregroundStyle(.textSecondary)
+                                Text(point.predictedPaceSecondsPerKm.paceString(unit: unit))
+                                    .font(.dsCaption).bold()
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(height: 140)
+            // Reversed so a faster pace sits higher and the line climbs as fitness grows.
+            .chartYScale(domain: .automatic(includesZero: false, reversed: true))
+            .chartYAxis {
+                AxisMarks { value in
+                    AxisValueLabel {
+                        if let secs = value.as(Double.self) {
+                            Text(secs.paceString(unit: unit)
+                                .replacingOccurrences(of: " \(unit.paceLabel)", with: ""))
+                        }
+                    }
+                }
+            }
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .month)) {
+                    AxisValueLabel(format: .dateTime.month(.abbreviated))
+                }
+            }
+            .chartXSelection(value: $selectedDate)
+            .chartAccessibility("Predicted race pace chart", accessibilitySeries)
+            Text("Your fastest prediction each week, so easy runs don't pull the line down.")
+                .font(.dsCaption)
+                .foregroundStyle(.textSecondary)
+        }
+    }
+
+    /// The prediction series' accessible form (N18). A `Series` rather than a finished
+    /// summary string, so the chart is playable as an Audio Graph too (U10).
+    private var accessibilitySeries: ChartAccessibility.Series {
+        let spokenUnit = unit
+        return ChartAccessibility.Series(
+            points: points.map {
+                ChartAccessibility.Point(
+                    label: $0.date.formatted(.dateTime.month(.abbreviated).day()),
+                    value: $0.predictedPaceSecondsPerKm
+                )
+            },
+            valueAxisLabel: String(localized: "Predicted pace", comment: "Chart value axis")
+        ) { SpokenMetric.spoken(measurement: $0.paceString(unit: spokenUnit)) }
+    }
+
+    private func closestPoint(to date: Date) -> PacePredictionPoint? {
+        points.min(by: {
             abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
         })
     }
@@ -595,5 +620,4 @@ struct RaceInsightsView: View {
                 content: label
             )
     }
-
 }

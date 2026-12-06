@@ -22,10 +22,12 @@ struct AICoachChatView: View {
     static var recentRunsDescriptor: FetchDescriptor<RunWorkout> {
         // Runs only (N38): the coach is being asked about training, and a walk taking one
         // of the eight prompt slots costs the model a run it would otherwise have read.
-        RunWorkout.runsOnlyDescriptor(
+        // `light`: the prompt reads numbers, the feel and the planned session, never a
+        // route or a sample series (PR #593).
+        RunWorkout.light(RunWorkout.runsOnlyDescriptor(
             sortBy: [SortDescriptor(\RunWorkout.date, order: .reverse)],
             fetchLimit: promptRunCount
-        )
+        ))
     }
 
     @Query(AICoachChatView.recentRunsDescriptor)
@@ -588,7 +590,10 @@ struct AICoachChatView: View {
         )
         guard !readings.isEmpty else { return }
         let cutoff = now.addingTimeInterval(-Double(RecoveryReadiness.baselineDays) * 86_400)
-        let descriptor = FetchDescriptor<RunWorkout>(predicate: #Predicate { $0.date > cutoff })
+        // Numbers only: the load ratio reads dates and durations.
+        let descriptor = RunWorkout.summary(
+            FetchDescriptor<RunWorkout>(predicate: #Predicate { $0.date > cutoff })
+        )
         let runs = (try? modelContext.fetch(descriptor)) ?? []
         readiness = RecoveryReadiness.evaluate(readings: readings, runs: runs, now: now)
     }

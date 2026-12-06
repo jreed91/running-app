@@ -42,6 +42,17 @@ struct RouteBackfillTests {
         #expect(!RouteBackfill.needsRoute(makeRun(daysAgo: 0, hkID: "hk-1", route: somewhere)))
     }
 
+    /// `needsRoute` reads the blob's length rather than decoding it, so a route stored as
+    /// an empty array (`[]`, what the setter writes for one) must still count as none.
+    @Test("A route stored empty still needs one")
+    func emptyStoredRouteNeedsOne() {
+        let run = makeRun(daysAgo: 0, hkID: "hk-1")
+        run.routeCoordinates = []
+        #expect(run.routeData != nil)
+        #expect(!run.hasStoredRoute)
+        #expect(RouteBackfill.needsRoute(run))
+    }
+
     @Test("Candidates are newest first and capped")
     func newestFirstAndBounded() {
         let runs = (0..<10).map { makeRun(daysAgo: Double($0) / 10, hkID: "hk-\($0)") }
