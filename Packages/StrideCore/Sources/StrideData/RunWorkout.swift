@@ -366,7 +366,7 @@ extension RunWorkout {
     public static var lightProperties: [PartialKeyPath<RunWorkout>] {
         summaryProperties + [
             \.splitsData, \.lapsData, \.weatherData, \.cachedAIInsightData,
-            \.customWorkoutID, \.workoutTypeLegacy, \.workoutLocationLegacy,
+            \.customWorkoutID, \.workoutTypeLegacy, \.workoutLocationLegacy
         ]
     }
 

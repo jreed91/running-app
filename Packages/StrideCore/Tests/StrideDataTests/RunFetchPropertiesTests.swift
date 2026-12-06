@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct RunFetchPropertiesTests {
     private let heavyBlobs: [PartialKeyPath<RunWorkout>] = [
-        \.routeData, \.heartRateSamplesData, \.distanceSeriesData,
+        \.routeData, \.heartRateSamplesData, \.distanceSeriesData
     ]
 
     @Test func lightLeavesOutTheThreeHeavyBlobs() {
