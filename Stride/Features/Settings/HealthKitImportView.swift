@@ -90,7 +90,7 @@ struct HealthKitImportView: View {
                 }
 
             case .done(let imported, let skipped):
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                     if imported == 0 {
                         Label("Already up to date", systemImage: "checkmark.circle")
                             .foregroundStyle(.textSecondary)
@@ -99,7 +99,7 @@ struct HealthKitImportView: View {
                             "\(imported) workout\(imported == 1 ? "" : "s") imported",
                             systemImage: "checkmark.circle.fill"
                         )
-                        .foregroundStyle(Color.success)
+                        .foregroundStyle(Color.successText)
                     }
 
                     if skipped > 0 {
@@ -112,7 +112,7 @@ struct HealthKitImportView: View {
                     .buttonStyle(.strideButton(.secondary))
 
             case .failed(let message):
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                     Label("Import failed", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(Color.destructive)
                     Text(message)

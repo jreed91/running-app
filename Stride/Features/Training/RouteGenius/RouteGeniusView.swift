@@ -108,7 +108,7 @@ struct RouteGeniusView: View {
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
 
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 ForEach(RouteType.allCases, id: \.self) { type in
                     RouteTypeButton(
                         type: type,
@@ -144,7 +144,7 @@ struct RouteGeniusView: View {
     // MARK: Address search
 
     private var addressSearchField: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             HStack {
                 StrideIcon(name: .search, size: 17, color: .textSecondary)
                     .accessibilityHidden(true)
@@ -164,7 +164,7 @@ struct RouteGeniusView: View {
                     .accessibilityLabel("Clear address search")
                 }
             }
-            .padding(10)
+            .padding(AppSpacing.smPlus)
             .background(.surfacePrimary, in: RoundedRectangle(cornerRadius: AppRadius.sm))
             .overlay(RoundedRectangle(cornerRadius: AppRadius.sm).strokeBorder(.cardStroke, lineWidth: 1))
 
@@ -184,7 +184,7 @@ struct RouteGeniusView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, AppSpacing.md)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, AppSpacing.smPlus)
                         }
                         if item != viewModel.addressResults.last {
                             Divider().padding(.leading, AppSpacing.md)
@@ -196,7 +196,7 @@ struct RouteGeniusView: View {
             }
 
             if let selected = viewModel.selectedMapItem {
-                HStack(spacing: 6) {
+                HStack(spacing: AppSpacing.xsPlus) {
                     ZStack {
                         Circle().fill(Color.success).frame(width: 16, height: 16)
                         StrideIcon(name: .check, size: 8, color: .onFill, strokeWeight: 2.5)
@@ -212,7 +212,7 @@ struct RouteGeniusView: View {
     }
 
     private var currentLocationStatus: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             if viewModel.currentCoordinate != nil {
                 ZStack {
                     Circle().fill(Color.success).frame(width: 16, height: 16)
@@ -259,7 +259,7 @@ struct RouteGeniusView: View {
 
     private func errorCard(_ message: String) -> some View {
         // Status shows in the icon, not a tinted ground: a card like every other one.
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: AppSpacing.smPlus) {
             StrideIcon(name: .warning, size: 15, color: .warning, strokeWeight: 2)
                 .accessibilityHidden(true)
             Text(message).font(.bodyRegular).foregroundStyle(.textSecondary)
@@ -384,7 +384,7 @@ private struct RouteOptionCard: View {
 
     var body: some View {
         Button(action: onSelect) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 // Header row
                 HStack {
                     Text(route.label)
@@ -452,7 +452,7 @@ private struct RouteTypeButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
+            VStack(spacing: AppSpacing.xsPlus) {
                 StrideIcon(name: type.strideIcon, size: 22,
                            color: isSelected ? .onFill : .primary, strokeWeight: 2.0)
                 Text(type.localizedName).font(.captionStrong)
@@ -488,7 +488,7 @@ private struct TurnByTurnList: View {
             Text("TURN-BY-TURN")
                 .strideEyebrow()
                 .foregroundStyle(.secondary)
-                .padding(.bottom, 10)
+                .padding(.bottom, AppSpacing.smPlus)
 
             VStack(spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
@@ -511,7 +511,7 @@ struct TurnByTurnRow: View {
     let viewModel: RouteGeniusViewModel
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: AppSpacing.mdPlus) {
             ZStack {
                 Circle()
                     .fill(index == 0 ? Color.brand : Color.secondary.opacity(0.15))
@@ -535,7 +535,7 @@ struct TurnByTurnRow: View {
                 .font(.dsCaption)
                 .foregroundStyle(.textSecondary)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, AppSpacing.mdPlus)
         .padding(.vertical, AppSpacing.md)
     }
 }

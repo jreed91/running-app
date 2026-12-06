@@ -14,7 +14,7 @@ extension RunSummaryView {
         Button {
             showAssociateSheet = true
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .link, size: 16, color: .brand, strokeWeight: 2)
                 Text("Link to a planned workout")
                     .font(.dsSubhead.weight(.semibold))
@@ -56,7 +56,7 @@ extension RunSummaryView {
                     .foregroundStyle(.textSecondary)
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                 Text(heroMetric.value)
                     // The card's hero number keeps its 56pt design size and scales
                     // from there, rather than snapping down to `dsLargeTitle` (U2).

@@ -40,12 +40,12 @@ struct RunPlaylistSettingsView: View {
     // MARK: - Access
 
     private var accessSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("APPLE MUSIC")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 HStack {
                     Text(accessStatusTitle)
                         .font(.bodyStrong)
@@ -132,7 +132,7 @@ struct RunPlaylistSettingsView: View {
     // MARK: - Tiers
 
     private var tierSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("WHAT EACH PART SOUNDS LIKE")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -163,7 +163,7 @@ struct RunPlaylistSettingsView: View {
     }
 
     private func tierRow(for energy: RunPlaylistEnergy) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             HStack {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(energy.localizedName)

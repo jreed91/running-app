@@ -182,7 +182,7 @@ struct StrengthSummaryView: View {
 
     private func plannedExercisesSection(plan: StrengthWorkoutPlan) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            HStack(spacing: 6) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 Text("EXERCISES")
                     .strideEyebrow()
                     .foregroundStyle(.textSecondary)

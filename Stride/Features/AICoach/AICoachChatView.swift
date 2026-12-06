@@ -93,7 +93,7 @@ struct AICoachChatView: View {
                         }
                     }
                     .padding(.horizontal, AppSpacing.lg)
-                    .padding(.top, 10)
+                    .padding(.top, AppSpacing.smPlus)
                     .padding(.bottom, 18)
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -142,7 +142,7 @@ struct AICoachChatView: View {
 
     private var contextHeader: some View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 coachAvatar(size: 42)
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("AI COACH")
@@ -197,7 +197,7 @@ struct AICoachChatView: View {
     }
 
     private var composer: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: .sparkles, size: 16, color: .brand, strokeWeight: 2.2)
 
             TextField("Ask your coach...", text: $draft, axis: .vertical)
@@ -229,8 +229,8 @@ struct AICoachChatView: View {
             .accessibilityLabel("Send message")
         }
         .padding(.leading, AppSpacing.lg)
-        .padding(.trailing, 10)
-        .padding(.vertical, 10)
+        .padding(.trailing, AppSpacing.smPlus)
+        .padding(.vertical, AppSpacing.smPlus)
         .background(.surfaceSecondary, in: Capsule())
         .overlay(Capsule().strokeBorder(.cardStroke, lineWidth: 1))
         .padding(.horizontal, AppSpacing.lg)
@@ -239,7 +239,7 @@ struct AICoachChatView: View {
     }
 
     private func messageRow(_ message: AICoachChatMessage) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: AppSpacing.smPlus) {
             if message.sender == .coach {
                 coachAvatar(size: 36)
             } else {
@@ -274,7 +274,7 @@ struct AICoachChatView: View {
                         .buttonStyle(.strideButton(.secondary, compact: true, fullWidth: false))
                 }
             }
-            .padding(14)
+            .padding(AppSpacing.mdPlus)
             .background {
                 if message.sender == .coach {
                     bubbleShape(for: message).fill(.surfaceSecondary)
@@ -314,10 +314,10 @@ struct AICoachChatView: View {
     }
 
     private var typingRow: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: AppSpacing.smPlus) {
             coachAvatar(size: 36)
             CoachTypingDots()
-                .padding(14)
+                .padding(AppSpacing.mdPlus)
                 .background(
                     .surfaceSecondary,
                     in: UnevenRoundedRectangle(
@@ -334,7 +334,7 @@ struct AICoachChatView: View {
     }
 
     private func coachBubbleHeader(_ message: AICoachChatMessage) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             Text("Coach")
                 .font(.dsFootnote.weight(.bold))
             if let status = message.status {
@@ -344,7 +344,7 @@ struct AICoachChatView: View {
     }
 
     private func metricGrid(_ metrics: [AICoachMiniMetric]) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             ForEach(metrics) { metric in
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(metric.label)
@@ -360,7 +360,7 @@ struct AICoachChatView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, AppSpacing.smPlus)
                 .padding(.vertical, 7)
                 .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.sm))
             }

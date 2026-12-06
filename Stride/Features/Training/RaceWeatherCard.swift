@@ -35,7 +35,7 @@ struct RaceWeatherCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("RACE WEATHER")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)

@@ -13,7 +13,7 @@ struct RaceBriefingCard: View {
     let wording: RaceBriefingWording?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("RACE PLAN")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -42,7 +42,7 @@ struct RaceBriefingCard: View {
             }
         } else {
             // The headline and pacing lines, still being written.
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 CoachSkeletonLine().frame(maxWidth: 220, minHeight: 18, maxHeight: 18)
                 CoachSkeletonLine().frame(maxWidth: .infinity, minHeight: 14, maxHeight: 14)
                 CoachSkeletonLine().frame(maxWidth: 240, minHeight: 14, maxHeight: 14)

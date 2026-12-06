@@ -130,7 +130,7 @@ struct WorkoutDetailView: View {
             kicker
 
             if let lead = heroLead {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                     Text(lead.value)
                         .font(.system(size: heroMetricSize, weight: .semibold, design: .rounded).monospacedDigit())
                         .kerning(-2.2)
@@ -302,7 +302,7 @@ struct WorkoutDetailView: View {
                 )
             }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 // `onFill` on the route: white on orange is 2.8:1 (U3a).
                 StrideIcon(name: .play, size: 18, color: .onFill, strokeWeight: 2.2)
                 Text(startButtonTitle)
@@ -542,7 +542,7 @@ struct ExerciseRow: View {
     let exercise: StrengthExercise
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             HStack {
                 Text(exercise.name)
                     .font(.dsSubhead.weight(.semibold))
@@ -551,7 +551,7 @@ struct ExerciseRow: View {
                     .font(.dsFootnote.weight(.medium).monospacedDigit())
                     .foregroundStyle(.textSecondary)
             }
-            HStack(spacing: 6) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 ForEach(exercise.muscleGroups.prefix(3), id: \.self) { group in
                     StrideTag(group, tone: .brand)
                 }
@@ -836,7 +836,7 @@ struct PlannedStepRow: View {
     let step: PlannedStep
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
+        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.mdPlus) {
             Group {
                 if step.isWork {
                     Circle().fill(Color.brand)

@@ -323,12 +323,12 @@ struct StrengthActiveView: View {
     // MARK: - Exercise Card
 
     private func exerciseCard(exercise: StrengthExercise) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
             HStack {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(exercise.name)
                         .font(.dsTitle2)
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         // A muscle group is a label, not a control: the shared brand tag.
                         ForEach(exercise.muscleGroups.prefix(3), id: \.self) { group in
                             StrideTag(group, tone: .brand)
@@ -378,7 +378,7 @@ struct StrengthActiveView: View {
         let hasGuide = StrengthLibrary.cues(forExerciseNamed: exercise.name) != nil
         let canSwap = currentSetIndex == 0 && !swapOptions.isEmpty
         if hasGuide || canSwap {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 if hasGuide {
                     Button("How to") { guideExercise = exercise }
                         .buttonStyle(.strideButton(.quiet, compact: true, fullWidth: false))
@@ -399,7 +399,7 @@ struct StrengthActiveView: View {
     private var lastTimeLine: some View {
         if let lastPerformance {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xsPlus) {
                     StrideIcon(name: .history, size: 13, color: .secondary, strokeWeight: 2)
                     Text("Last time: \(StrengthProgression.summary(of: lastPerformance, unit: unit)), \(lastPerformance.date.formatted(.relative(presentation: .named)))")
                         .font(.dsFootnote)
@@ -993,13 +993,13 @@ private struct StrengthExerciseGuide: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.lg) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: AppSpacing.xsPlus) {
                         ForEach(exercise.muscleGroups.prefix(3), id: \.self) { group in
                             StrideTag(group, tone: .brand)
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: AppSpacing.mdPlus) {
                         ForEach(Array((StrengthLibrary.cues(forExerciseNamed: exercise.name) ?? []).enumerated()), id: \.offset) { index, cue in
                             HStack(alignment: .firstTextBaseline, spacing: AppSpacing.md) {
                                 Text(verbatim: "\(index + 1)")
@@ -1056,7 +1056,7 @@ private struct StrengthSwapSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppSpacing.md) {
                     ForEach(options, id: \.name) { option in
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                             Text(option.name)
                                 .font(.dsHeadline)
                             if !option.muscleGroups.isEmpty {
@@ -1139,7 +1139,7 @@ private struct StrengthSessionEditor: View {
             List {
                 Section {
                     ForEach($exercises, id: \.name) { $exercise in
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                             Text(exercise.name)
                                 .font(.dsHeadline)
                             Stepper(value: $exercise.sets, in: 1...6) {

@@ -46,7 +46,7 @@ struct RouteReplayFrameView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            HStack(spacing: 6) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 StrideAppMark(size: 22)
                 Text("STRIDE")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))

@@ -259,15 +259,15 @@ struct RaceInsightsView: View {
                                 // m:ss, like Pace insights' "2:57 ahead of goal".
                                 Text("\(gap.durationString) behind goal")
                                     .font(.captionStrong)
-                                    .foregroundStyle(.destructive)
+                                    .foregroundStyle(.destructiveText)
                             } else if gap < 0 {
                                 Text("\((-gap).durationString) ahead of goal")
                                     .font(.captionStrong)
-                                    .foregroundStyle(.success)
+                                    .foregroundStyle(.successText)
                             } else {
                                 Text("On goal pace")
                                     .font(.captionStrong)
-                                    .foregroundStyle(.success)
+                                    .foregroundStyle(.successText)
                             }
                         }
                     }
@@ -425,7 +425,7 @@ struct RaceInsightsView: View {
     }
 
     private func zoneRow(label: String, paceText: String, color: Color, icon: StrideIconName) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: icon, size: 18, color: color, strokeWeight: 2.0)
                 .frame(width: 22)
             Text(label)
@@ -525,9 +525,9 @@ struct RaceInsightsView: View {
             if tips.isEmpty {
                 emptyDataPlaceholder("Log more runs to get personalised tips.")
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                     ForEach(Array(tips.enumerated()), id: \.offset) { index, tip in
-                        HStack(alignment: .top, spacing: 10) {
+                        HStack(alignment: .top, spacing: AppSpacing.smPlus) {
                             Text("\(index + 1)")
                                 .font(.captionStrong)
                                 .foregroundStyle(.onFill)
@@ -563,7 +563,7 @@ struct RaceInsightsView: View {
     }
 
     private func emptyDataPlaceholder(_ message: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
             Text(message)
                 .font(.bodyRegular)

@@ -15,7 +15,7 @@ extension RunSummaryView {
     /// shimmering skeleton while the analysis was already in memory. The full card still
     /// replaces this once the structured insight is decoded.
     var aiStreamingPreviewCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             HStack(spacing: AppSpacing.sm) {
                 SparkleShape()
                     .fill(Color.brand)
@@ -40,7 +40,7 @@ extension RunSummaryView {
     /// Placeholder in the shape of the page: the verdict card, then the flat sections.
     var aiCoachSkeletonSection: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xl) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 CoachSkeletonLine().frame(maxWidth: 240, minHeight: 24, maxHeight: 24)
                 CoachSkeletonLine().frame(maxWidth: .infinity, minHeight: 14, maxHeight: 14)
                 CoachSkeletonLine().frame(maxWidth: 220, minHeight: 14, maxHeight: 14)

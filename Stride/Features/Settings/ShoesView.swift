@@ -145,7 +145,7 @@ private struct ShoeRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
             HStack(spacing: AppSpacing.sm) {
                 Text(shoe.name.isEmpty ? String(localized: "Unnamed pair") : shoe.name)
                     .font(.bodyStrong)

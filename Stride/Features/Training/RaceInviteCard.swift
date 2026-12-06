@@ -12,7 +12,7 @@ struct RaceInviteCard: View {
     let invite: RaceInvite
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text("TRAIN WITH A FRIEND")
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)

@@ -53,7 +53,7 @@ struct RunShareCardView: View {
             primaryStats
                 .padding(.top, AppSpacing.md)
             secondaryChips
-                .padding(.top, 10)
+                .padding(.top, AppSpacing.smPlus)
             if format.showsSplits, !model.splitBars.isEmpty {
                 splitsStrip
                     .padding(.top, format == .story ? AppSpacing.xxl : AppSpacing.lg)
@@ -104,7 +104,7 @@ struct RunShareCardView: View {
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            HStack(spacing: 6) {
+            HStack(spacing: AppSpacing.xsPlus) {
                 StrideAppMark(size: 18)
                 Text(model.planContext ?? model.sessionName)
                     .font(.system(size: 12, weight: .bold))
@@ -145,7 +145,7 @@ struct RunShareCardView: View {
     }
 
     private var wordmark: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: AppSpacing.xsPlus) {
             StrideAppMark(size: 22)
             Text("STRIDE")
                 .font(.system(size: 18, weight: .heavy, design: .rounded))

@@ -67,7 +67,7 @@ private struct ScheduledWorkoutPickerRow: View {
     @Environment(AppSettings.self) private var appSettings
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 Circle()
                     .fill(scheduled.workoutType.color.opacity(0.15))
@@ -105,6 +105,6 @@ private struct ScheduledWorkoutPickerRow: View {
                 }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, AppSpacing.xsPlus)
     }
 }

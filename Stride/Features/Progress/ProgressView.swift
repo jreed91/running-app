@@ -754,7 +754,7 @@ struct ProgressDashboardView: View {
                             .font(.dsCaption)
                             .foregroundStyle(.textSecondary)
                     } else {
-                        VStack(spacing: 10) {
+                        VStack(spacing: AppSpacing.smPlus) {
                             ForEach(stats.lifts, id: \.exerciseName) { lift in
                                 strengthLiftRow(lift, unit: unit)
                             }
@@ -784,7 +784,7 @@ struct ProgressDashboardView: View {
                 if percent > 0 {
                     Text("+\(percent)%")
                         .font(.dsSubhead.weight(.bold)).monospacedDigit()
-                        .foregroundStyle(Color.success)
+                        .foregroundStyle(Color.successText)
                 } else if percent < 0 {
                     Text("\(percent)%")
                         .font(.dsSubhead.weight(.bold)).monospacedDigit()
@@ -892,7 +892,7 @@ struct ProgressDashboardView: View {
                         .font(.dsFootnote).foregroundStyle(.textSecondary)
                 } else if change < 0 {
                     Text("\(seconds)s per \(unit.distanceLabel) faster than earlier in this period")
-                        .font(.dsFootnote.weight(.semibold)).foregroundStyle(Color.success)
+                        .font(.dsFootnote.weight(.semibold)).foregroundStyle(Color.successText)
                 } else {
                     // Slower easy runs are not a warning: they're often the right call in a
                     // hot spell or a heavy week, so this stays neutral.
@@ -1330,7 +1330,7 @@ struct ProgressDashboardView: View {
     // MARK: - Period summary card
 
     private func emptyDataPlaceholder(_ message: String) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: AppSpacing.smPlus) {
             StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
             Text(message)
                 .font(.bodyRegular)

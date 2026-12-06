@@ -892,7 +892,7 @@ struct DashboardView: View {
     // MARK: - Selected Day Section
 
     private var selectedDaySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text(selectedDayLabel)
                 .strideEyebrow()
                 .foregroundStyle(.textSecondary)
@@ -930,7 +930,7 @@ struct DashboardView: View {
                 }
             } else {
                 ForEach(sessionsForSelectedDate) { workout in
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                         NavigationLink {
                             WorkoutDetailView(workout: workout)
                                 .navigationTransition(
@@ -973,7 +973,7 @@ struct DashboardView: View {
                 startRun(fulfilling: workout)
             }
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 // `onFill`, the style's text colour on the route: white on orange is 2.8:1 (U3a).
                 StrideIcon(name: .play, size: 18, color: .onFill, strokeWeight: 2.2)
                 Text(startButtonTitle(for: workout))
@@ -1120,7 +1120,7 @@ struct DashboardView: View {
         title: String,
         subtitle: String
     ) -> some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 Circle()
                     .fill(tint.opacity(0.15))
@@ -1213,7 +1213,7 @@ struct DashboardView: View {
             Button {
                 startRun(fulfilling: nil)
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     StrideIcon(name: .run, size: 20, color: .brandText, strokeWeight: 2.0)
                     Text(freeRunButtonTitle)
                 }
@@ -1248,7 +1248,7 @@ struct DashboardView: View {
         Button {
             startRun(fulfilling: nil)
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .run, size: 20, color: .onFill, strokeWeight: 2.0)
                 Text(freeRunButtonTitle)
             }

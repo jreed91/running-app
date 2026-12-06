@@ -440,7 +440,7 @@ struct OnboardingView: View {
     // MARK: - Goal content
 
     private var goalContent: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: AppSpacing.smPlus) {
             ForEach(RaceType.allCases, id: \.self) { race in
                 OBRaceCard(race: race, isSelected: planKind == .standard && goalRace == race) {
                     planKind = .standard
@@ -574,7 +574,7 @@ struct OnboardingView: View {
 
     private var levelContent: some View {
         VStack(spacing: AppSpacing.lg) {
-            VStack(spacing: 10) {
+            VStack(spacing: AppSpacing.smPlus) {
                 ForEach(OBFitnessSelection.allCases, id: \.self) { selection in
                     OBFitnessRow(
                         selection: selection,
@@ -630,7 +630,7 @@ struct OnboardingView: View {
     private var timeContent: some View {
         VStack(spacing: 18) {
             VStack(spacing: AppSpacing.md) {
-                HStack(spacing: 6) {
+                HStack(spacing: AppSpacing.xsPlus) {
                     OBTimeWheelColumn(label: "HR", value: $fiveKHours, range: Array(0...4), isMuted: true)
                     Picker("Minutes", selection: $fiveKMinutes) {
                         ForEach(0...59, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
@@ -640,11 +640,11 @@ struct OnboardingView: View {
                         .modifier(OBWheelColumnStyle(label: "SEC"))
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, AppSpacing.mdPlus)
             .padding(.vertical, 18)
             .strideCard(cornerRadius: AppRadius.lg)
 
-            HStack(spacing: 14) {
+            HStack(spacing: AppSpacing.mdPlus) {
                 // An icon tile: a brand-tinted circle leading the card.
                 ZStack {
                     Circle()
@@ -665,7 +665,7 @@ struct OnboardingView: View {
                 Spacer()
             }
             .padding(.horizontal, AppSpacing.lg)
-            .padding(.vertical, 14)
+            .padding(.vertical, AppSpacing.mdPlus)
             .strideCard(cornerRadius: AppRadius.md)
 
             hrCalibrationCard
@@ -699,7 +699,7 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, AppSpacing.lg)
-        .padding(.vertical, 14)
+        .padding(.vertical, AppSpacing.mdPlus)
         .strideCard(cornerRadius: AppRadius.md)
     }
 
@@ -709,10 +709,10 @@ struct OnboardingView: View {
         VStack(spacing: AppSpacing.lg) {
             // The shared day picker (route on, card off), with this week's dates.
             DayOfWeekPicker(selectedDays: $selectedDays, showsDates: true)
-                .padding(14)
+                .padding(AppSpacing.mdPlus)
                 .strideCard(cornerRadius: AppRadius.lg)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
                 Text("Long run day")
                     .font(.dsFootnote)
                     .foregroundStyle(.textSecondary)
@@ -770,7 +770,7 @@ struct OnboardingView: View {
 
     private var permissionsContent: some View {
         VStack(spacing: AppSpacing.lg) {
-            VStack(spacing: 10) {
+            VStack(spacing: AppSpacing.smPlus) {
                 OBPermissionRow(icon: .location, label: "Location",
                                 desc: "Record GPS routes during runs.",
                                 tint: .brand, isOn: locationEnabled,

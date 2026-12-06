@@ -43,7 +43,7 @@ struct RunShoeRow: View {
                     }
                 }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: AppSpacing.smPlus) {
                     StrideIcon(name: .shoe, size: 16, color: .brand, strokeWeight: 2)
                     Text("Shoes")
                         .font(.dsSubhead.weight(.semibold))

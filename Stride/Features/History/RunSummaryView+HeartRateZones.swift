@@ -47,7 +47,7 @@ extension RunSummaryView {
     private func zoneRow(_ slice: HRZoneSlice, total: Double) -> some View {
         let pct = total > 0 ? slice.seconds / total : 0
         let bounds = maxHeartRate.map { HeartRateZoneService.bounds(for: slice.zone, maxHR: $0) }
-        return HStack(spacing: 10) {
+        return HStack(spacing: AppSpacing.smPlus) {
             Circle().fill(slice.zone.color).frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 1) {
                 Text(slice.zone.displayTitle).font(.dsCaption.weight(.bold))

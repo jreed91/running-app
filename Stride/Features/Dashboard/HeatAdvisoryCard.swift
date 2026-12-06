@@ -38,7 +38,7 @@ struct HeatAdvisoryCard: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 Circle()
                     .fill(tint.opacity(0.15))

@@ -70,6 +70,16 @@ extension Color {
     /// card) keep `.secondary`, which dims whatever that foreground is.
     static let textSecondary = Color("TextSecondary")
 
+    // MARK: Status words
+
+    /// A status *word* in green: "Earned", "On goal pace", "+12%". `success` is a fill and
+    /// glyph colour, 2.2:1 on white; this is 6.6:1 on a light card and the same green as
+    /// `success` in dark, where that already reads at 8:1.
+    static let successText = Color("SuccessText")
+    /// A status or error *word* in red: "1:12 behind goal", "Select at least one run day."
+    /// `destructive` is 3.6:1 on white; this is 6.1:1 in light and the same red in dark.
+    static let destructiveText = Color("DestructiveText")
+
     // MARK: Semantic
 
     static let success = Color("Success")
@@ -116,6 +126,8 @@ extension ShapeStyle where Self == Color {
     static var surfaceSecondary: Color { Color("SurfaceSecondary") }
     static var surfaceTertiary: Color { Color("SurfaceTertiary") }
     static var textSecondary: Color { Color("TextSecondary") }
+    static var successText: Color { Color("SuccessText") }
+    static var destructiveText: Color { Color("DestructiveText") }
     static var success: Color { Color("Success") }
     static var warning: Color { Color("Warning") }
     static var destructive: Color { Color("Destructive") }

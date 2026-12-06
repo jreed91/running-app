@@ -644,7 +644,7 @@ struct WorkoutRowView: View {
     }
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 // The icon tile every workout row shares: a 48pt tinted circle, as
                 // `WorkoutCardView` draws it.
@@ -674,7 +674,7 @@ struct WorkoutRowView: View {
                 metrics(alignment: alignment)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, AppSpacing.xsPlus)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rowDescription)
     }
@@ -713,13 +713,13 @@ struct HistoryRowColumns<Title: View, Metrics: View>: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: AppSpacing.xsPlus) {
                 title()
                 metrics(.leading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            HStack(spacing: 14) {
+            HStack(spacing: AppSpacing.mdPlus) {
                 title()
                 Spacer()
                 metrics(.trailing)
@@ -764,7 +764,7 @@ struct StrengthWorkoutRowView: View {
     }
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: AppSpacing.mdPlus) {
             ZStack {
                 Circle()
                     .fill(WorkoutType.strength.color.opacity(0.15))
@@ -802,7 +802,7 @@ struct StrengthWorkoutRowView: View {
                 }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, AppSpacing.xsPlus)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rowDescription)
     }

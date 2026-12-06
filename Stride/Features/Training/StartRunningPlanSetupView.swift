@@ -119,7 +119,7 @@ struct StartRunningPlanSetupView: View {
         } footer: {
             if selectedDays.isEmpty {
                 Text("Select at least one run day.")
-                    .foregroundStyle(.destructive)
+                    .foregroundStyle(.destructiveText)
             } else {
                 Text("Three runs a week, with a day between them. Pick more and the plan uses the three most spread out.")
             }

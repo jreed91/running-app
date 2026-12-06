@@ -100,7 +100,7 @@ struct SavedWorkoutDetailView: View {
         Button {
             start()
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: AppSpacing.smPlus) {
                 StrideIcon(name: .play, size: 18, color: .onFill, strokeWeight: 2.2)
                 Text(isRunInProgress ? "Back to your run" : "Start this workout")
             }
