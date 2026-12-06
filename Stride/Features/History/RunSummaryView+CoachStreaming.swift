@@ -122,10 +122,12 @@ extension RunSummaryView {
     /// the runner had not done yet — the mistake `CoachLookup.make(now:)` already avoids
     /// for the tools.
     func insightHistory() -> [RunWorkout] {
-        let descriptor = RunWorkout.runsOnlyDescriptor(
+        // `light`, like the screen's own history query: the prompt reads splits and
+        // weather, never the other runs' routes or samples.
+        let descriptor = RunWorkout.light(RunWorkout.runsOnlyDescriptor(
             before: workout.date,
             fetchLimit: Self.insightHistoryRunCount
-        )
+        ))
         if let runs = try? context.fetch(descriptor) {
             return runs
         }

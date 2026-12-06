@@ -131,7 +131,9 @@ struct TrainingBreakCard: View {
 
     private func endEarly(_ trainingBreak: TrainingBreak) {
         guard let profile = TrainingBreakSheet.latestProfile(in: context) else { return }
-        let history = (try? context.fetch(RunWorkout.runsOnlyDescriptor(fetchLimit: Self.historyRunCount))) ?? []
+        let history = (try? context.fetch(
+            RunWorkout.light(RunWorkout.runsOnlyDescriptor(fetchLimit: Self.historyRunCount))
+        )) ?? []
         container.planLifecycle.endTrainingBreakEarly(
             trainingBreak,
             plan: plan,
@@ -382,7 +384,9 @@ struct TrainingBreakSheet: View {
     private func confirm() {
         guard case .success(let proposal) = result,
               let profile = Self.latestProfile(in: context) else { return }
-        let history = (try? context.fetch(RunWorkout.runsOnlyDescriptor(fetchLimit: Self.historyRunCount))) ?? []
+        let history = (try? context.fetch(
+            RunWorkout.light(RunWorkout.runsOnlyDescriptor(fetchLimit: Self.historyRunCount))
+        )) ?? []
         do {
             try container.planLifecycle.startTrainingBreak(
                 proposal,

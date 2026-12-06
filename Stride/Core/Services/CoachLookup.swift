@@ -141,7 +141,12 @@ struct CoachLookup: Sendable, Equatable {
         let cutoff = now.addingTimeInterval(-Double(historyDays) * 86_400)
         // Bounded rather than date-filtered in the fetch: runs are few, and a fixed cap
         // keeps a runner with years of history from paying for them on every send.
-        let fetched = (try? context.fetch(RunWorkout.runsOnlyDescriptor(fetchLimit: 400))) ?? []
+        // Numbers only: every field `CoachLookup.Run` and the fitness estimate read is in
+        // `summaryProperties`, and a plain fetch read up to 400 routes and sample series
+        // on the main thread for each message sent to the coach.
+        let fetched = (try? context.fetch(
+            RunWorkout.summary(RunWorkout.runsOnlyDescriptor(fetchLimit: 400))
+        )) ?? []
         let runs = fetched.filter { $0.date >= cutoff && $0.date <= now && $0.id != excluding?.id }
         let scheduled = (plan?.weeks ?? []).flatMap { $0.workouts ?? [] }
         var profileFetch = FetchDescriptor<UserProfile>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])

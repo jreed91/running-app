@@ -79,8 +79,10 @@ actor IntentModelActor {
     func recentRunEntities(limit: Int, unit: UnitPreference) throws -> [RunWorkoutEntity] {
         // Runs, not walks (N38). Siri and Spotlight offer these as "your runs", and the
         // limit has to count runs or a week of walking empties the list.
+        // Numbers only (`runWorkoutEntity` reads no blob), as in every fetch below that
+        // makes entities: Spotlight indexing reads fifty at each launch.
         return try modelContext
-            .fetch(RunWorkout.runsOnlyDescriptor(fetchLimit: limit))
+            .fetch(RunWorkout.summary(RunWorkout.runsOnlyDescriptor(fetchLimit: limit)))
             .map { $0.runWorkoutEntity(unit: unit) }
     }
 
@@ -88,7 +90,7 @@ actor IntentModelActor {
         guard !ids.isEmpty else { return [] }
         let identifiers = ids
         let predicate = #Predicate<RunWorkout> { identifiers.contains($0.id) }
-        let descriptor = FetchDescriptor<RunWorkout>(predicate: predicate)
+        let descriptor = RunWorkout.summary(FetchDescriptor<RunWorkout>(predicate: predicate))
         return try modelContext.fetch(descriptor).map { $0.runWorkoutEntity(unit: unit) }
     }
 
@@ -111,10 +113,10 @@ actor IntentModelActor {
             $0.date >= start && $0.date < end
                 && $0.workoutTypeRaw != walkRaw && $0.workoutTypeRaw != crossTrainingRaw
         }
-        let descriptor = FetchDescriptor<RunWorkout>(
+        let descriptor = RunWorkout.summary(FetchDescriptor<RunWorkout>(
             predicate: predicate,
             sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
+        ))
         // Type and distance are filtered in memory: `workoutType` reads an unknown raw
         // value as `.easy`, which a predicate on the raw column would miss.
         return try modelContext.fetch(descriptor)
@@ -127,7 +129,7 @@ actor IntentModelActor {
     func runEntities(matching query: String, unit: UnitPreference) throws -> [RunWorkoutEntity] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return try modelContext
-            .fetch(RunWorkout.runsOnlyDescriptor(fetchLimit: 50))
+            .fetch(RunWorkout.summary(RunWorkout.runsOnlyDescriptor(fetchLimit: 50)))
             .compactMap { run in
                 let entity = run.runWorkoutEntity(unit: unit)
                 guard needle.isEmpty || entity.title.lowercased().contains(needle) else { return nil }
@@ -159,10 +161,12 @@ actor IntentModelActor {
         // Bounded like the dashboard's own query: the widest window any rule looks
         // through is 90 days of cadence, so the newest 120 runs is more than enough and
         // an unbounded fetch inside an intent is a cost paid on every invocation.
-        let runs = try modelContext.fetch(RunWorkout.runsOnlyDescriptor(
+        // `light`, like Home's own query for the same cards: they read weather and
+        // numbers, never a route or a sample series.
+        let runs = try modelContext.fetch(RunWorkout.light(RunWorkout.runsOnlyDescriptor(
             sortBy: [SortDescriptor(\RunWorkout.date, order: .reverse)],
             fetchLimit: 120
-        ))
+        )))
 
         var profileDescriptor = FetchDescriptor<UserProfile>(
             sortBy: [SortDescriptor(\UserProfile.updatedAt, order: .reverse)]
@@ -196,7 +200,9 @@ actor IntentModelActor {
             $0.date >= startOfWeek && $0.date < endOfWeek
                 && $0.workoutTypeRaw != walkRaw && $0.workoutTypeRaw != crossTrainingRaw
         }
-        let workouts = try modelContext.fetch(FetchDescriptor<RunWorkout>(predicate: predicate))
+        let workouts = try modelContext.fetch(
+            RunWorkout.summary(FetchDescriptor<RunWorkout>(predicate: predicate))
+        )
         return WeeklySummaryData(totalMeters: workouts.reduce(0.0) { $0 + $1.distanceMeters })
     }
 }
