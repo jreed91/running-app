@@ -189,7 +189,7 @@ extension RunSummaryView {
                     if let summary = row.summary {
                         Text(summary)
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(1)
                     }
                 }

@@ -29,7 +29,7 @@ struct RaceCountdownCard: View {
 
                 Text(verbatim: detailLine)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -67,7 +67,7 @@ struct RaceCountdownCard: View {
                     .foregroundStyle(tint)
                 Text(days == 1 ? "day to go" : "days to go")
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         case .raceDay:
             Text("Race day")
@@ -76,7 +76,7 @@ struct RaceCountdownCard: View {
         case .finished(let days):
             Text(days == 1 ? "Raced yesterday" : "Raced \(days) days ago")
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 

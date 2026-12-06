@@ -53,13 +53,13 @@ extension RunSummaryView {
                 Text(slice.zone.displayTitle).font(.dsCaption.weight(.bold))
                 if let bounds {
                     Text("\(bounds.lower)–\(bounds.upper) bpm")
-                        .font(.dsCaption2).foregroundStyle(.secondary)
+                        .font(.dsCaption2).foregroundStyle(.textSecondary)
                 }
             }
             Spacer()
             Text(slice.seconds.durationString).font(.dsCaption).monospacedDigit()
             Text("\(Int((pct * 100).rounded()))%")
-                .font(.dsCaption2).foregroundStyle(.secondary)
+                .font(.dsCaption2).foregroundStyle(.textSecondary)
                 .frame(width: 38, alignment: .trailing)
         }
         .accessibilityElement(children: .combine)

@@ -43,7 +43,7 @@ struct RunPlaylistSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("APPLE MUSIC")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -57,7 +57,7 @@ struct RunPlaylistSettingsView: View {
 
                 Text(accessStatusDetail)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
 
                 if service.authorizationStatus == .notDetermined {
                     Button {
@@ -135,7 +135,7 @@ struct RunPlaylistSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("WHAT EACH PART SOUNDS LIKE")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             VStack(spacing: 0) {
                 ForEach(Array(RunPlaylistEnergy.allCases.enumerated()), id: \.element) { index, energy in
@@ -149,7 +149,7 @@ struct RunPlaylistSettingsView: View {
 
             Text("By default Stride picks by genre. Point a tier at one of your own playlists and it uses that instead.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             // Said plainly, because the alternative is a runner wondering why the interval
@@ -157,7 +157,7 @@ struct RunPlaylistSettingsView: View {
             // nothing in Stride can match one.
             Text("Apple Music doesn't publish a tempo for its songs, so Stride matches the feel of each part of a run rather than its beats per minute.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
         }
     }
@@ -170,7 +170,7 @@ struct RunPlaylistSettingsView: View {
                         .font(.bodyStrong)
                     Text(energy.localizedDescription)
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 sourcePicker(for: energy)

@@ -20,12 +20,12 @@ struct TodaysRunIntentView: View {
                     if let meters = data.distanceMeters {
                         Text(meters.distanceString(unit: AppSettings.syncedUnitPreference()))
                             .font(.dsSubhead)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                     if let notes = data.notes, !notes.isEmpty {
                         Text(notes)
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(2)
                     }
                 }
@@ -37,7 +37,7 @@ struct TodaysRunIntentView: View {
                 StrideIcon(name: .run, size: 24, color: .secondary)
                 Text("Rest day — no run scheduled")
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding()
             .frame(maxWidth: .infinity)

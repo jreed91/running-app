@@ -34,7 +34,7 @@ struct SavedWorkoutDetailView: View {
                 if let notes = workout.notes, !notes.isEmpty {
                     Text(verbatim: notes)
                         .font(.dsSubhead)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(AppSpacing.lg)
                         .strideCard()
@@ -75,7 +75,7 @@ struct SavedWorkoutDetailView: View {
                 if let totals = CustomWorkoutSummary.totalsLine(structure, unit: unit) {
                     Text(verbatim: totals)
                         .font(.dsSubhead.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }

@@ -93,7 +93,7 @@ struct StartRunningPlanSetupView: View {
 
             LabeledContent("Week 1") {
                 Text(StartRunningProgram.stage(startingPoint.firstStage).summary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .multilineTextAlignment(.trailing)
             }
         } header: {
@@ -113,7 +113,7 @@ struct StartRunningPlanSetupView: View {
                 Text("Run days")
                 Spacer()
                 Text("\(runsPerWeek) runs / week")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .textCase(nil)
             }
         } footer: {
@@ -150,7 +150,7 @@ struct StartRunningPlanSetupView: View {
         Section {
             Text("Stop and get checked if you have chest pain, feel faint, or have pain that gets worse as you run. If you're worried about your health, talk to a doctor before you start.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .strideListRow()
     }

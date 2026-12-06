@@ -67,7 +67,7 @@ struct OBWelcome: View {
 
             Text("VDOT-based pace zones. Adaptive weekly plans. Built for iPhone and Apple Watch.")
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, AppSpacing.md)
                 .lineSpacing(2)
@@ -180,7 +180,7 @@ struct OBWelcomeBack: View {
                 if !hasData {
                     Text("Looking for your training data in iCloud.\nThis can take a few minutes on a new device.")
                         .font(.dsSubhead)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, AppSpacing.md)
                         .lineSpacing(2)
@@ -362,7 +362,7 @@ struct OBShell<Content: View>: View {
                         // start at "2/total" and print the last number twice.
                         Text("\(stepIndex)/\(total)")
                             .font(.dsCaption2.weight(.bold).monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                     .padding(.horizontal, AppSpacing.xxl)
                     .padding(.top, AppSpacing.sm)
@@ -489,7 +489,7 @@ struct OBTextLink: View {
         Button(action: action) {
             Text(title)
                 .font(.dsSubhead.weight(.medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(minHeight: 44)
                 .padding(.horizontal, AppSpacing.md)
                 .contentShape(Rectangle())
@@ -570,12 +570,12 @@ struct OBRaceCard: View {
                             .font(distanceLabelIsMeasurement
                                   ? .dsCaption.weight(.semibold).monospacedDigit()
                                   : .dsCaption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
                     Text("\(desc) · \(race.typicalWeeks.lowerBound)\u{2060}–\u{2060}\(race.typicalWeeks.upperBound)\u{00A0}wks")
-                        .font(.dsCaption).foregroundStyle(.secondary)
+                        .font(.dsCaption).foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 OBRadio(isSelected: isSelected, color: .brand)
@@ -619,7 +619,7 @@ struct OBCustomDistanceCard: View {
                 StrideIcon(name: .ruler, size: 18, color: .brand)
                 Text("RACE DISTANCE")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 Text(displayValue)
                     .font(.dsHeadline.weight(.bold).monospacedDigit())
@@ -731,7 +731,7 @@ struct OBStartDateCard: View {
                 StrideIcon(name: .calendar, size: 18, color: .brand)
                 Text("START DATE")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             DatePicker(
@@ -744,7 +744,7 @@ struct OBStartDateCard: View {
 
             Text(weeksLabel)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .padding(AppSpacing.lg)
         .strideCard(cornerRadius: AppRadius.lg)
@@ -844,7 +844,7 @@ struct OBFitnessRow: View {
                 Text(selection.subtitle)
                     .font(.dsFootnote)
                     .kerning(-0.1)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .padding(.leading, 38)
 
                 if let startingKm {
@@ -890,7 +890,7 @@ struct OBLevelRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(level.localizedName).font(.dsSubhead.weight(.semibold))
                     Text(desc)
-                        .font(.dsCaption).foregroundStyle(.secondary)
+                        .font(.dsCaption).foregroundStyle(.textSecondary)
                     Text({
                         if appSettings.unitPreference == .imperial {
                             return String(format: "Starts ~%.0f mi/wk", startingKm * 0.621371)
@@ -898,7 +898,7 @@ struct OBLevelRow: View {
                         return String(format: "Starts ~%.0f km/wk", startingKm)
                     }())
                         .font(.dsCaption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 OBRadio(isSelected: isSelected, color: .brand)
@@ -925,7 +925,7 @@ struct OBTimeWheelColumn: View {
         VStack(spacing: 6) {
             Text(label)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             Picker(label, selection: $value) {
                 ForEach(range, id: \.self) { option in
@@ -959,7 +959,7 @@ struct OBWheelColumnStyle: ViewModifier {
         VStack(spacing: 6) {
             Text(label)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             content
                 .pickerStyle(.wheel)
@@ -993,7 +993,7 @@ struct OBPaceCell: View {
                 // The zone colour stays on the dot; as small text it fails contrast.
                 Text(zone)
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(pace)
                     .font(.dsSubhead.weight(.semibold).monospacedDigit())
             }
@@ -1153,7 +1153,7 @@ struct OBReady: View {
                         .accessibilityHidden(true)
                     Text("\(progressTotal)/\(progressTotal)")
                         .font(.dsCaption2.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .padding(.horizontal, AppSpacing.xxl)
                 .padding(.top, AppSpacing.sm)
@@ -1287,14 +1287,14 @@ private struct WeeklyMileageChart: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("WEEKLY \(unit == .imperial ? "MILEAGE" : "KILOMETRES")")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             HStack(alignment: .bottom, spacing: 6) {
                 ForEach(Array(bars.enumerated()), id: \.element.n) { index, bar in
                     VStack(spacing: AppSpacing.xs) {
                         Text("\(bar.mi)")
                             .font(.dsCaption2.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .opacity(barsVisible ? 1 : 0)
                         RoundedRectangle(cornerRadius: AppRadius.micro)
                             .fill(bar.phase.tint)
@@ -1309,7 +1309,7 @@ private struct WeeklyMileageChart: View {
                             )
                         Text("W\(bar.n)")
                             .font(.dsCaption2.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     }
@@ -1330,7 +1330,7 @@ private struct WeeklyMileageChart: View {
                             .frame(width: 8, height: 8)
                         Text(name)
                             .font(.dsCaption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
@@ -1450,7 +1450,7 @@ struct OBStrengthFocusPicker: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Training focus")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             VStack(spacing: AppSpacing.sm) {

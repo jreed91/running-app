@@ -86,19 +86,19 @@ private struct SavedRouteRow: View {
                 HStack(spacing: 6) {
                     Text(viewModel.formattedDistance(route.actualDistanceMeters))
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text("·")
                         .font(.dsCaption)
                         .foregroundStyle(.tertiary)
                     Text(route.routeType.localizedName)
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text("·")
                         .font(.dsCaption)
                         .foregroundStyle(.tertiary)
                     Text(route.createdAt.formatted(.dateTime.month(.abbreviated).day().year()))
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }
@@ -154,7 +154,7 @@ struct SavedRouteDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("TURN-BY-TURN")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.bottom, 10)
 
             VStack(spacing: 0) {
@@ -184,7 +184,7 @@ private struct DetailStat: View {
                 .lineLimit(1)
             Text(label)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }

@@ -29,12 +29,12 @@ struct OBStartRunningPlanCard: View {
                         Text("Start Running").font(.dsSubhead.weight(.semibold))
                         Text("Run/walk")
                             .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
                     Text("New or coming back · run/walk up to 30 minutes non-stop")
-                        .font(.dsCaption).foregroundStyle(.secondary)
+                        .font(.dsCaption).foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 OBRadio(isSelected: isSelected, color: .brand)
@@ -66,7 +66,7 @@ struct OBStartingPointPicker: View {
 
             Text("Can already run about 20 minutes? A 5K plan will suit you better: go back and pick one.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, AppSpacing.xs)
         }
@@ -85,7 +85,7 @@ struct OBStartingPointPicker: View {
                         .foregroundStyle(.primary)
                     Text("Week 1: \(firstWeek.summary)")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text("\(point.weeks) weeks to 30 minutes")
                         .font(.dsCaption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary.opacity(0.75))
@@ -121,7 +121,7 @@ struct OBStartRunningSwitchHint: View {
             }
             Text("Start Running builds up with run/walk first: one minute at a time, to 30 minutes without stopping.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Switch to Start Running", action: onSwitch)
                 .buttonStyle(.strideButton(.quiet, compact: true, fullWidth: false))
@@ -172,7 +172,7 @@ struct OBStartRunningReady: View {
                         .accessibilityHidden(true)
                     Text("\(progressTotal)/\(progressTotal)")
                         .font(.dsCaption2.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .padding(.horizontal, AppSpacing.xxl)
                 .padding(.top, AppSpacing.sm)
@@ -205,7 +205,7 @@ struct OBStartRunningReady: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("WEEK 1")
                                 .strideEyebrow()
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             Text(firstWeek.summary)
                                 .font(.dsHeadline.weight(.bold))
                                 .foregroundStyle(.primary)
@@ -221,7 +221,7 @@ struct OBStartRunningReady: View {
                                         .padding(.top, 1)
                                     Text(row.text)
                                         .font(.dsFootnote)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.textSecondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                             }

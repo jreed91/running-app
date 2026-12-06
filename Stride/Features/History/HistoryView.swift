@@ -197,7 +197,7 @@ private struct HistoryMonthHero: View {
                 .lineLimit(1)
             Text(label)
                 .font(.captionStrong)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 // One line: at accessibility sizes "Distance" hyphenated to "Dis-tance".
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -444,7 +444,7 @@ private struct HistoryEntryList: View {
                 ProgressView()
                 Text("Checking Apple Health for recent workouts…")
                     .font(.dsCallout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, AppSpacing.huge)
@@ -664,7 +664,7 @@ struct WorkoutRowView: View {
                     HStack(spacing: AppSpacing.xs) {
                         Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         if workout.scheduledWorkout != nil {
                             Image(systemName: "link")
                                 .font(.dsCaption2.weight(.semibold))
@@ -688,7 +688,7 @@ struct WorkoutRowView: View {
                 if let secondaryMetric {
                     Text(secondaryMetric)
                         .font(.dsCaption.weight(.medium).monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 if let w = workout.weather {
                     HStack(spacing: 3) {
@@ -697,7 +697,7 @@ struct WorkoutRowView: View {
                         Text(w.temperatureString(unit: appSettings.unitPreference))
                     }
                     .font(.dsCaption2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 }
             }
     }
@@ -782,7 +782,7 @@ struct StrengthWorkoutRowView: View {
                     HStack(spacing: AppSpacing.xs) {
                         Text(workout.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         if workout.scheduledWorkout != nil {
                             Image(systemName: "link")
                                 .font(.dsCaption2.weight(.semibold))
@@ -801,7 +801,7 @@ struct StrengthWorkoutRowView: View {
                     if setCount > 0 {
                         Text("\(setCount) sets")
                             .font(.dsCaption.weight(.medium).monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }

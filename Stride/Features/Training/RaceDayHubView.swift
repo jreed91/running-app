@@ -275,7 +275,7 @@ struct RaceDayHubView: View {
 
             Text(verbatim: subtitle(racePlan))
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             countdownHero(racePlan)
@@ -299,7 +299,7 @@ struct RaceDayHubView: View {
                     .foregroundStyle(.brandText)
                 Text(days == 1 ? "day to go" : "days to go")
                     .font(.dsTitle3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         case .raceDay:
             Text("Today is the day")
@@ -308,7 +308,7 @@ struct RaceDayHubView: View {
         case .finished(let days):
             Text(days == 1 ? "Raced yesterday" : "Raced \(days) days ago")
                 .font(.dsTitle3)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 
@@ -326,7 +326,7 @@ struct RaceDayHubView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("GOAL TIMES")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             VStack(spacing: AppSpacing.sm) {
                 ForEach(racePlan.goals) { goal in
@@ -347,7 +347,7 @@ struct RaceDayHubView: View {
             if let predicted = racePlan.predictedFinishSeconds {
                 Text(verbatim: predictionText(predicted, racePlan: racePlan))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -389,7 +389,7 @@ private struct RaceGoalRow: View {
                 }
                 Text(verbatim: goal.tier.localizedSubtitle)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -401,7 +401,7 @@ private struct RaceGoalRow: View {
                     .monospacedDigit()
                 Text(verbatim: goal.paceSecondsPerKm.paceString(unit: unit))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
         .padding(AppSpacing.lg)
@@ -439,19 +439,19 @@ private struct RaceSplitsTable: View {
                     .strideEyebrow()
                     .foregroundStyle(.brandText)
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
 
             if pacedForCourse && !splits.isEmpty {
                 Text("Paced for the course at even effort: slower up the hills, quicker down them.")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if splits.isEmpty {
                 Text("No splits to show for this distance.")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             } else {
                 LazyVStack(spacing: 0) {
                     ForEach(splits) { split in
@@ -478,14 +478,14 @@ private struct RaceSplitsTable: View {
                 Text(verbatim: change)
                     .font(.dsCaption)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: AppSpacing.sm)
             if pacedForCourse, let pace = segmentPace(split) {
                 Text(verbatim: pace.paceString(unit: unit))
                     .font(.dsCaption)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Text(verbatim: split.elapsedSeconds.durationString)
                 .font(.dsSubhead)
@@ -608,7 +608,7 @@ private struct RaceResultCard: View {
                         .foregroundStyle(.primary)
                     Text(verbatim: detail)
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
 
                 Spacer(minLength: 0)

@@ -38,7 +38,7 @@ struct RaceWeatherCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("RACE WEATHER")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             if let start {
                 startRow(start)
@@ -46,7 +46,7 @@ struct RaceWeatherCard: View {
             } else {
                 Text("Add your start time and the forecast for it shows here from ten days out.")
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Add start time") { editingStartTime = true }
                     .buttonStyle(.strideButton(.secondary, compact: true, fullWidth: false))
@@ -77,7 +77,7 @@ struct RaceWeatherCard: View {
         if !RaceDayForecast.isWithinHorizon(start: start, now: Date()) {
             Text("The forecast for your start arrives about \(RaceDayForecast.horizonDays) days before the race.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else if isLoading {
             ProgressView()
@@ -92,13 +92,13 @@ struct RaceWeatherCard: View {
             heatLine(forecast.heatTier)
             Text("Forecast for where you last ran. Check the race's own forecast if you're travelling.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             AppleWeatherAttribution()
         } else {
             Text("No forecast is available right now. It needs a recent outdoor run for a location, and a connection.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -113,13 +113,13 @@ struct RaceWeatherCard: View {
             VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                 Text("\(label) · \(hour.date.formatted(date: .omitted, time: .shortened))")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(verbatim: hour.conditions.temperatureString(unit: unit)
                      + " · " + hour.conditions.conditionDescription)
                     .font(.bodyStrong)
                 Text("Feels like \(hour.conditions.feelsLikeString(unit: unit))")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: 0)
         }

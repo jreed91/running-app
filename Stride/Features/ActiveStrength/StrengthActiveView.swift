@@ -258,7 +258,7 @@ struct StrengthActiveView: View {
                 TimelineView(.periodic(from: startTime, by: 1)) { context in
                     Text(elapsedTimeString(asOf: context.date))
                         .font(.dsCaption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
 
@@ -296,7 +296,7 @@ struct StrengthActiveView: View {
             HStack {
                 Text("Exercise \(currentExerciseIndex + 1) of \(exercises.count)")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 if let exercise = currentExercise {
                     Text("Set \(currentSetIndex + 1) of \(exercise.sets)")
@@ -361,7 +361,7 @@ struct StrengthActiveView: View {
             if let notes = exercise.notes {
                 Text(notes)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -403,7 +403,7 @@ struct StrengthActiveView: View {
                     StrideIcon(name: .history, size: 13, color: .secondary, strokeWeight: 2)
                     Text("Last time: \(StrengthProgression.summary(of: lastPerformance, unit: unit)), \(lastPerformance.date.formatted(.relative(presentation: .named)))")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 if let suggestion, let explanation = StrengthProgression.explanation(of: suggestion, unit: unit) {
                     Text(verbatim: explanation)
@@ -422,7 +422,7 @@ struct StrengthActiveView: View {
         VStack(spacing: AppSpacing.lg) {
             Text("LOG SET \(currentSetIndex + 1)")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if let durationSeconds = exercise.durationSeconds {
@@ -432,7 +432,7 @@ struct StrengthActiveView: View {
                         .font(.dsHeadline)
                     Text("Tap below when done")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
             } else {
@@ -441,7 +441,7 @@ struct StrengthActiveView: View {
                     HStack {
                         Text("Reps completed")
                             .font(.dsSubhead)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         Spacer()
                         Stepper("\(repInput)", value: $repInput, in: 0...99)
                             .labelsHidden()
@@ -454,7 +454,7 @@ struct StrengthActiveView: View {
                         HStack {
                             Text("Weight")
                                 .font(.dsSubhead)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             Spacer()
                             StrengthWeightField(
                                 value: $weightInput,
@@ -469,7 +469,7 @@ struct StrengthActiveView: View {
                         HStack {
                             Text("Band or variation")
                                 .font(.dsSubhead)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             Spacer()
                             TextField(exercise.targetWeight ?? "Optional", text: $noteInput)
                                 .font(.dsSubhead)
@@ -504,7 +504,7 @@ struct StrengthActiveView: View {
         VStack(spacing: AppSpacing.lg) {
             Text("REST")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             ZStack {
@@ -522,7 +522,7 @@ struct StrengthActiveView: View {
                         .font(.dsTitle1.monospacedDigit())
                     Text("sec")
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
 
@@ -613,7 +613,7 @@ struct StrengthActiveView: View {
                 .font(.dsTitle2)
             Text("Tap Finish to save your workout.")
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Spacer()
         }
         .frame(maxWidth: .infinity)
@@ -628,7 +628,7 @@ struct StrengthActiveView: View {
                 .font(.dsHeadline)
             Text("This strength workout has no exercise data.")
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Spacer()
         }
         .frame(maxWidth: .infinity)
@@ -656,7 +656,7 @@ struct StrengthActiveView: View {
         VStack(spacing: 3) {
             Text(label)
                 .font(.dsCaption2.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Text(value)
                 .font(.dsSubhead.weight(.bold))
         }
@@ -965,7 +965,7 @@ private struct StrengthWeightField: View {
                     .accessibilityLabel("Weight in \(unitLabel)")
                 Text(verbatim: unitLabel)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
 
             Button {
@@ -1019,7 +1019,7 @@ private struct StrengthExerciseGuide: View {
                     if let notes = exercise.notes {
                         Text(notes)
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1062,7 +1062,7 @@ private struct StrengthSwapSheet: View {
                             if !option.muscleGroups.isEmpty {
                                 Text(option.muscleGroups.prefix(3).joined(separator: ", "))
                                     .font(.dsFootnote)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.textSecondary)
                             }
                             HStack(spacing: AppSpacing.sm) {
                                 Button("Today") { choose { onToday(option) } }
@@ -1089,7 +1089,7 @@ private struct StrengthSwapSheet: View {
 
                     Text("\"Today\" changes only this session. \"Every session\" and \"Don't suggest again\" also change the sessions ahead, keeping their sets and reps. Settings > Strength training undoes either.")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(AppSpacing.lg)
@@ -1212,7 +1212,7 @@ private struct StrengthSessionEditor: View {
                                     .foregroundStyle(.primary)
                                 Text(candidate.muscleGroups.prefix(3).joined(separator: ", "))
                                     .font(.dsFootnote)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(.textSecondary)
                             }
                         }
                     }

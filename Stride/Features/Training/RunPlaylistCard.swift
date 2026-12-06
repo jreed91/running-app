@@ -28,7 +28,7 @@ struct RunPlaylistCard: View {
             // The header sits above the card, as the detail screen's other sections do.
             Text("RUN PLAYLIST")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -44,7 +44,7 @@ struct RunPlaylistCard: View {
                 if service.authorizationStatus == .denied {
                     Text("Apple Music access is off for Stride. Turn it on in iOS Settings → Privacy & Security → Media & Apple Music.")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
 
                 if let errorMessage {
@@ -94,13 +94,13 @@ struct RunPlaylistCard: View {
                         .frame(width: 7, height: 7)
                     Text(energy.localizedName)
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             Spacer()
             Text(plan.sessionSeconds.durationString)
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .monospacedDigit()
         }
     }

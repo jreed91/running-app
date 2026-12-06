@@ -28,7 +28,7 @@ struct AppleWeatherAttribution: View {
             }
         }
         .font(.dsCaption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.textSecondary)
         .task { attribution = await AppleWeatherAttributionCache.load() }
     }
 

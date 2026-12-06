@@ -335,7 +335,7 @@ struct NewPlanOnboardingView: View {
             VStack(spacing: AppSpacing.md) {
                 Text("5K FINISH TIME")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
 
                 HStack(spacing: 0) {
                     Picker("Minutes", selection: $fiveKMinutes) {
@@ -368,7 +368,7 @@ struct NewPlanOnboardingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("YOUR TRAINING PACES (\(appSettings.unitPreference.paceLabel.uppercased()))")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                     OBPaceCell(zone: "Easy", color: .zoneEasy, pace: easyLabel)
                     OBPaceCell(zone: "Marathon", color: .zoneMarathon, pace: marathonLabel)
@@ -381,7 +381,7 @@ struct NewPlanOnboardingView: View {
                 StrideIcon(name: .timer, size: 16, color: .secondary)
                 Text("Don't know your 5K time? Estimate from a recent run or use your current fitness level as a guide.")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(14)
             .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.md))
@@ -404,13 +404,13 @@ struct NewPlanOnboardingView: View {
                 if goalRace.isGoalRace {
                     LabeledContent("Duration") {
                         Text("\(effectiveWeeks) weeks")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
 
                     if raceDate.startOfDay < startDate.startOfDay {
                         LabeledContent("Start date") {
                             Text(Date().startOfDay, style: .date)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                     } else {
                         DatePicker("Start date", selection: $startDate, displayedComponents: .date)
@@ -428,7 +428,7 @@ struct NewPlanOnboardingView: View {
                             .onChange(of: selectedWeeks) { _, _ in targetEndDate = computedEndDate }
                         LabeledContent("End date") {
                             Text(computedEndDate, style: .date)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                     } else {
                         DatePicker(
@@ -439,7 +439,7 @@ struct NewPlanOnboardingView: View {
                         )
                         LabeledContent("Duration") {
                             Text("\(computedWeeks) weeks")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                     }
 
@@ -458,7 +458,7 @@ struct NewPlanOnboardingView: View {
                      ? "Race plans can target any future date."
                      : "\(goalRace.typicalWeeks.lowerBound)–\(goalRace.typicalWeeks.upperBound) weeks recommended for \(goalRace.localizedName).")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(14)
             .background(.surfaceTertiary, in: RoundedRectangle(cornerRadius: AppRadius.md))
@@ -477,7 +477,7 @@ struct NewPlanOnboardingView: View {
                         .foregroundStyle(.brandText)
                     VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                         Text("Days per week").font(.dsCaption.weight(.semibold))
-                        Text(recommendedDaysLabel).font(.dsCaption).foregroundStyle(.secondary)
+                        Text(recommendedDaysLabel).font(.dsCaption).foregroundStyle(.textSecondary)
                     }
                     Spacer()
                 }

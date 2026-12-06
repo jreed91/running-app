@@ -59,7 +59,7 @@ struct PregnancyPlanGuidanceCard: View {
 
                 Text(PregnancyRunningPolicy.medicalDisclaimer)
                     .font(.dsCaption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(AppSpacing.lg)
@@ -82,7 +82,7 @@ struct PregnancyPlanGuidanceCard: View {
                     .font(.dsHeadline.weight(.bold))
                 Text("\(guidance.gestationalAge.noteForm) weeks")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer()
         }
@@ -96,7 +96,7 @@ struct PregnancyPlanGuidanceCard: View {
                 .frame(width: 18)
             Text(text)
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

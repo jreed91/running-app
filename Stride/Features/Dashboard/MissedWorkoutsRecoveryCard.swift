@@ -44,7 +44,7 @@ struct MissedWorkoutsRecoveryCard: View {
                     .font(.bodyStrong)
                 Text(subtitleText)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer()
         }

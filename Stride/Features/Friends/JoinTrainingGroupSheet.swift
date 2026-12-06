@@ -24,24 +24,24 @@ struct JoinTrainingGroupSheet: View {
                         if let owner = invite.ownerName {
                             Text("\(owner) invited you to train together.")
                                 .font(.dsSubhead)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                     }
 
                     VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Text("WHAT THE GROUP SEES")
                             .strideEyebrow()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         Text("Your name below, this week's planned sessions and what you've done: kind, distance and time. Your routes, heart rate and times of day stay on your phone.")
                             .font(.dsSubhead)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     VStack(alignment: .leading, spacing: AppSpacing.sm) {
                         Text("YOUR NAME IN GROUPS")
                             .strideEyebrow()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                         TextField("First name or nickname", text: $displayName)
                             .textContentType(.givenName)
                             .submitLabel(.done)
@@ -52,7 +52,7 @@ struct JoinTrainingGroupSheet: View {
                     if let errorMessage {
                         Text(errorMessage)
                             .font(.dsSubhead)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
 
                     Button {

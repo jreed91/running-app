@@ -51,7 +51,7 @@ struct HeatAdvisoryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text("\(advisory.tier.localizedName) at \(startTimeText)")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: 0)
         }
@@ -85,7 +85,7 @@ struct HeatAdvisoryCard: View {
                 .foregroundStyle(.primary)
             Text(label)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -97,7 +97,7 @@ struct HeatAdvisoryCard: View {
             StrideIcon(name: .timer, size: 14, color: .success, strokeWeight: 2)
             Text("It's \(cooler.conditions.feelsLikeString(unit: unit)) at \(cooler.start.formatted(.dateTime.hour().minute())) — the coolest hour worth running in.")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

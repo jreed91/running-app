@@ -75,7 +75,7 @@ struct StartRunningGuidanceCard: View {
                     """
                 )
                 .font(.dsCaption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(AppSpacing.lg)
@@ -149,7 +149,7 @@ struct StartRunningGuidanceCard: View {
                     .font(.dsHeadline.weight(.bold))
                 Text("Start Running complete")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer()
         }
@@ -163,7 +163,7 @@ struct StartRunningGuidanceCard: View {
                     .font(.dsHeadline.weight(.bold))
                 Text(stage.summary)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer()
         }
@@ -175,7 +175,7 @@ struct StartRunningGuidanceCard: View {
                 .frame(width: 18)
             Text(text)
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

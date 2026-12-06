@@ -27,7 +27,7 @@ extension RunSummaryView {
                 if feelChangedSinceInsight, aiInsight != nil {
                     Text("Open the coach and tap Rewrite to include this.")
                         .font(.dsCaption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -50,7 +50,7 @@ extension RunSummaryView {
                     Spacer()
                     Text(RunFeel.veryHard.localizedName)
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             }
         }
         .font(.dsCaption.weight(.semibold))

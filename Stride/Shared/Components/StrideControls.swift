@@ -500,7 +500,7 @@ struct StrideEmptyState<Actions: View>: View {
             if let description {
                 description
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .strideEntrance(appeared, delay: AppAnimation.stagger * 3, rise: 10)

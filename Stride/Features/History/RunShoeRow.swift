@@ -53,11 +53,11 @@ struct RunShoeRow: View {
                     Spacer()
                     Text(current?.name ?? String(localized: "None"))
                         .font(.dsSubhead)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.dsCaption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .padding(.horizontal, AppSpacing.md)
                 .padding(.vertical, AppSpacing.md)

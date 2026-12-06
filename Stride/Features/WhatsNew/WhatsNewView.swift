@@ -95,7 +95,7 @@ private struct WhatsNewFeaturePage: View {
                     .font(.dsTitle3)
                 Text(feature.body)
                     .font(.dsCallout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.center)
@@ -207,11 +207,11 @@ private struct ReleaseHistoryRow: View {
                     Spacer()
                     Text(ReleaseNotesFormat.dateLine(release))
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Text(release.headline)
                     .font(.bodyRegular)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(release.features.map(\.title).joined(separator: " · "))
                     .font(.dsFootnote)
@@ -246,7 +246,7 @@ struct ReleaseNotesView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text(ReleaseNotesFormat.dateLine(release))
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(release.headline)
                         .font(.dsTitle2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -291,7 +291,7 @@ struct ReleaseNotesView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text(title)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -316,7 +316,7 @@ struct ReleaseNotesView: View {
                     .font(.dsHeadline)
                 Text(feature.body)
                     .font(.bodyRegular)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

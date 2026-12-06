@@ -123,10 +123,10 @@ struct CloudKitDebugView: View {
                 // literals the compiler extracts into the string catalogue.
                 if container.cloudKitContainerIdentifier == nil {
                     Text("Not mirroring, so no events will arrive.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 } else {
                     Text("No events yet this launch.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             } else {
                 ForEach(container.recentCloudKitEvents) { event in
@@ -139,7 +139,7 @@ struct CloudKitDebugView: View {
                         }
                         Text(event.observedAt.formatted(date: .omitted, time: .standard))
                             .font(.dsCaption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
@@ -164,7 +164,7 @@ struct CloudKitDebugView: View {
         Section {
             if records.isEmpty {
                 Text("No records")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             } else {
                 labeled("Showing", value: "\(records.count)")
                 // One collapsed row per record: the whole table is no longer laid
@@ -192,7 +192,7 @@ struct CloudKitDebugView: View {
             Text(name)
             Spacer()
             Text(value)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 

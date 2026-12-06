@@ -38,10 +38,11 @@ Every colour is an asset-catalog colour with light, dark and Increase Contrast v
 | `brandSecondary` | `#34C759` | `#30D158` | A second chart series (VO₂ max). Data, not brand. |
 | `zoneRecovery` … `zoneMax` | unchanged | unchanged | Training-zone data colours. Not brand: never decorate with them. |
 
-Text uses two tiers: `.primary` and `.secondary`. `.tertiary` (about 1.7:1 on a light card)
-is only for separators like "·" and disabled glyphs, never for words someone has to read.
-Note that `.secondary` is iOS's grey at 60%: it measures 3.4:1 on a light card in CI
-screenshots, short of the 4.5:1 small text needs. Dark mode is about 6:1.
+Text uses two tiers: `.primary` and `textSecondary` (`#5D6478` in light, 5.9:1 on a card;
+iOS's grey in dark). Plain `.secondary` is iOS's grey at 60%, only 3.4:1 on a light card, so
+keep it for text whose parent sets another foreground (white on a map, `onFill` on the
+route), where it dims that colour. `.tertiary` (about 1.7:1) is only for separators like "·"
+and disabled glyphs, never for words someone has to read.
 
 ## Type
 

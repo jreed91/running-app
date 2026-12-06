@@ -121,13 +121,13 @@ struct BestEffortsCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("BEST EFFORTS")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     // `WhatsNewScreenshotTests` scrolls to this card by it.
                     .accessibilityIdentifier("progress.bestEfforts")
                 Spacer(minLength: AppSpacing.sm)
                 Text("In this filter")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(.horizontal, AppSpacing.xs)
 
@@ -139,7 +139,7 @@ struct BestEffortsCard: View {
                             ? "Run a kilometre or more and your fastest stretches show up here."
                             : "No runs in this filter long enough for a best effort.")
                         .font(.bodyRegular)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                 } else {
                     VStack(spacing: AppSpacing.sm) {
@@ -171,7 +171,7 @@ struct BestEffortsCard: View {
                 .font(.bodyStrong.monospacedDigit())
             Text((effort.seconds / distance.meters * 1_000).paceString(unit: unit))
                 .font(.dsCaption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         } trailing: {
             if isAllTime {
                 StrideTag("Record", tone: .brand)
@@ -183,7 +183,7 @@ struct BestEffortsCard: View {
                     : Date.FormatStyle.dateTime.month(.abbreviated).year()
             ))
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -266,7 +266,7 @@ struct RunBestEffortsCard: View {
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text("BEST EFFORTS IN THIS RUN")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .padding(.horizontal, AppSpacing.xs)
                     VStack(spacing: AppSpacing.sm) {
                         ForEach(rows, id: \.self) { distance in
@@ -294,7 +294,7 @@ struct RunBestEffortsCard: View {
                 .font(.bodyStrong.monospacedDigit())
             Text((seconds / distance.meters * 1_000).paceString(unit: appSettings.unitPreference))
                 .font(.dsCaption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         } trailing: {
             switch rank ?? 0 {
             case 1: StrideTag("Record", tone: .brand)

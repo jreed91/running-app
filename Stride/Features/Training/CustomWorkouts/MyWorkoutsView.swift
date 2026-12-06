@@ -54,7 +54,7 @@ struct MyWorkoutsView: View {
                                 .foregroundStyle(.primary)
                             Text(verbatim: starter.summary)
                                 .font(.dsCaption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
@@ -169,7 +169,7 @@ private struct SavedWorkoutRow: View {
                     if let totals = CustomWorkoutSummary.totalsLine(structure, unit: unit) {
                         Text(verbatim: totals)
                             .font(.dsCaption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }

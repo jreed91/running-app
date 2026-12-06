@@ -40,7 +40,7 @@ extension RunSummaryView {
                     .frame(width: 11, height: 11)
                 Text("AI coach")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 if opensPage {
                     StrideIcon(name: .chevronRight, size: 12, color: .secondary, strokeWeight: 2.4)
@@ -69,7 +69,7 @@ extension RunSummaryView {
                             .foregroundStyle(Color.brandText)
                         Text(normalizedMarkdownText(first.title))
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
@@ -79,7 +79,7 @@ extension RunSummaryView {
                      ? "Get a coaching read of this run."
                      : "Turn on AI Coach in Settings to get a coaching read of this run.")
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if hasAIKey {
                     Button {

@@ -39,13 +39,13 @@ struct StrengthSettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Equipment")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .padding(.horizontal, AppSpacing.xs)
                     OBEquipmentGrid(selectedEquipment: $equipment)
                     if equipment.isEmpty {
                         Text("Choose at least one. Bodyweight needs nothing but floor space.")
                             .font(.dsFootnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .padding(.horizontal, AppSpacing.xs)
                     }
                 }
@@ -64,7 +64,7 @@ struct StrengthSettingsView: View {
 
                 Text(footnote)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, AppSpacing.xs)
             }
@@ -91,7 +91,7 @@ struct StrengthSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("How much")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             VStack(spacing: 0) {
                 HStack {
@@ -127,7 +127,7 @@ struct StrengthSettingsView: View {
             // swiftlint:disable:next line_length
             Text("Automatic gives two sessions a week in base and build (one with a general strength focus), one in peak, and one or none in a taper. A taper never gets more than one, whatever you choose. Changing the number puts the sessions still ahead back on the plan's own days. A shorter session drops the least important exercises, keeping at least three.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppSpacing.xs)
         }
@@ -140,7 +140,7 @@ struct StrengthSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Always swapped")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             VStack(spacing: 0) {
                 ForEach(Array(preferences.replacements.keys.sorted().enumerated()), id: \.element) { index, original in
@@ -151,7 +151,7 @@ struct StrengthSettingsView: View {
                                 .font(.dsBody)
                             Text("instead of \(original)")
                                 .font(.dsFootnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                         Spacer()
                         Button("Undo") { preferences.replacements[original] = nil }
@@ -174,7 +174,7 @@ struct StrengthSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Never suggested")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             VStack(spacing: 0) {
                 ForEach(Array(preferences.excludedExercises.enumerated()), id: \.element) { index, name in
@@ -194,7 +194,7 @@ struct StrengthSettingsView: View {
             .strideCard(cornerRadius: AppRadius.md)
             Text("Sessions leave these out and Swap won't offer them. The next exercise in line takes their place.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppSpacing.xs)
         }

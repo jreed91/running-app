@@ -97,7 +97,7 @@ struct PregnancyPlanSetupView: View {
             DatePicker("Estimated due date", selection: $dueDate, displayedComponents: .date)
             LabeledContent("At plan start") {
                 Text("\(gestationalAgeAtStart.noteForm) weeks · \(gestationalAgeAtStart.trimester.localizedName)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         } header: {
             Text("Due date")
@@ -131,7 +131,7 @@ struct PregnancyPlanSetupView: View {
             Stepper(value: $weeklyRunMinutes, in: 0...600, step: 15) {
                 LabeledContent("Weekly running") {
                     Text("\(weeklyRunMinutes) min")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             Toggle("I regularly ran hard sessions", isOn: $habituallyVigorous)
@@ -152,7 +152,7 @@ struct PregnancyPlanSetupView: View {
                 Text("Run days")
                 Spacer()
                 Text("\(selectedDays.count) day\(selectedDays.count == 1 ? "" : "s") / week")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .textCase(nil)
             }
         } footer: {
@@ -211,7 +211,7 @@ struct PregnancyPlanSetupView: View {
         Section {
             Text(PregnancyRunningPolicy.medicalDisclaimer)
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .strideListRow()
     }
@@ -332,7 +332,7 @@ struct PregnancyScreeningDetailView: View {
             Section {
                 Text(PregnancyRunningPolicy.medicalDisclaimer)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .strideListRow()
         }

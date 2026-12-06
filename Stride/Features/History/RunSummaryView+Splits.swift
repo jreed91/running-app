@@ -107,7 +107,7 @@ extension RunSummaryView {
             case .heartRate: splitHRChart
             case .elevation: splitElevationChart
             }
-            Text(splitFootnote(metric)).font(.dsCaption).foregroundStyle(.secondary)
+            Text(splitFootnote(metric)).font(.dsCaption).foregroundStyle(.textSecondary)
         }
     }
 
@@ -281,7 +281,7 @@ extension RunSummaryView {
     private func splitPaceTooltip(_ split: Split, average: Double?) -> some View {
         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             Text(splitTooltipTitle(split))
-                .font(.dsCaption2).foregroundStyle(.secondary)
+                .font(.dsCaption2).foregroundStyle(.textSecondary)
             Text(split.paceSecondsPerKm.paceString(unit: appSettings.unitPreference))
                 .font(.dsCaption.weight(.bold))
             if let average {
@@ -401,7 +401,7 @@ extension RunSummaryView {
                     ) {
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(splitTooltipTitle(split))
-                                .font(.dsCaption2).foregroundStyle(.secondary)
+                                .font(.dsCaption2).foregroundStyle(.textSecondary)
                             Text("\(Int(hr)) bpm")
                                 .font(.dsCaption.weight(.bold))
                         }
@@ -448,7 +448,7 @@ extension RunSummaryView {
                     ) {
                         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                             Text(splitTooltipTitle(split))
-                                .font(.dsCaption2).foregroundStyle(.secondary)
+                                .font(.dsCaption2).foregroundStyle(.textSecondary)
                             Text("\(gain >= 0 ? "+" : "")\(Int(gain.rounded())) \(appSettings.unitPreference.elevationLabel)")
                                 .font(.dsCaption.weight(.bold))
                         }
@@ -483,7 +483,7 @@ extension RunSummaryView {
                 Text("ELEV").frame(width: 60, alignment: .trailing)
             }
             .font(.dsCaption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             Divider()
             ForEach(workout.splits, id: \.kilometer) { split in
                 splitRow(split)
@@ -507,7 +507,7 @@ extension RunSummaryView {
                     if let hr = split.heartRate {
                         Text("\(Int(hr))").foregroundStyle(.primary)
                     } else {
-                        Text("—").foregroundStyle(.secondary)
+                        Text("—").foregroundStyle(.textSecondary)
                     }
                 }
                 .frame(width: 60, alignment: .trailing)
@@ -525,9 +525,9 @@ extension RunSummaryView {
             let g = meters.elevationValue(unit: appSettings.unitPreference)
             // A climb is neither good nor bad, so no status colour; the sign says which way.
             Text("\(g >= 0 ? "+" : "")\(Int(g.rounded()))\(appSettings.unitPreference.elevationLabel)")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         } else {
-            Text("—").foregroundStyle(.secondary)
+            Text("—").foregroundStyle(.textSecondary)
         }
     }
 }

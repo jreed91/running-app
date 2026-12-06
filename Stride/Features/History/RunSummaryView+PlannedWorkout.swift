@@ -33,7 +33,7 @@ extension RunSummaryView {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Against the plan")
                     .font(.dsCaption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 // Two chips side by side, stacked when large text will not fit them.
                 ViewThatFits(in: .horizontal) {
                     chips
@@ -49,7 +49,7 @@ extension RunSummaryView {
                     .foregroundStyle(.warning)
                 Text("Effort higher than expected: heart rate averaged \(Int(avg)) bpm.")
                     .font(.dsCaption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -77,7 +77,7 @@ extension RunSummaryView {
                         Spacer()
                         Text(scheduled.scheduledDate.formatted(.dateTime.month(.abbreviated).day()))
                             .font(.dsCaption.weight(.medium))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
 
                     if scheduled.targetDistanceMeters != nil || scheduled.targetPaceRange != nil {
@@ -98,7 +98,7 @@ extension RunSummaryView {
                     if let notes = scheduled.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(notes)
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -144,11 +144,11 @@ extension RunSummaryView {
         HStack(spacing: 6) {
             Text(label)
                 .font(.dsCaption.weight(.medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .frame(minWidth: 64, alignment: .leading)
             Text(planned)
                 .font(.dsCaption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .lineLimit(1)
             StrideIcon(name: .chevronRight, size: 10, color: .secondary.opacity(0.6), strokeWeight: 2)
                 .accessibilityHidden(true)

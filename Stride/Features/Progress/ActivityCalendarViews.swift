@@ -63,7 +63,7 @@ private struct CalendarLegend: View {
         }
         .fixedSize()
         .font(.dsCaption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.textSecondary)
         .accessibilityHidden(true)
     }
 }
@@ -114,11 +114,11 @@ struct ActivityCalendarCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(weeks >= 26 ? "RUNNING DAYS · LAST 26 WEEKS" : "RUNNING DAYS")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer(minLength: AppSpacing.sm)
                 Text("Tap a day to drill in")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(.horizontal, AppSpacing.xs)
 
@@ -183,7 +183,7 @@ struct ActivityCalendarCard: View {
                 .font(.captionStrong)
             Text("· \(activeDays) running days")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .fixedSize()
     }
@@ -385,7 +385,7 @@ struct RouteHeatmapCard: View {
             HStack {
                 Text("EVERY ROUTE")
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 Button("Full screen") { showsFullScreen = true }
                     .font(.dsFootnote.weight(.semibold))

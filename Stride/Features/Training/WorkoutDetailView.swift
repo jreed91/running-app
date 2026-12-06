@@ -138,7 +138,7 @@ struct WorkoutDetailView: View {
                         .minimumScaleFactor(0.72)
                     Text(lead.unit)
                         .font(.dsCallout.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
             } else {
@@ -191,13 +191,13 @@ struct WorkoutDetailView: View {
                 .overlay(Circle().stroke(workout.workoutType.color.opacity(0.25), lineWidth: 6))
             Text(workout.workoutType.localizedName)
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Circle()
                 .fill(.tertiary)
                 .frame(width: 3, height: 3)
             Text(dayLabel)
                 .font(.dsCaption2.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Spacer(minLength: 0)
             if workout.isCompleted {
                 StrideTag(String(localized: "Done"), systemImage: "checkmark", tone: .brand)
@@ -273,7 +273,7 @@ struct WorkoutDetailView: View {
             if !label.isEmpty {
                 Text(label)
                     .font(.dsFootnote.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
     }
@@ -463,7 +463,7 @@ struct WorkoutDetailView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text("Steps")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .padding(.horizontal, AppSpacing.xs)
                     VStack(spacing: 0) {
                         ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
@@ -486,7 +486,7 @@ struct WorkoutDetailView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Steps")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             VStack(spacing: 0) {
                 ForEach(Array(workout.intervals.enumerated()), id: \.offset) { index, interval in
@@ -527,7 +527,7 @@ struct WorkoutDetailView: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("Exercises")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
             ForEach(Array(plan.exercises.enumerated()), id: \.offset) { _, exercise in
                 ExerciseRow(exercise: exercise)
@@ -549,7 +549,7 @@ struct ExerciseRow: View {
                 Spacer()
                 Text(repsLabel)
                     .font(.dsFootnote.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             HStack(spacing: 6) {
                 ForEach(exercise.muscleGroups.prefix(3), id: \.self) { group in
@@ -562,7 +562,7 @@ struct ExerciseRow: View {
             if let notes = exercise.notes {
                 Text(notes)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -605,10 +605,10 @@ private struct GoalRaceCelebrationCard: View {
                     .multilineTextAlignment(.center)
                 Text("Goal race completed")
                     .font(.bodyStrong)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(raceDate.formatted(.dateTime.weekday(.wide).month(.wide).day()))
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .padding(.vertical, AppSpacing.xxl)
             .padding(.horizontal, AppSpacing.lg)
@@ -853,7 +853,7 @@ struct PlannedStepRow: View {
                 if let note = step.note {
                     Text(note)
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
 
@@ -867,7 +867,7 @@ struct PlannedStepRow: View {
                 if let pace = step.pace {
                     Text(pace)
                         .font(.dsCaption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }

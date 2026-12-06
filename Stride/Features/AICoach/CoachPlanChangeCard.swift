@@ -40,7 +40,7 @@ struct CoachPlanChangeCard: View {
                         .foregroundStyle(.primary)
                     Text(detail)
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -66,7 +66,7 @@ struct CoachPlanChangeCard: View {
             case .failed(let message):
                 Text(message)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

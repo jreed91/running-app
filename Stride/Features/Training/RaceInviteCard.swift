@@ -15,7 +15,7 @@ struct RaceInviteCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("TRAIN WITH A FRIEND")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
             VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -23,7 +23,7 @@ struct RaceInviteCard: View {
                     iconTile
                     Text("Send a friend a link to this race. Stride builds them a plan to the same day at their own paces.")
                         .font(.dsSubhead)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 

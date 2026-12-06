@@ -66,7 +66,7 @@ struct HeatAdaptationSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("\(advisory.workoutType.localizedName) · \(advisory.plannedStart.formatted(.dateTime.weekday(.wide).hour().minute()))")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             HStack(spacing: 0) {
                 metric(advisory.conditions.feelsLikeString(unit: unit), "Feels like")
@@ -113,7 +113,7 @@ struct HeatAdaptationSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("What changes")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             ForEach(Array(adaptation.changes.enumerated()), id: \.offset) { _, change in
                 HStack(alignment: .top, spacing: AppSpacing.sm) {
@@ -136,7 +136,7 @@ struct HeatAdaptationSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("A cooler hour")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             // Stated rather than actioned: the app does not know what else is in the
             // runner's day, so moving the session for them would be a guess dressed up as
@@ -162,7 +162,7 @@ struct HeatAdaptationSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Out there")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             ForEach(Array(guidance.enumerated()), id: \.offset) { _, line in
                 HStack(alignment: .top, spacing: AppSpacing.sm) {
@@ -172,7 +172,7 @@ struct HeatAdaptationSheet: View {
                         .padding(.top, AppSpacing.sm)
                     Text(verbatim: line)
                         .font(.bodyRegular)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -229,7 +229,7 @@ struct HeatAdaptationSheet: View {
             clinician — how you feel out there beats any of it.
             """)
             .font(.dsCaption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -310,7 +310,7 @@ struct HeatAdaptationSheet: View {
                 .font(.bodyStrong)
             Text(label)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

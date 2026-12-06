@@ -65,7 +65,7 @@ struct SwapForCustomWorkoutSheet: View {
                 let totals = CustomWorkoutSummary.totalsLine(structure, unit: unit)
                 Text(verbatim: [sets, totals].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.dsCaption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

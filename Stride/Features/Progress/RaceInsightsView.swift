@@ -233,13 +233,13 @@ struct RaceInsightsView: View {
         return VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("RACE FITNESS")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
                     Text("Predicted \(raceName)")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(currentPredictedFinishTime)
                         .font(.metricSmall)
 
@@ -247,10 +247,10 @@ struct RaceInsightsView: View {
                         HStack(spacing: AppSpacing.xs) {
                             Text("Goal:")
                                 .font(.captionStrong)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             Text(goalTime.durationString)
                                 .font(.captionStrong)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                         }
                         // Only show a goal comparison when a prediction exists; a nil
                         // gap means "no data", not "on goal pace".
@@ -277,7 +277,7 @@ struct RaceInsightsView: View {
                 VStack(alignment: .trailing, spacing: AppSpacing.xs) {
                     Text("Trend")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     HStack(spacing: AppSpacing.xs) {
                         Circle()
                             .fill(trend.color)
@@ -325,7 +325,7 @@ struct RaceInsightsView: View {
                                 StrideTooltip {
                                     VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                                         Text("Week of \(point.date.formatted(.dateTime.month(.abbreviated).day()))")
-                                            .font(.dsCaption2).foregroundStyle(.secondary)
+                                            .font(.dsCaption2).foregroundStyle(.textSecondary)
                                         Text(point.predictedPaceSecondsPerKm.paceString(unit: appSettings.unitPreference))
                                             .font(.dsCaption).bold()
                                     }
@@ -355,7 +355,7 @@ struct RaceInsightsView: View {
                     .chartAccessibility("Predicted race pace chart", predictedPaceSeries)
                     Text("Your fastest prediction each week, so easy runs don't pull the line down.")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
             }
         }
@@ -567,7 +567,7 @@ struct RaceInsightsView: View {
             StrideIcon(name: .chart, size: 16, color: .secondary, strokeWeight: 1.8)
             Text(message)
                 .font(.bodyRegular)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 60)

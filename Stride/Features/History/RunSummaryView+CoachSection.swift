@@ -100,7 +100,7 @@ extension RunSummaryView {
                 .minimumScaleFactor(0.7)
             Text(normalizedMarkdownText(item.label))
                 .font(.dsCaption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             if CoachInsightText.deltaAddsInformation(value: value, delta: delta), let delta {
@@ -143,7 +143,7 @@ extension RunSummaryView {
                     }
                     Text(markdownText(lead.detail))
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .lineSpacing(1)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -254,7 +254,7 @@ extension RunSummaryView {
                         .frame(width: 13, height: 13)
                     Text("Ask about this run…")
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Spacer()
                     Image(systemName: "arrow.up")
                         .font(.dsCaption.weight(.bold))
@@ -295,7 +295,7 @@ extension RunSummaryView {
             if showFullAIAnalysis {
                 CoachText(CoachInsightText.fullAnalysis(for: insight))
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineSpacing(3)
                     .transition(
                         reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .move(edge: .top))
@@ -317,7 +317,7 @@ extension RunSummaryView {
                 .accessibilityHidden(true)
             Text("Written by Apple Intelligence")
                 .font(.dsCaption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             Spacer(minLength: 4)
             reactionButton(.up)
             reactionButton(.down)
@@ -376,7 +376,7 @@ extension RunSummaryView {
                  ? "Get a coaching read of this run."
                  : "Turn on AI Coach in Settings to get a coaching read of this run.")
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             if hasAIKey {
                 Button {
                     Task { await loadAIInsight() }
@@ -397,7 +397,7 @@ extension RunSummaryView {
                 .font(.dsSubhead.weight(.bold))
             Text(markdownText(insight.summary))
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             rewriteButton
         }

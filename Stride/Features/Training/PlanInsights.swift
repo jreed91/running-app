@@ -23,7 +23,7 @@ struct PlanPageRow: View {
                     .foregroundStyle(.primary)
                 Text(subtitle)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             Spacer(minLength: 8)
             StrideIcon(name: .chevronRight, size: 12, color: .secondary, strokeWeight: 2.4)

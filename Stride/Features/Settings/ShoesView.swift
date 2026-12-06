@@ -176,7 +176,7 @@ private struct ShoeRow: View {
             StrideProgressBar(value: progress, tint: shoe.isRetired ? Color.secondary : (wear == .fresh ? nil : tone))
             Text("\(totalText) of \(limitText)")
                 .font(.dsCaption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .padding(.vertical, AppSpacing.xs)
         .contentShape(Rectangle())
@@ -312,7 +312,7 @@ struct ShoeEditorView: View {
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 100)
-                Text(unitLabel).foregroundStyle(.secondary)
+                Text(unitLabel).foregroundStyle(.textSecondary)
             }
         }
     }

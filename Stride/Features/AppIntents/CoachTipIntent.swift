@@ -71,13 +71,13 @@ struct CoachTipIntentView: View {
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
                 Text(verbatim: overline)
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Text(verbatim: title)
                     .font(.dsHeadline)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: CoachTipIntent.dialogText(for: card))
                     .font(.dsSubhead)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

@@ -58,6 +58,18 @@ extension Color {
     static let surfaceSecondary = Color("SurfaceSecondary")
     static let surfaceTertiary = Color("SurfaceTertiary")
 
+    // MARK: Text
+
+    /// Secondary text: captions, footnotes, the "of 40 km" beside a figure. SwiftUI's
+    /// `.secondary` is iOS's grey at 60%, which measured 3.4:1 on a light card, short of
+    /// the 4.5:1 small text needs. This is `#5D6478` in light (5.9:1 on a card, 5.4:1 on
+    /// the page) and iOS's own grey in dark, where it already reads at about 6:1.
+    ///
+    /// Use it for text on the page, cards and heroes. Inside a view whose foreground is
+    /// set to something else (white on a map, `onFill` on the route, ink on the share
+    /// card) keep `.secondary`, which dims whatever that foreground is.
+    static let textSecondary = Color("TextSecondary")
+
     // MARK: Semantic
 
     static let success = Color("Success")
@@ -103,6 +115,7 @@ extension ShapeStyle where Self == Color {
     static var surfacePrimary: Color { Color("SurfacePrimary") }
     static var surfaceSecondary: Color { Color("SurfaceSecondary") }
     static var surfaceTertiary: Color { Color("SurfaceTertiary") }
+    static var textSecondary: Color { Color("TextSecondary") }
     static var success: Color { Color("Success") }
     static var warning: Color { Color("Warning") }
     static var destructive: Color { Color("Destructive") }

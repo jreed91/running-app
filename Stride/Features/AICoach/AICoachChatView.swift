@@ -147,10 +147,10 @@ struct AICoachChatView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text("AI COACH")
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     Text(contextSubtitle)
                         .font(.dsFootnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 Spacer()
                 readinessBadge
@@ -158,7 +158,7 @@ struct AICoachChatView: View {
 
             Text("Ask about your last run, your plan, recovery or pacing, or ask the coach to change this week's plan, like adding an interval run. Answers stay grounded in your recent data.")
                 .font(.dsSubhead)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -351,7 +351,7 @@ struct AICoachChatView: View {
                 VStack(alignment: .leading, spacing: AppSpacing.xxs) {
                     Text(metric.label)
                         .strideEyebrow()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: AppSpacing.xs) {
                         Text(metric.value)
                             .font(.dsSubhead.weight(.bold).monospacedDigit())

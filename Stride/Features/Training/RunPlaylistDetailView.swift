@@ -34,7 +34,7 @@ struct RunPlaylistDetailView: View {
                 .font(.dsTitle3.weight(.bold))
             Text(summary)
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 
@@ -55,17 +55,17 @@ struct RunPlaylistDetailView: View {
                     .frame(width: 8, height: 8)
                 Text(section.energy.localizedName.uppercased())
                     .strideEyebrow()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                 Spacer()
                 Text(section.seconds.durationString)
                     .font(.dsFootnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .monospacedDigit()
             }
 
             Text(section.energy.localizedDescription)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             VStack(spacing: 0) {
                 ForEach(Array(section.tracks.enumerated()), id: \.element.id) { index, track in
@@ -87,13 +87,13 @@ struct RunPlaylistDetailView: View {
                     .lineLimit(1)
                 Text(track.artist)
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .lineLimit(1)
             }
             Spacer()
             Text(track.seconds.durationString)
                 .font(.dsFootnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
                 .monospacedDigit()
         }
         .padding(.horizontal, AppSpacing.md)
@@ -111,7 +111,7 @@ struct RunPlaylistDetailView: View {
     private var provenanceNote: some View {
         Text("This is the playlist as Stride built it. Changes you make in Apple Music won't show here.")
             .font(.dsCaption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
     }
 
     private func color(for energy: RunPlaylistEnergy) -> Color {

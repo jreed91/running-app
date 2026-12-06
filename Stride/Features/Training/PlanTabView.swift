@@ -95,7 +95,7 @@ struct PlanTabView: View {
     private func sectionEyebrow(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .strideEyebrow()
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .padding(.horizontal, AppSpacing.xs)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -787,7 +787,7 @@ private struct PlanOverviewCard: View {
                     if let planSubtitle {
                         Text(planSubtitle)
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
                 Spacer()
@@ -980,7 +980,7 @@ private struct OverviewStat: View {
                 .lineLimit(1)
             Text(label)
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -1067,7 +1067,7 @@ private struct PlanWeekSummaryRow: View {
                                 .foregroundStyle(.tertiary)
                             Text(week.phase.localizedName)
                                 .font(.bodyRegular)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             // The current week has no badge: it sits under "This week" with
                             // the start pin beside it, and a "CURRENT" tag made a third marker.
                             if week.isCompleted && !isCurrentWeek {
@@ -1087,13 +1087,13 @@ private struct PlanWeekSummaryRow: View {
                             // either (S21).
                             Text(weekDateRange)
                                 .font(.dsCaption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             Text("·")
                                 .font(.dsCaption)
                                 .foregroundStyle(.tertiary)
                             Text("\(completedWorkouts)/\(totalWorkouts) workouts")
                                 .font(.dsCaption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.textSecondary)
                             // Start Running sessions are set in minutes, not distance, so
                             // a mile target contradicted the plan's own rules (F17).
                             if week.plan?.isStartRunningPlan != true {
@@ -1274,13 +1274,13 @@ private struct PlanWeekSummaryRow: View {
                 Text(week.completedDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference))
                     .foregroundStyle(.secondary)
                 Text("/ \(week.targetDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference))")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
             }
             .font(.dsCaption)
         } else {
             Text("\(week.targetDistanceKm.distanceStringFromKm(unit: appSettings.unitPreference)) target")
                 .font(.dsCaption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
         }
     }
 }

@@ -67,7 +67,7 @@ struct TrainingBreakCard: View {
                         .font(.dsSubhead.weight(.semibold))
                     Text(verbatim: TrainingBreakText.detail(trainingBreak, phase: phase))
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -77,7 +77,7 @@ struct TrainingBreakCard: View {
                phase != .upcoming {
                 Text("After this long away, a new plan built from where you are now may suit you better than picking this one back up.")
                     .font(.dsCaption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -197,7 +197,7 @@ struct TrainingBreakSheet: View {
                     case .failure(let refusal):
                         Text(verbatim: TrainingBreakText.refusal(refusal))
                             .font(.bodyRegular)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(AppSpacing.lg)
                             .strideCard()
@@ -228,7 +228,7 @@ struct TrainingBreakSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("What's going on?")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             StrideSegmentedControl(
                 selection: $reason,
                 options: TrainingBreak.Reason.allCases,
@@ -242,7 +242,7 @@ struct TrainingBreakSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("What should the plan do?")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             if modes.count > 1 {
                 StrideSegmentedControl(
                     selection: $mode,
@@ -262,7 +262,7 @@ struct TrainingBreakSheet: View {
         VStack(alignment: .leading, spacing: AppSpacing.sm) {
             Text("When?")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
             VStack(spacing: AppSpacing.sm) {
                 DatePicker(
                     "Starting",
@@ -277,7 +277,7 @@ struct TrainingBreakSheet: View {
                             .monospacedDigit()
                         Text(verbatim: TrainingBreakText.through(startDate: startDate, days: days))
                             .font(.dsCaption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.textSecondary)
                     }
                 }
             }
@@ -293,7 +293,7 @@ struct TrainingBreakSheet: View {
         return VStack(alignment: .leading, spacing: AppSpacing.md) {
             Text("What changes")
                 .strideEyebrow()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.textSecondary)
 
             VStack(alignment: .leading, spacing: 10) {
                 if !onBreak.isEmpty {
@@ -310,18 +310,18 @@ struct TrainingBreakSheet: View {
                 if proposal.ramp == nil, !plan.prescribesByTime {
                     Text("Short enough to pick the plan straight back up afterwards.")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                 }
                 if plan.isStartRunningPlan {
                     Text("When you're back, \u{201C}Repeat this week\u{201D} on the plan is a gentle way in.")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if proposal.suggestsRebuild {
                     Text("After this long away, a new plan built from where you are when you're back may suit you better than picking this one up.")
                         .font(.dsCaption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -347,7 +347,7 @@ struct TrainingBreakSheet: View {
     private var disclaimer: some View {
         Text(verbatim: TrainingBreakText.disclaimer(reason: reason))
             .font(.dsCaption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
