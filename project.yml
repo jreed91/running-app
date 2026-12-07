@@ -83,6 +83,8 @@ packages:
   # Claude as a third Foundation Models `LanguageModel`, next to the on-device model and
   # Private Cloud Compute (`AIProvider.claude`, TestFlight and Debug only for now). Beta
   # package from Anthropic; pinned below 0.3 because its API may move during the beta.
+  # Xcode Cloud resolves with automatic resolution off: a new or bumped remote package
+  # needs its pin in ci_scripts/Package.resolved too, or the build stops at resolution.
   ClaudeForFoundationModels:
     url: https://github.com/anthropics/ClaudeForFoundationModels.git
     minorVersion: 0.2.3
