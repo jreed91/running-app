@@ -101,18 +101,10 @@ final class WatchRunRelayUploader {
         }
     }
 
-    /// Asks watchOS to wake the app to try again, while runs are waiting.
+    /// Asks watchOS to wake the app to try again, while runs are waiting. Through
+    /// ``WatchBackgroundRefresh``, which also keeps the hourly plan refresh going.
     private func scheduleRetryIfNeeded() {
         guard hasPending else { return }
-        // `@Sendable` and touching nothing on the main actor: watchOS calls it on its own
-        // queue, and a closure that inherited this type's isolation would trap (#358).
-        WKApplication.shared().scheduleBackgroundRefresh(
-            withPreferredDate: Date().addingTimeInterval(Self.retryInterval),
-            userInfo: nil
-        ) { @Sendable error in
-            if let error {
-                Self.log.error("Could not schedule a retry: \(error.localizedDescription, privacy: .public)")
-            }
-        }
+        WatchBackgroundRefresh.scheduleNext()
     }
 }

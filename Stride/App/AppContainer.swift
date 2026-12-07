@@ -456,6 +456,13 @@ final class AppContainer {
             notificationService: notifications
         )
 
+        // The Watch's copy of today's plan in iCloud (`WatchContextRelay`), so it updates
+        // with the phone out of reach. Only when the runner syncs with iCloud at all, and
+        // never under test, where `CKContainer` traps.
+        if cloudKitEnabled, !UITestingSupport.isEnabled, !UITestingSupport.isHostingUnitTests {
+            WatchSyncService.shared.cloudPublisher = CloudKitWatchContextPublisher()
+        }
+
         self.configureCloudKitDiagnostics(cloudKitEnabled: cloudKitEnabled)
 
         self.wireSyncAndNotificationCallbacks(notifications: notifications)

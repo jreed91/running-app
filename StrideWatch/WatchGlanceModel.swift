@@ -40,6 +40,9 @@ final class WatchGlanceModel {
             return
         }
         guard receiver == nil, WCSession.isSupported() else { return }
+        // The iCloud copy last read, if any: it may be newer than what the phone last sent
+        // over WatchConnectivity, which `apply` sorts out when that arrives.
+        if let cached = WatchContextCloudCache.load() { apply(cached) }
         let receiver = WatchSessionReceiver { [weak self] context in
             Task { @MainActor in self?.apply(context) }
         }
@@ -49,9 +52,34 @@ final class WatchGlanceModel {
         session.activate()
     }
 
+    /// Shows `context` if it was published after the one on screen. The same context can
+    /// arrive by both routes, and either can be the stale one (``WatchContextRelay/newer(_:_:)``).
     private func apply(_ context: WatchContext) {
+        guard WatchContextRelay.newer(self.context, context) == context, self.context != context else { return }
         self.context = context
         startState = .idle
+    }
+
+    @ObservationIgnored private var isFetchingFromCloud = false
+    @ObservationIgnored private var lastCloudFetch: Date?
+
+    /// How soon a second foreground may read iCloud again. Background refresh is not held
+    /// back by it (`force`): watchOS already spaces those.
+    static let cloudFetchInterval: TimeInterval = 60
+
+    /// Reads the phone's iCloud copy of the context (``WatchContextRelay``) and shows it if
+    /// it is newer than what WatchConnectivity brought. This is how a plan change reaches a
+    /// Watch the phone is nowhere near. Called when the app comes to the front and from
+    /// background refresh.
+    func refreshFromCloud(force: Bool = false, now: Date = Date()) async {
+        guard !WatchDemo.isEnabled, !isFetchingFromCloud else { return }
+        if !force, let lastCloudFetch, now.timeIntervalSince(lastCloudFetch) < Self.cloudFetchInterval { return }
+        isFetchingFromCloud = true
+        lastCloudFetch = now
+        defer { isFetchingFromCloud = false }
+        guard let fetched = await WatchContextCloudReader().fetch() else { return }
+        WatchContextCloudCache.save(fetched)
+        apply(fetched)
     }
 
     /// Opens today's session in the Workout app, as the same structured workout the
