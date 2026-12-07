@@ -20,7 +20,7 @@ extension AICoachService {
         unit: UnitPreference,
         provider: AIProvider
     ) async -> WeekReviewWording? {
-        guard let backend = onDeviceBackend, await backend.isAvailable() else { return nil }
+        guard let backend = coachBackend(for: provider), await backend.isAvailable() else { return nil }
         let prompt = WeekReview.prompt(for: facts, unit: unit)
         do {
             let draft: WeekReviewDraft
@@ -55,7 +55,7 @@ extension AICoachService {
         provider: AIProvider
     ) async -> RaceBriefingWording? {
         guard RaceBriefing.applies(to: plan),
-              let backend = onDeviceBackend, await backend.isAvailable() else { return nil }
+              let backend = coachBackend(for: provider), await backend.isAvailable() else { return nil }
         let prompt = RaceBriefing.prompt(for: plan, unit: unit, course: course)
         do {
             let draft: RaceBriefingDraft
