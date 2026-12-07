@@ -437,7 +437,12 @@ final class AppContainer {
             healthKitRepository: hkRepository,
             notificationService: notifications,
             weatherService: weather,
-            context: context
+            context: context,
+            // Runs the Watch sent through iCloud (`WatchRunRelay`). Offline under test, for
+            // the reason `trainingGroups` is: no iCloud entitlement, and `CKContainer` traps.
+            relaySource: (UITestingSupport.isEnabled || UITestingSupport.isHostingUnitTests)
+                ? OfflineWatchRunRelaySource() as any WatchRunRelaySource
+                : CloudKitWatchRunRelaySource()
         )
         self.notificationRefreshService = NotificationRefreshService(
             notificationService: notifications,

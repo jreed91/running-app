@@ -10,6 +10,7 @@ import WatchKit
 struct StrideWatchApp: App {
     @WKApplicationDelegateAdaptor private var appDelegate: WatchAppDelegate
     @State private var model = WatchGlanceModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     private var recorder: WatchRunRecorder { appDelegate.recorder }
 
@@ -31,6 +32,12 @@ struct StrideWatchApp: App {
                     model.activate()
                     if WatchDemo.isEnabled, WatchDemo.showsRun { recorder.showDemoRun() }
                 }
+                // Runs finished with no network go to iCloud the next time the app is
+                // in front with one (``WatchRunRelayUploader``).
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    guard phase == .active else { return }
+                    Task { await WatchRunRelayUploader.shared.uploadPending() }
+                }
         }
     }
 }
@@ -45,5 +52,19 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate {
 
     func handleActiveWorkoutRecovery() {
         Task { await recorder.recover() }
+    }
+
+    /// The retry ``WatchRunRelayUploader`` asks for while runs are waiting to reach iCloud.
+    func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+        for task in backgroundTasks {
+            if task is WKApplicationRefreshBackgroundTask {
+                Task {
+                    await WatchRunRelayUploader.shared.uploadPending()
+                    task.setTaskCompletedWithSnapshot(false)
+                }
+            } else {
+                task.setTaskCompletedWithSnapshot(false)
+            }
+        }
     }
 }

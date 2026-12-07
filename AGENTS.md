@@ -880,6 +880,18 @@ WidgetRefreshService.refresh  →  WatchSyncService  →  WCSession application 
   why Start is only offered for *today's* session (`WatchContext.canStart`).
 - Recording a run inside Stride's own watch app (`HKWorkoutSession`, live pace and coaching
   on the wrist) is not built yet.
+- **A run recorded in Stride's Watch app reaches the phone two ways.** Apple Health syncs
+  the saved `HKWorkout`, but only over the pairing link (phone nearby or on the same
+  Wi-Fi). So the Watch also writes a `WatchRunRelay` (summary, thinned heart rate and
+  distance series, route) to the runner's private CloudKit database, zone `WatchRuns`,
+  record type `WatchRun`, as soon as it has Wi-Fi or cellular of its own
+  (`WatchRunRelayUploader`, retried from a file outbox on foreground and background
+  refresh). `WorkoutSyncService` imports relays on every sync pass and on foreground, keyed
+  by the HealthKit UUID, and deletes them from iCloud once stored. When the Health copy
+  arrives later with the same UUID, the run is *filled in* from it (cadence, elevation,
+  Health's samples), not imported twice: `WatchRunRelayLedger` lets those ids through the
+  pass's dedup set for up to 14 days. The Watch needs the iCloud capability (CloudKit,
+  `iCloud.com.running.stride`) on its App ID.
 - **The watch app targets watchOS 26, not 27.** watchOS 27 drops Series 6/7/8, SE 2 and
   the first Ultra, and those watches stay on 26 while their iPhones run iOS 27. Check any
   new watch API against watchOS 26 (or wrap it in `if #available(watchOS 27, *)`).

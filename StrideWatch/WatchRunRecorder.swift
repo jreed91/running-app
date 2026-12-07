@@ -60,6 +60,8 @@ final class WatchRunRecorder: NSObject {
     @ObservationIgnored private var autoPause = WatchAutoPause()
     /// The pause on screen was made by auto-pause, so the run view says so.
     private(set) var isAutoPaused = false
+    /// The thinned readings and route sent to iCloud for the phone (``WatchRunRelay``).
+    @ObservationIgnored private var relayRecorder = WatchRunRelayRecorder()
 
     var isActive: Bool {
         switch state {
@@ -116,6 +118,7 @@ final class WatchRunRecorder: NSObject {
             routeBuilder = HKWorkoutRouteBuilder(healthStore: healthStore, device: nil)
 
             let start = Date()
+            relayRecorder = WatchRunRelayRecorder()
             session.startActivity(with: start)
             try await builder.beginCollection(at: start)
             if let id = runSession?.sessionID {
@@ -178,6 +181,8 @@ final class WatchRunRecorder: NSObject {
         session = recovered
         self.builder = builder
         routeBuilder = HKWorkoutRouteBuilder(healthStore: healthStore, device: nil)
+        // Like the route, the relay's readings restart from here.
+        relayRecorder = WatchRunRelayRecorder()
         metrics = currentMetrics(at: Date())
         cues.resume(at: metrics)
         state = recovered.state == .paused ? .paused : .running
@@ -250,12 +255,27 @@ final class WatchRunRecorder: NSObject {
             if let routeBuilder {
                 _ = try? await routeBuilder.finishRoute(with: workout, metadata: nil)
             }
+            relayToPhone(workout: workout, final: final)
             reset()
             state = .finished(final)
         } catch {
             reset()
             state = .failed(String(localized: "The run couldn't be saved to Apple Health."))
         }
+    }
+
+    /// Hands the saved run to iCloud too, so the phone gets it even when it isn't near
+    /// the Watch for Apple Health to sync (``WatchRunRelay``).
+    private func relayToPhone(workout: HKWorkout, final: WatchRunMetrics) {
+        let relay = relayRecorder.relay(
+            healthKitWorkoutID: workout.uuid.uuidString,
+            startDate: workout.startDate,
+            final: final,
+            sessionID: runSession?.sessionID
+        )
+        let uploader = WatchRunRelayUploader.shared
+        uploader.enqueue(relay)
+        Task { await uploader.uploadPending() }
     }
 
     /// Back to the home screen after the summary or an error.
@@ -315,6 +335,7 @@ final class WatchRunRecorder: NSObject {
     func refresh(at date: Date = Date()) {
         guard builder != nil, isActive else { return }
         metrics = currentMetrics(at: date)
+        if state == .running { relayRecorder.record(metrics) }
         advanceSteps()
         checkBattery(at: date)
     }
@@ -388,6 +409,14 @@ final class WatchRunRecorder: NSObject {
             accepted.append(location)
             lastAcceptedLocation = location
         }
+        let points = accepted.map { fix in
+            Coordinate(
+                latitude: fix.coordinate.latitude,
+                longitude: fix.coordinate.longitude,
+                altitude: fix.verticalAccuracy > 0 ? fix.altitude : nil
+            )
+        }
+        relayRecorder.record(route: points)
         guard !accepted.isEmpty else { return }
         // The async form, not the completion handler: a closure written here would be
         // main-actor isolated and trap when HealthKit calls it on its own queue (#358).
@@ -423,6 +452,7 @@ final class WatchRunRecorder: NSObject {
         builder = nil
         routeBuilder = nil
         lastAcceptedLocation = nil
+        relayRecorder = WatchRunRelayRecorder()
         lowBatteryPercent = nil
         lastBatteryCheck = .distantPast
         clearAutoPause()
