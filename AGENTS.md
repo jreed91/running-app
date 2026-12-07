@@ -906,6 +906,14 @@ WidgetRefreshService.refresh  →  WatchSyncService  →  WCSession application 
   Health's samples), not imported twice: `WatchRunRelayLedger` lets those ids through the
   pass's dedup set for up to 14 days. The Watch needs the iCloud capability (CloudKit,
   `iCloud.com.running.stride`) on its App ID.
+- **The plan reaches the Watch two ways too.** `WatchSyncService` sends the `WatchContext`
+  over WatchConnectivity (pairing link only) and, when the runner syncs with iCloud, also
+  writes it to one record in their private database (`WatchContextRelay`: zone and record
+  type `WatchPlan`, record `current`, payload `BYTES`), only when something the Watch shows
+  changed. The Watch reads it on foreground (at most once a minute) and from an hourly
+  background refresh (`WatchBackgroundRefresh`, which also carries the run upload retry),
+  caches it in `UserDefaults`, and shows whichever copy has the later
+  `snapshot.generatedAt`. No push: a plan change shows up at the next open or refresh.
 - **The watch app targets watchOS 26, not 27.** watchOS 27 drops Series 6/7/8, SE 2 and
   the first Ultra, and those watches stay on 26 while their iPhones run iOS 27. Check any
   new watch API against watchOS 26 (or wrap it in `if #available(watchOS 27, *)`).

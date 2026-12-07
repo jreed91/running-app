@@ -32,6 +32,20 @@ final class WatchSyncService: NSObject {
     /// nothing new to send otherwise.
     private var latest: WatchContext?
 
+    /// The iCloud copy's writer, so the Watch can pick up a plan change with the phone out
+    /// of reach (``WatchContextRelay``). Set by `AppContainer`; `nil` under test, where
+    /// making a `CKContainer` traps, and then only WatchConnectivity is used.
+    var cloudPublisher: (any WatchContextCloudPublisher)?
+
+    /// The last context written to iCloud this launch, or waiting to be. `publish` runs on
+    /// every widget refresh and most change nothing the Watch shows, so only a context
+    /// that differs from this one is written (``WatchContextRelay/isEquivalent(_:_:)``).
+    private var lastCloudContext: WatchContext?
+    /// The newest context not yet handed to ``cloudPublisher``, and the task writing them
+    /// one at a time, so a slow save can never land after a newer one.
+    private var pendingCloudContext: WatchContext?
+    private var cloudTask: Task<Void, Never>?
+
     private override init() {
         super.init()
     }
@@ -210,6 +224,28 @@ final class WatchSyncService: NSObject {
                 label: "Watch",
                 level: .debug
             )
+        }
+        sendToCloud(latest)
+    }
+
+    // MARK: - iCloud
+
+    /// Queues `context` for iCloud unless it shows the same as the last one written. Behind
+    /// the same paired-and-installed check as the WatchConnectivity copy: a runner with no
+    /// Watch gets no record.
+    private func sendToCloud(_ context: WatchContext) {
+        guard let cloudPublisher else { return }
+        if let lastCloudContext, WatchContextRelay.isEquivalent(lastCloudContext, context) { return }
+        lastCloudContext = context
+        pendingCloudContext = context
+        guard cloudTask == nil else { return }
+        cloudTask = Task { @MainActor [weak self] in
+            while let self, let next = self.pendingCloudContext {
+                self.pendingCloudContext = nil
+                guard let payload = try? WatchContextRelay.encode(next) else { continue }
+                await cloudPublisher.publish(payload, publishedAt: next.snapshot.generatedAt)
+            }
+            self?.cloudTask = nil
         }
     }
 }
