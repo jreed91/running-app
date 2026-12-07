@@ -346,4 +346,19 @@ struct AppSettingsTests {
 
         #expect(settings.aiProvider == .applePrivateCloud)
     }
+
+    @Test("Claude is offered in test builds and a stored Claude choice is kept there")
+    func claudeIsOfferedInTestBuilds() {
+        let defaults = InMemoryStore()
+        let ubiquitous = InMemoryStore()
+        defaults.set(AIProvider.claude.rawValue, forKey: "aiProvider")
+
+        let settings = AppSettings(defaults: defaults, ubiquitous: ubiquitous)
+
+        // Unit tests run a Debug build, which offers Claude; an App Store build doesn't,
+        // and reads the same stored value as Private Cloud Compute.
+        #expect(AppSettings.isClaudeAvailable)
+        #expect(AppSettings.offeredAIProviders.contains(.claude))
+        #expect(settings.aiProvider == .claude)
+    }
 }

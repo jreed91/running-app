@@ -51,6 +51,9 @@ struct SettingsView: View {
     /// The What's New sheet opened from the TestFlight card. Outside `#if DEBUG` for the
     /// same reason as `pccStatus`: the TestFlight card ships in Release builds.
     @State private var whatsNewPreview: Release?
+    /// The Claude model `AIProvider.claude` runs on (`ClaudeCoachModel`). Device-local, not
+    /// synced, and outside `#if DEBUG` because TestFlight (a Release build) shows it too.
+    @AppStorage(ClaudeCoachModel.defaultsKey) private var claudeModel: ClaudeCoachModel = .opus
     @State private var whatsNewResetDone = false
     #if DEBUG
     @State private var seedWeeks = 8
@@ -513,13 +516,26 @@ struct SettingsView: View {
                 rowDivider
                 StrideSegmentedControl(
                     selection: Bindable(appSettings).aiProvider,
-                    options: AIProvider.allCases,
-                    title: { Text($0 == .appleOnDevice ? "On iPhone" : "Private Cloud") },
-                    subtitle: { Text($0 == .appleOnDevice ? "Apple Intelligence" : "Apple's servers") }
+                    options: AppSettings.offeredAIProviders,
+                    title: { Text(Self.aiProviderTitle(for: $0)) },
+                    subtitle: { Text(Self.aiProviderSubtitle(for: $0)) }
                 )
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Where coaching runs")
                 .padding(AppSpacing.lg)
+                // TestFlight and Debug only (`AppSettings.isClaudeAvailable`): which
+                // Claude model to compare with Apple's.
+                if appSettings.aiProvider == .claude {
+                    rowDivider
+                    StrideSegmentedControl(
+                        selection: $claudeModel,
+                        options: ClaudeCoachModel.allCases,
+                        title: { Text(verbatim: $0.shortName) }
+                    )
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Claude model")
+                    .padding(AppSpacing.lg)
+                }
                 if appSettings.aiProvider == .applePrivateCloud,
                    let status = pccStatus,
                    status.quotaMessage != nil || status.canRequestLimitIncrease {
@@ -563,11 +579,33 @@ struct SettingsView: View {
     /// Static and status-in-hand rather than a computed property reading `pccStatus`:
     /// the footnote is a pure function of the provider and the snapshot, so it reads the
     /// same way the row above it does and has nothing to fall out of step with.
+    private static func aiProviderTitle(for provider: AIProvider) -> String {
+        switch provider {
+        case .appleOnDevice: return String(localized: "On iPhone", comment: "AI model picker segment")
+        case .applePrivateCloud: return String(localized: "Private Cloud", comment: "AI model picker segment")
+        // A product name, not translated.
+        case .claude: return "Claude"
+        }
+    }
+
+    private static func aiProviderSubtitle(for provider: AIProvider) -> String {
+        switch provider {
+        case .appleOnDevice: return String(localized: "Apple Intelligence", comment: "AI model picker segment subtitle")
+        case .applePrivateCloud: return String(localized: "Apple's servers", comment: "AI model picker segment subtitle")
+        case .claude: return String(localized: "Anthropic", comment: "AI model picker segment subtitle")
+        }
+    }
+
     private static func aiProviderFootnote(
         for provider: AIProvider,
         status: ServerModelStatus?
     ) -> String {
         switch provider {
+        case .claude:
+            return String(
+                localized: "Testing only. Coaching runs on Anthropic's Claude: your prompts and the run data in them go to Anthropic's servers. Needs a connection, with no fallback to Apple's models.",
+                comment: "Settings footnote for the Claude AI model (TestFlight only)"
+            )
         case .appleOnDevice:
             return String(
                 localized: "Runs on your iPhone with Apple Intelligence. Your training data never leaves it.",

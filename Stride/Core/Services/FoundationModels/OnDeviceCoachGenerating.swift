@@ -285,4 +285,14 @@ enum OnDeviceCoachFactory {
         return nil
         #endif
     }
+
+    /// The backend for `AIProvider.claude`: the same Foundation Models backend, with every
+    /// request on Claude. `nil` where the framework is missing, like `makeDefault()`.
+    static func makeClaude() -> (any OnDeviceCoachGenerating)? {
+        #if canImport(FoundationModels)
+        return FoundationModelsCoachBackend(usesClaude: true)
+        #else
+        return nil
+        #endif
+    }
 }
