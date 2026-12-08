@@ -135,10 +135,10 @@ struct WidgetSnapshotBuilderTests {
         #expect(card?.isRest == false)
     }
 
-    @Test("A session the plan has already passed still shows, labelled Overdue")
+    @Test("A session missed yesterday still shows, labelled Overdue")
     func overdueSessionIsChosenBeforeFutureOnes() {
         let plan = makePlan(in: makeContext(), sessions: [
-            Session(date: offset(-2, from: now), type: .interval),
+            Session(date: offset(-1, from: now), type: .interval),
             Session(date: offset(2, from: now), type: .easy)
         ])
 
@@ -146,6 +146,54 @@ struct WidgetSnapshotBuilderTests {
 
         #expect(card?.title == WorkoutType.interval.localizedName)
         #expect(card?.dayLabel(asOf: now, calendar: calendar) == "Overdue")
+    }
+
+    /// The Watch bug: a gym day the runner never marked done sat on the Watch for days in
+    /// place of the long run Home showed, because "earliest outstanding" had no lower bound.
+    @Test("A session missed more than a day ago no longer hides the next one")
+    func staleMissedSessionIsDropped() {
+        let plan = makePlan(in: makeContext(), sessions: [
+            Session(date: offset(-3, from: now), type: .strength, meters: nil),
+            Session(date: offset(1, from: now), type: .longRun, meters: 20_000)
+        ])
+
+        let card = WidgetSnapshotBuilder.nextWorkout(in: plan, unit: .metric, now: now, calendar: calendar)
+
+        #expect(card?.title == WorkoutType.longRun.localizedName)
+        #expect(card?.dayLabel(asOf: now, calendar: calendar) == "Tomorrow")
+    }
+
+    @Test("Today's run comes before yesterday's missed strength session")
+    func todayBeatsYesterdaysMiss() {
+        let plan = makePlan(in: makeContext(), sessions: [
+            Session(date: offset(-1, from: now), type: .strength, meters: nil),
+            Session(date: now, type: .longRun, meters: 20_000)
+        ])
+
+        let card = WidgetSnapshotBuilder.nextWorkout(in: plan, unit: .metric, now: now, calendar: calendar)
+
+        #expect(card?.title == WorkoutType.longRun.localizedName)
+        #expect(card?.dayLabel(asOf: now, calendar: calendar) == "Today")
+    }
+
+    /// Same-day pairs are ordinary since strength shifts along with the runs; Home lists
+    /// the run first, so the Watch must too.
+    @Test("On a day with a run and strength, the run is the card")
+    func runBeatsStrengthOnTheSameDay() {
+        // Strength at midnight, the run at noon: an earlier clock time must not win.
+        let strengthFirst = calendar.startOfDay(for: now)
+        let plan = makePlan(in: makeContext(), sessions: [
+            Session(date: strengthFirst, type: .strength, meters: nil),
+            Session(date: now, type: .longRun, meters: 20_000)
+        ])
+
+        let today = WidgetSnapshotBuilder.nextWorkout(in: plan, unit: .metric, now: now, calendar: calendar)
+        let dayBefore = WidgetSnapshotBuilder.nextWorkout(
+            in: plan, unit: .metric, now: offset(-1, from: now), calendar: calendar
+        )
+
+        #expect(today?.title == WorkoutType.longRun.localizedName)
+        #expect(dayBefore?.title == WorkoutType.longRun.localizedName)
     }
 
     @Test("A completed session is skipped in favour of the next one")
