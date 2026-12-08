@@ -68,6 +68,32 @@ struct HomeLayoutTests {
         #expect(!prompt.contains("- weather:"))
     }
 
+    /// Dec 2026: an easy run at 87% hard effort that felt easy got "easy done right" on
+    /// Home while its coach page said "ran too hard". The note now reads the same verdict.
+    @Test func anEasyRunTooHardByHeartRateSaysSoEvenWhenItFeltEasy() {
+        let run = HomeLayoutFacts.Run(
+            date: now, type: .easy, meters: 4_350, seconds: 2_580, feel: .easy,
+            effort: RunEffortCheck(hardEffortPercent: 87, maxHRIsEstimated: false)
+        )
+        let prompt = HomeLayout.prompt(for: facts(runs: [run]), unit: .metric, calendar: calendar)
+        #expect(prompt.contains("felt easy, heart rate 87% of the time at a hard effort or harder, "
+            + "so by heart rate this easy run was run too hard"))
+        #expect(HomeLayout.instructions.contains("A run's heart rate outranks how it felt"))
+
+        let estimated = HomeLayoutFacts.Run(
+            date: now, type: .easy, meters: 4_350, seconds: 2_580, feel: .easy,
+            effort: RunEffortCheck(hardEffortPercent: 87, maxHRIsEstimated: true)
+        )
+        let hedged = HomeLayout.prompt(for: facts(runs: [estimated]), unit: .metric, calendar: calendar)
+        #expect(hedged.contains("zones estimated from age"))
+        #expect(!hedged.contains("run too hard"))
+
+        // A fresh effort read is a new situation, so a cached note written without it goes.
+        let plain = HomeLayoutFacts.Run(date: now, type: .easy, meters: 4_350, seconds: 2_580, feel: .easy)
+        #expect(HomeLayout.fingerprint(of: facts(runs: [run]), unit: .metric, calendar: calendar)
+            != HomeLayout.fingerprint(of: facts(runs: [plain]), unit: .metric, calendar: calendar))
+    }
+
     @Test func weatherIsInThePromptButNotTheFingerprint() {
         let weather = WorkoutWeather(
             temperatureCelsius: 4,
