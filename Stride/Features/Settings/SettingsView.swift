@@ -41,19 +41,16 @@ struct SettingsView: View {
     @Environment(\.colorScheme) private var colorScheme
     /// Settings opens as a sheet from Home's profile button (it was a tab).
     @Environment(\.dismiss) private var dismiss
-    /// Private Cloud Compute availability + daily quota, refreshed whenever the model
-    /// picker changes. `nil` until read, and on devices with no server model at all.
-    ///
-    /// Outside the `#if DEBUG` block below on purpose: the AI Coach card ships in
-    /// Release, so a debug-only declaration compiles in Debug and then fails the archive
-    /// with "Cannot find 'pccStatus' in scope".
+    /// Private Cloud Compute availability + daily quota, refreshed whenever the model picker changes; nil until read.
+    /// Outside `#if DEBUG` on purpose: the AI Coach card ships in Release, so a debug-only declaration fails the
+    /// archive with "Cannot find 'pccStatus' in scope".
     @State private var pccStatus: ServerModelStatus?
-    /// The What's New sheet opened from the TestFlight card. Outside `#if DEBUG` for the
-    /// same reason as `pccStatus`: the TestFlight card ships in Release builds.
+    /// The What's New sheet opened from the TestFlight card. Outside `#if DEBUG` like `pccStatus`.
     @State private var whatsNewPreview: Release?
-    /// The Claude model `AIProvider.claude` runs on (`ClaudeCoachModel`). Device-local, not
-    /// synced, and outside `#if DEBUG` because TestFlight (a Release build) shows it too.
+    /// The Claude model `AIProvider.claude` runs on, and the AI-arranged Home experiment (`HomeLayout`): device-local,
+    /// outside `#if DEBUG` because TestFlight (a Release build) shows them too.
     @AppStorage(ClaudeCoachModel.defaultsKey) private var claudeModel: ClaudeCoachModel = .opus
+    @AppStorage(HomeLayoutStore.enabledKey) private var aiHomeEnabled = false
     @State private var whatsNewResetDone = false
     #if DEBUG
     @State private var seedWeeks = 8
@@ -502,16 +499,13 @@ struct SettingsView: View {
 
     private var aiCoachCard: some View {
         settingsSection("AI Coach") {
-            // Named "AI Coach", the same words the coach chat uses when it sends the
-            // runner here to switch it on.
+            // Named "AI Coach", the same words the coach chat uses when it sends the runner here.
             settingsRow(icon: .bolt, iconColor: .brand, title: "AI Coach") {
                 Toggle("AI Coach", isOn: Bindable(appSettings).aiInsightsEnabled)
                     .labelsHidden()
                     .tint(.brand)
             }
-            // The model only matters while the coach is on. A segmented control rather
-            // than a menu `Picker`: the menu drew in system blue and its long value
-            // ("Apple Private Cloud Compute") wrapped over the row's own title.
+            // The model only matters while the coach is on. Segmented, not a menu `Picker` (system blue, wrapped value).
             if appSettings.aiInsightsEnabled {
                 rowDivider
                 StrideSegmentedControl(
@@ -535,6 +529,13 @@ struct SettingsView: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Claude model")
                     .padding(AppSpacing.lg)
+                }
+                if AppSettings.isClaudeAvailable {
+                    rowDivider
+                    settingsRow(icon: .sparkles, iconColor: .brand, title: "AI-arranged Home") {
+                        Toggle("AI-arranged Home", isOn: $aiHomeEnabled).labelsHidden().tint(.brand)
+                    }
+                    .accessibilityIdentifier("settings.aiHome")
                 }
                 if appSettings.aiProvider == .applePrivateCloud,
                    let status = pccStatus,
@@ -1006,8 +1007,7 @@ struct SettingsView: View {
         title: String,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        // The title never wraps: "Max HR" beside its stepper read "Max / HR" because the
-        // stepper's value is `.fixedSize()` and the title was the part that gave way. At
+        // The title never wraps: "Max HR" beside its stepper read "Max / HR" (the stepper's value is `.fixedSize()`). At
         // accessibility text sizes, where the two can't share a line, the control drops
         // under the title at the trailing edge, like Settings.app. Decided by the text size
         // rather than `ViewThatFits`: a `Stepper`'s ideal width is wider than it draws, so

@@ -1,0 +1,126 @@
+import Foundation
+import Observation
+
+/// Home's AI-arranged layout (experiment): the cached layout, the weather for its weather
+/// card, and the refresh that asks a model for a new one. See `HomeLayout` for the rules.
+///
+/// The cached layout shows at once; a refresh runs when Home appears and the runner's
+/// situation changed (a run, a plan edit, a card appearing) or the day turned. A failed
+/// refresh leaves the cached layout, or the classic Home on a first launch.
+@Observable
+@MainActor
+final class HomeLayoutModel {
+
+    private(set) var layout: HomeLayout? = HomeLayoutStore.load()
+    private(set) var isRefreshing = false
+    /// Conditions near now where the runner usually runs; nil until fetched or without
+    /// an outdoor run to place them.
+    private(set) var weather: WorkoutWeather?
+    @ObservationIgnored private var weatherFetchedAt: Date?
+
+    /// Asks for a new layout when the cached one is stale (or always, with `force`).
+    func refresh(
+        force: Bool,
+        container: AppContainer,
+        unit: UnitPreference,
+        runs: [RunWorkout],
+        makeFacts: (WorkoutWeather?) -> HomeLayoutFacts
+    ) async {
+        guard !isRefreshing else { return }
+        await loadWeather(runs: runs, service: container.weatherService)
+        let facts = makeFacts(weather)
+        let now = facts.now
+        let fingerprint = HomeLayout.fingerprint(of: facts, unit: unit)
+        guard force || (HomeLayout.needsRefresh(layout, fingerprint: fingerprint, now: now)
+            && HomeLayoutStore.mayAttempt(fingerprint: fingerprint, now: now)) else { return }
+
+        HomeLayoutStore.recordAttempt(fingerprint: fingerprint, at: now)
+        isRefreshing = true
+        defer { isRefreshing = false }
+        let fresh = await container.aiCoachService.writeHomeLayout(
+            for: facts,
+            unit: unit,
+            tryClaude: AppSettings.isClaudeAvailable
+        )
+        guard let fresh else { return }
+        HomeLayoutStore.save(fresh)
+        layout = fresh
+    }
+
+    /// Reads the weather at most once an hour, from the usual run location's forecast.
+    /// The location goes to WeatherKit only, never to the layout's prompt.
+    private func loadWeather(runs: [RunWorkout], service: WeatherService) async {
+        let now = Date()
+        if let fetched = weatherFetchedAt, now.timeIntervalSince(fetched) < 3_600 { return }
+        weatherFetchedAt = now
+        let outdoor = runs.filter { $0.workoutLocation == .outdoor }.prefix(5)
+        guard let coordinate = HeatAdvisoryService.usualRunLocation(from: Array(outdoor)) else { return }
+        let forecast = await service.hourlyForecast(at: coordinate, on: now)
+        let hour = Calendar.current.component(.hour, from: now)
+        weather = HeatAdvisoryService.closestHour(to: hour, in: forecast)?.conditions
+    }
+
+    // MARK: - Facts
+
+    /// Home's state as the model reads it: the last two weeks of runs, this week's plan,
+    /// the goal race, the weather and which cards have something to show.
+    static func facts(
+        runs: [RunWorkout],
+        plan: TrainingPlan?,
+        profile: UserProfile?,
+        weather: WorkoutWeather?,
+        coachTip: String?,
+        offered: [HomeCardKind],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> HomeLayoutFacts {
+        let since = calendar.date(
+            byAdding: .day, value: -HomeLayout.recentRunDays, to: calendar.startOfDay(for: now)
+        ) ?? now
+        let recent = runs.runsOnly.filter { $0.date >= since && $0.date <= now }.map {
+            HomeLayoutFacts.Run(
+                date: $0.date,
+                type: $0.intendedWorkoutType,
+                meters: $0.distanceMeters,
+                seconds: $0.durationSeconds,
+                feel: $0.feel
+            )
+        }
+        let week = (plan?.currentWeek?.workouts ?? []).map {
+            HomeLayoutFacts.Session(
+                date: $0.scheduledDate,
+                type: $0.workoutType,
+                meters: $0.targetDistanceMeters,
+                isCompleted: $0.isCompleted
+            )
+        }
+        let race = RaceDayPlan.resolve(profile: profile, plan: plan, runs: runs, now: now, calendar: calendar)
+            .map { resolved -> HomeLayoutFacts.Race in
+                let daysOut: Int
+                if case .finished(let daysSince) = resolved.phase {
+                    daysOut = -daysSince
+                } else {
+                    daysOut = resolved.phase.daysOut ?? 0
+                }
+                return HomeLayoutFacts.Race(
+                    name: resolved.raceName,
+                    meters: resolved.distanceMeters,
+                    daysOut: daysOut,
+                    goalSeconds: resolved.goal?.finishSeconds
+                )
+            }
+        let breakNote = plan
+            .flatMap { TrainingBreakStore.current(forPlan: $0.id, now: now, calendar: calendar) }?
+            .coachNote(on: now, calendar: calendar)
+        return HomeLayoutFacts(
+            now: now,
+            runs: recent,
+            week: week,
+            race: race,
+            weather: weather,
+            breakNote: breakNote,
+            coachTip: coachTip,
+            offered: offered
+        )
+    }
+}

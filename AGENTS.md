@@ -823,6 +823,30 @@ build still runs — `availability` reports unavailable and every request goes o
 
 Reference: [Adding server-side intelligence with Private Cloud Compute](https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute).
 
+### AI-arranged Home (experiment)
+
+TestFlight and Debug builds only, behind Settings → AI Coach → "AI-arranged Home"
+(device-local `HomeLayoutStore.enabledKey`, off by default, needs the AI Coach on).
+
+- **A fixed catalog, not free UI.** `HomeCardKind` lists the cards a model may place
+  below today's session; the model picks, orders and headlines them and writes one note
+  (`HomeCardKind.note`). Today's session, its Start button and the alert slot stay pinned.
+  Every number a catalog card shows comes from the app. A new card is a new case, a
+  `promptDescription`, an `availableHomeCards` check and an `aiHomeCard` branch in
+  `DashboardView`.
+- **Checked like the coach.** `HomeLayout.validated` drops unknown or repeated cards, a
+  headline carrying a number the prompt doesn't (the card stays), and the whole note on
+  one bad number. A draft with no usable cards keeps the previous layout.
+- **Summaries only.** The prompt holds 14 days of runs, this week's sessions, the race,
+  the weather and the coach tip. The usual run location goes to WeatherKit, never to a model.
+- **Cached and refreshed.** The last layout shows at once (`HomeLayoutStore`, device-local);
+  a new one is asked for when `HomeLayout.fingerprint` (runs, plan, race, break, offered
+  cards; not the weather) changes or the day turns. A failed request is not retried for the
+  same facts within `HomeLayout.retryInterval`. No layout yet means the classic Home.
+- **Model.** Claude (`ClaudeCoachModel.current`) first, then Apple Intelligence (PCC,
+  on-device on quota): `AICoachService.writeHomeLayout`. The footer under the cards opens
+  `AIHomeDebugSheet`: model, time, reasoning, cards, note and the prompt as sent.
+
 ## Widget Data Flow
 
 The widget extension **cannot read the SwiftData store.** It is a separate process with its
