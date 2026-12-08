@@ -144,14 +144,20 @@ enum WidgetSnapshotBuilder {
 
     /// The session to put on the card.
     ///
-    /// Resolved in the order a runner would ask the question:
+    /// Resolved in the order a runner would ask the question, and in the same terms as
+    /// Home's "today" card (``ScheduledDayResolver``), so the Watch and the widgets never
+    /// disagree with the phone about what is next:
     ///
-    /// 1. Anything still outstanding **today** — including a session from yesterday or
-    ///    earlier that the plan has not marked done, which is what the runner is most
-    ///    likely to be about to do.
-    /// 2. A rest day the plan explicitly schedules for today. Returned as a value rather
+    /// 1. Anything still outstanding **today**. When a day holds more than one session,
+    ///    the run comes first, then strength and cross-training (the resolver's order).
+    /// 2. A session missed by no more than ``ScheduledDayResolver/maximumDaysLateToStart``
+    ///    days (labelled "Overdue"), the most recent day first. Older misses are dropped:
+    ///    they can no longer be started, and an uncompleted gym day from last week used to
+    ///    sit on the Watch in place of today's long run, because "earliest outstanding"
+    ///    had no lower bound and ranked by date alone.
+    /// 3. A rest day the plan explicitly schedules for today. Returned as a value rather
     ///    than `nil` so "the plan says rest" cannot render as "there is no plan" (N23).
-    /// 3. The next scheduled session in the future.
+    /// 4. The next scheduled session in the future, runs first on a shared day.
     ///
     /// Only the **active** plan is consulted. Retired plans keep their future days — they
     /// are preserved as history, not deleted — so without that filter a widget could sit
@@ -168,7 +174,7 @@ enum WidgetSnapshotBuilder {
     }
 
     /// The ``ScheduledWorkout`` behind ``nextWorkout(in:unit:now:calendar:)``'s card, by
-    /// the same three rules. Split out so the watch app's Start button (B3) is built from
+    /// the same rules. Split out so the watch app's Start button (B3) is built from
     /// the very session the card it sits on describes, rather than from a second lookup
     /// that could pick a different one.
     static func nextScheduledWorkout(
@@ -179,27 +185,48 @@ enum WidgetSnapshotBuilder {
         guard let plan, plan.isActive else { return nil }
 
         let today = calendar.startOfDay(for: now)
-        let all = (plan.weeks ?? [])
-            .flatMap { $0.workouts ?? [] }
-            .sorted { $0.scheduledDate < $1.scheduledDate }
 
-        let outstanding = all.filter { !$0.isCompleted && $0.workoutType != .rest }
-
-        // 1. Today or overdue — earliest first, so a missed Tuesday shows before Thursday.
-        if let due = outstanding.first(where: { calendar.startOfDay(for: $0.scheduledDate) <= today }) {
+        // 1. Today's outstanding sessions, run first.
+        if let due = outstandingSession(on: today, in: plan, calendar: calendar) {
             return due
         }
 
-        // 2. A genuine rest day.
-        let restToday = all.first {
-            $0.workoutType == .rest && calendar.isDate($0.scheduledDate, inSameDayAs: today)
+        // 2. Missed by a day (or the resolver's tolerance), most recent day first.
+        let maxLate = ScheduledDayResolver.maximumDaysLateToStart
+        if maxLate > 0 {
+            for daysLate in 1...maxLate {
+                guard let day = calendar.date(byAdding: .day, value: -daysLate, to: today) else { continue }
+                if let missed = outstandingSession(on: day, in: plan, calendar: calendar) {
+                    return missed
+                }
+            }
         }
+
+        // 3. A genuine rest day.
+        let restToday = ScheduledDayResolver.workouts(on: today, in: plan, calendar: calendar)
+            .first { $0.workoutType == .rest }
         if let restToday {
             return restToday
         }
 
-        // 3. The next thing on the plan.
-        return outstanding.first { calendar.startOfDay(for: $0.scheduledDate) > today }
+        // 4. The next day with something on it, run first. The resolver finds the day; the
+        // pick within it uses day order, because a shifted strength session can carry an
+        // earlier clock time than the run it now shares a day with.
+        guard let next = ScheduledDayResolver.nextSession(after: today, in: plan, calendar: calendar) else {
+            return nil
+        }
+        return outstandingSession(on: next.scheduledDate, in: plan, calendar: calendar) ?? next
+    }
+
+    /// The first uncompleted, non-rest session on `day`, in the resolver's day order
+    /// (runs, then walks, strength, cross-training).
+    private static func outstandingSession(
+        on day: Date,
+        in plan: TrainingPlan,
+        calendar: Calendar
+    ) -> ScheduledWorkout? {
+        ScheduledDayResolver.sessions(on: day, in: plan, calendar: calendar)
+            .first { !$0.isCompleted }
     }
 
     private static func card(
