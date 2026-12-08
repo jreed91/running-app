@@ -5,8 +5,9 @@ import Foundation
 
 extension AICoachService {
 
-    /// A checked Home layout for `facts`, or nil when no model answered with anything
-    /// usable, which leaves Home on its cached layout or the classic one.
+    /// A checked Home layout for `facts`, or none when no model answered with anything
+    /// usable (Home keeps its cached layout or the classic one), with every failure on
+    /// the way, so Home can say why rather than show nothing.
     ///
     /// Claude first when `tryClaude` (TestFlight and Debug builds, `AppSettings.isClaudeAvailable`),
     /// then Apple Intelligence: Private Cloud Compute, on-device once the daily allowance
@@ -16,8 +17,9 @@ extension AICoachService {
         for facts: HomeLayoutFacts,
         unit: UnitPreference,
         tryClaude: Bool
-    ) async -> HomeLayout? {
+    ) async -> HomeLayoutAttempt {
         let prompt = HomeLayout.prompt(for: facts, unit: unit)
+        var problems: [String] = []
         if tryClaude, let claude = claudeBackend, await claude.isAvailable() {
             let name = "Claude \(ClaudeCoachModel.current.shortName)"
             do {
@@ -27,18 +29,23 @@ extension AICoachService {
                     useServerModel: true
                 )
                 if let layout = HomeLayout.validated(draft, facts: facts, unit: unit, modelName: name) {
-                    return layout
+                    return HomeLayoutAttempt(layout: layout, problems: problems)
                 }
-                AppLogger.log("Home layout from \(name) failed its checks", label: "ai-home", level: .info)
+                problems.append("\(name): its answer had no usable cards")
             } catch {
-                AppLogger.log("Home layout from \(name) failed: \(error)", label: "ai-home", level: .error)
+                problems.append("\(name): \(error)")
             }
+        } else if tryClaude {
+            problems.append("Claude: not available in this build")
         }
 
-        guard let apple = onDeviceBackend, await apple.isAvailable() else { return nil }
+        guard let apple = onDeviceBackend, await apple.isAvailable() else {
+            problems.append("Apple Intelligence: not available on this device")
+            return HomeLayoutAttempt(layout: nil, problems: problems)
+        }
+        let name = "Apple Intelligence"
         do {
             let draft: HomeLayoutDraft
-            let name = "Apple Intelligence"
             do {
                 draft = try await apple.generateHomeLayout(
                     instructions: HomeLayout.instructions,
@@ -52,10 +59,19 @@ extension AICoachService {
                     useServerModel: false
                 )
             }
-            return HomeLayout.validated(draft, facts: facts, unit: unit, modelName: name)
+            let layout = HomeLayout.validated(draft, facts: facts, unit: unit, modelName: name)
+            if layout == nil { problems.append("\(name): its answer had no usable cards") }
+            return HomeLayoutAttempt(layout: layout, problems: problems)
         } catch {
-            AppLogger.log("Home layout from Apple Intelligence failed: \(error)", label: "ai-home", level: .error)
-            return nil
+            problems.append("\(name): \(error)")
+            return HomeLayoutAttempt(layout: nil, problems: problems)
         }
     }
+}
+
+/// What one request for a Home layout came to: the layout, if any model wrote a usable
+/// one, and what went wrong along the way, for Home's status line and the debug sheet.
+struct HomeLayoutAttempt: Sendable {
+    let layout: HomeLayout?
+    let problems: [String]
 }
