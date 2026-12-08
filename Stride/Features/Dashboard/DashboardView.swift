@@ -225,6 +225,15 @@ struct DashboardView: View {
                                 runButtons
                                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
                             }
+                            // AI Home on, no layout yet: say so rather than look switched off.
+                            if aiHomeActive {
+                                AIHomeStatusFooter(
+                                    isRefreshing: homeLayoutModel.isRefreshing,
+                                    problems: homeLayoutModel.problems
+                                ) {
+                                    showsAIHomeDebug = true
+                                }
+                            }
                         }
                     }
                     .padding(.horizontal, AppSpacing.lg)

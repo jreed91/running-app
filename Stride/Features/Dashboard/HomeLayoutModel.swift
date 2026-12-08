@@ -16,6 +16,11 @@ final class HomeLayoutModel {
     /// Conditions near now where the runner usually runs; nil until fetched or without
     /// an outdoor run to place them.
     private(set) var weather: WorkoutWeather?
+    /// Why the last request produced no layout, one line per model tried; empty after a
+    /// success. Shown under the cards and in the debug sheet.
+    private(set) var problems: [String] = []
+    /// When the last request finished, successful or not.
+    private(set) var lastAttemptAt: Date?
     @ObservationIgnored private var weatherFetchedAt: Date?
 
     /// Asks for a new layout when the cached one is stale (or always, with `force`).
@@ -37,12 +42,20 @@ final class HomeLayoutModel {
         HomeLayoutStore.recordAttempt(fingerprint: fingerprint, at: now)
         isRefreshing = true
         defer { isRefreshing = false }
-        let fresh = await container.aiCoachService.writeHomeLayout(
+        let attempt = await container.aiCoachService.writeHomeLayout(
             for: facts,
             unit: unit,
             tryClaude: AppSettings.isClaudeAvailable
         )
-        guard let fresh else { return }
+        lastAttemptAt = Date()
+        for problem in attempt.problems {
+            AppLogger.log("Home layout: \(problem)", label: "ai-home", level: .error)
+        }
+        guard let fresh = attempt.layout else {
+            problems = attempt.problems.isEmpty ? ["No model answered"] : attempt.problems
+            return
+        }
+        problems = []
         HomeLayoutStore.save(fresh)
         layout = fresh
     }

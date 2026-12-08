@@ -164,6 +164,36 @@ struct AIHomeFooter: View {
     }
 }
 
+/// Under the classic Home while the AI Home has no layout yet: says it is working on one,
+/// or why it couldn't, and opens the debug sheet.
+struct AIHomeStatusFooter: View {
+    let isRefreshing: Bool
+    let problems: [String]
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: AppSpacing.sm) {
+                if isRefreshing {
+                    ProgressView().controlSize(.mini)
+                    Text("Arranging your Home…")
+                } else if problems.isEmpty {
+                    StrideIcon(name: .sparkles, size: 12, color: .secondary, strokeWeight: 2)
+                    Text("AI Home starts in a moment")
+                } else {
+                    StrideIcon(name: .warning, size: 12, color: .secondary, strokeWeight: 2)
+                    Text("Couldn't arrange Home. Tap for details")
+                }
+            }
+            .font(.dsCaption2)
+            .foregroundStyle(.textSecondary)
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("aiHome.status")
+    }
+}
+
 /// What the model was told, what it chose and why, and when. TestFlight and Debug only,
 /// like the switch that turns the experiment on.
 struct AIHomeDebugSheet: View {
@@ -178,7 +208,10 @@ struct AIHomeDebugSheet: View {
                 if let layout = model.layout {
                     details(layout)
                 } else {
-                    ContentUnavailableView("No layout yet", systemImage: "sparkles")
+                    List {
+                        problemSection
+                        refreshSection
+                    }
                 }
             }
             .navigationTitle("AI Home")
@@ -191,27 +224,52 @@ struct AIHomeDebugSheet: View {
         }
     }
 
+    /// The last request's failures, when it had any.
+    @ViewBuilder
+    private var problemSection: some View {
+        if !model.problems.isEmpty {
+            Section("Last request failed") {
+                if let when = model.lastAttemptAt {
+                    LabeledContent("When") {
+                        Text(when.formatted(date: .omitted, time: .shortened))
+                    }
+                }
+                ForEach(model.problems, id: \.self) { problem in
+                    Text(problem)
+                        .font(.dsCaption.monospaced())
+                        .textSelection(.enabled)
+                }
+            }
+        }
+    }
+
+    private var refreshSection: some View {
+        Section {
+            Button {
+                onRefresh()
+            } label: {
+                HStack {
+                    Text("Refresh now")
+                    if model.isRefreshing {
+                        Spacer()
+                        ProgressView()
+                    }
+                }
+            }
+            .disabled(model.isRefreshing)
+        }
+    }
+
     private func details(_ layout: HomeLayout) -> some View {
-        let isRefreshing = model.isRefreshing
-        return List {
+        List {
+            problemSection
             Section("Generated") {
                 LabeledContent("Model", value: layout.modelName)
                 LabeledContent("When") {
                     Text(layout.generatedAt.formatted(date: .abbreviated, time: .shortened))
                 }
-                Button {
-                    onRefresh()
-                } label: {
-                    HStack {
-                        Text("Refresh now")
-                        if isRefreshing {
-                            Spacer()
-                            ProgressView()
-                        }
-                    }
-                }
-                .disabled(isRefreshing)
             }
+            refreshSection
             Section("Reasoning") {
                 Text(layout.reasoning.isEmpty ? "None given" : layout.reasoning)
             }
