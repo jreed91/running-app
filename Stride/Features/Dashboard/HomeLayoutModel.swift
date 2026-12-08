@@ -75,6 +75,30 @@ final class HomeLayoutModel {
 
     // MARK: - Facts
 
+    /// `RunEffortCheck`s already worked out this launch, by run, max HR and duration.
+    /// Home builds its facts on every redraw (the refresh key), and Home's runs are
+    /// fetched without their heart-rate samples, so reading them faults in a blob per
+    /// run; once a launch is enough. A run whose samples arrive later (a HealthKit
+    /// backfill when its page opens) is read again at the next launch.
+    private static var effortChecks: [String: RunEffortCheck?] = [:]
+
+    /// What an easy or long run's heart rate says about its effort, by the rule the
+    /// run's coach page uses. Nil for other types, without samples or a max HR.
+    static func effortCheck(for run: RunWorkout, maxHR: Double?, maxHRIsEstimated: Bool) -> RunEffortCheck? {
+        let type = run.intendedWorkoutType
+        guard type == .easy || type == .longRun, let maxHR else { return nil }
+        let key = "\(run.id)|\(maxHR)|\(maxHRIsEstimated)|\(run.durationSeconds)"
+        if let cached = effortChecks[key] { return cached }
+        let zones = HeartRateZoneService.timeInZones(
+            bpmSamples: run.heartRateSamples,
+            totalSeconds: run.durationSeconds,
+            maxHR: maxHR
+        )
+        let check = RunEffortCheck.check(type: type, zones: zones, maxHRIsEstimated: maxHRIsEstimated)
+        effortChecks[key] = .some(check)
+        return check
+    }
+
     /// Home's state as the model reads it: the last two weeks of runs, this week's plan,
     /// the goal race, the weather and which cards have something to show.
     static func facts(
@@ -90,13 +114,16 @@ final class HomeLayoutModel {
         let since = calendar.date(
             byAdding: .day, value: -HomeLayout.recentRunDays, to: calendar.startOfDay(for: now)
         ) ?? now
+        let maxHR = profile?.effectiveMaxHeartRate.map(Double.init)
+        let maxHRIsEstimated = (profile?.maxHeartRateBPM ?? 0) <= 0
         let recent = runs.runsOnly.filter { $0.date >= since && $0.date <= now }.map {
             HomeLayoutFacts.Run(
                 date: $0.date,
                 type: $0.intendedWorkoutType,
                 meters: $0.distanceMeters,
                 seconds: $0.durationSeconds,
-                feel: $0.feel
+                feel: $0.feel,
+                effort: effortCheck(for: $0, maxHR: maxHR, maxHRIsEstimated: maxHRIsEstimated)
             )
         }
         let week = (plan?.currentWeek?.workouts ?? []).map {

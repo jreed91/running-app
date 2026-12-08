@@ -63,13 +63,24 @@ public struct HomeLayoutFacts: Sendable, Equatable {
         public let meters: Double
         public let seconds: Double
         public let feel: RunFeel?
+        /// What its heart rate says about the effort, by the same rule as the run's coach
+        /// page, so the note can't praise an easy run the coach page calls too hard.
+        public let effort: RunEffortCheck?
 
-        public init(date: Date, type: WorkoutType, meters: Double, seconds: Double, feel: RunFeel?) {
+        public init(
+            date: Date,
+            type: WorkoutType,
+            meters: Double,
+            seconds: Double,
+            feel: RunFeel?,
+            effort: RunEffortCheck? = nil
+        ) {
             self.date = date
             self.type = type
             self.meters = meters
             self.seconds = seconds
             self.feel = feel
+            self.effort = effort
         }
     }
 
@@ -265,6 +276,10 @@ extension HomeLayout {
     not add, subtract, round or convert them. Do not invent runs, paces, heart rates or \
     plans.
 
+    A run's heart rate outranks how it felt. When a run was too hard by heart rate, never \
+    call its effort right or easy done right, even if it felt easy; say it was too hard. \
+    When how it felt and its heart rate disagree, name both.
+
     No lists, headings or emoji. Give no medical advice, and never mention that you are \
     an AI.
     """
@@ -323,6 +338,7 @@ extension HomeLayout {
                     line += ", pace \((run.seconds / (run.meters / 1_000)).paceString(unit: unit))"
                 }
                 if let feel = run.feel { line += ", felt \(feel.promptName)" }
+                if let effort = run.effort { line += effortClause(effort, type: run.type) }
                 lines.append(line)
             }
         }
@@ -361,6 +377,17 @@ extension HomeLayout {
             lines.append("Training break: \(breakNote)")
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// The heart-rate read of a run, as the run's coach page reads it.
+    private static func effortClause(_ effort: RunEffortCheck, type: WorkoutType) -> String {
+        let share = ", heart rate \(effort.hardEffortPercent)% of the time at a hard effort or harder"
+        guard effort.ranTooHard else {
+            return share + " (zones estimated from age, so possibly reading high)"
+        }
+        let name = type.displayName.lowercased()
+        let session = name.hasSuffix("run") ? name : name + " run"
+        return share + ", so by heart rate this \(session) was run too hard"
     }
 
     private static func weatherLine(_ weather: WorkoutWeather, unit: UnitPreference) -> String {

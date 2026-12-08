@@ -217,15 +217,14 @@ extension AICoachService {
         }
 
         // An easy or long run that spent a big share of its time at threshold or above is
-        // the one zone read that changes the next session's advice. Not from zones built on
-        // an age-estimated max heart rate: those can sit well under a fit runner's real
-        // max and put an easy run "at threshold", which the instructions already tell the
-        // model not to call too hard on its own.
-        if let hardShare = CoachRunBreakdown.hardEffortShare(heartRateZones),
-           hardShare >= 0.20,
-           !basis.maxHRIsEstimated,
-           basis.type == .easy || basis.type == .longRun {
-            let percent = Int((hardShare * 100).rounded())
+        // the one zone read that changes the next session's advice. Same rule as the AI
+        // Home note's (`RunEffortCheck`), so the two can't disagree about a run.
+        if let effort = RunEffortCheck.check(
+            type: basis.type,
+            zones: heartRateZones,
+            maxHRIsEstimated: basis.maxHRIsEstimated
+        ), effort.ranTooHard {
+            let percent = effort.hardEffortPercent
             focus.append(
                 plain
                     ? "Keep the next \(Self.sessionName(basis.type)) truly easy, at a pace you could chat at — "
