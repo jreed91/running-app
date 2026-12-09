@@ -1,7 +1,8 @@
 import SwiftUI
 
 // Pieces of the AI-arranged Home (experiment): the headline over each card, the cards
-// that are new with it (the model's note, the weather now, the last run), and the footer
+// that are new with it (the model's note, the weather now, the last run, readiness, the
+// streak and the month), and the footer
 // and debug sheet that say who arranged the screen and why. See `HomeLayout`.
 
 // MARK: - Headline
@@ -133,6 +134,125 @@ struct AIHomeLastRunCard: View {
             run.durationSeconds.durationString,
             run.averagePaceSecondsPerKm.paceString(unit: unit)
         ].joined(separator: " · ")
+    }
+}
+
+// MARK: - Readiness
+
+/// This morning's readiness score and what is pulling it down.
+struct AIHomeReadinessCard: View {
+    let readiness: RecoveryReadiness
+
+    private var isLow: Bool { Double(readiness.score) < SmartCoachCards.readinessThreshold }
+
+    private var verdict: String {
+        isLow ? String(localized: "Take it easy") : String(localized: "Good to train")
+    }
+
+    var body: some View {
+        HStack(spacing: AppSpacing.mdPlus) {
+            StrideIcon(name: .heart, size: 20, color: isLow ? .warning : .success, strokeWeight: 2)
+                .frame(width: 40)
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text("Readiness")
+                    .strideEyebrow()
+                    .foregroundStyle(.textSecondary)
+                Text("\(readiness.score) / 100 · \(verdict)")
+                    .font(.bodyStrong)
+                    .monospacedDigit()
+                if !details.isEmpty {
+                    Text(details)
+                        .font(.dsCaption)
+                        .foregroundStyle(.textSecondary)
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(AppSpacing.lg)
+        .strideCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Sleep and HRV, the two readings a runner recognises.
+    private var details: String {
+        var parts: [String] = []
+        if let sleep = readiness.component(.sleep) {
+            parts.append(String(localized: "Slept \(sleep.reading.formatted(.number.precision(.fractionLength(1)))) h"))
+        }
+        if let hrv = readiness.component(.heartRateVariability) {
+            let percent = Int(hrv.reading.rounded())
+            parts.append(percent < 0
+                ? String(localized: "HRV \(abs(percent))% under your norm")
+                : String(localized: "HRV \(percent)% over your norm"))
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Streak
+
+/// Days in a row with a run.
+struct AIHomeStreakCard: View {
+    let streak: HomeLayoutFacts.Streak
+
+    var body: some View {
+        HStack(spacing: AppSpacing.mdPlus) {
+            StrideIcon(name: .flame, size: 20, color: .brand, strokeWeight: 2)
+                .frame(width: 40)
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text("Streak")
+                    .strideEyebrow()
+                    .foregroundStyle(.textSecondary)
+                Text("\(streak.days) days in a row")
+                    .font(.bodyStrong)
+                    .monospacedDigit()
+                Text(streak.ranToday ? "Today's done." : "Run today to keep it going.")
+                    .font(.dsCaption)
+                    .foregroundStyle(.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(AppSpacing.lg)
+        .strideCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Month
+
+/// This month's distance so far, against last month by the same date.
+struct AIHomeMonthCard: View {
+    let month: HomeLayoutFacts.Month
+    let unit: UnitPreference
+
+    private var runCount: String {
+        month.runs == 1 ? String(localized: "1 run") : String(localized: "\(month.runs) runs")
+    }
+
+    var body: some View {
+        HStack(spacing: AppSpacing.mdPlus) {
+            StrideIcon(name: .calendar, size: 20, color: .brand, strokeWeight: 2)
+                .frame(width: 40)
+            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+                Text(Date().formatted(.dateTime.month(.wide)))
+                    .strideEyebrow()
+                    .foregroundStyle(.textSecondary)
+                Text(verbatim: "\(month.meters.distanceString(unit: unit)) · \(runCount)")
+                    .font(.bodyStrong)
+                    .monospacedDigit()
+                if let last = month.lastMonthToDateMeters {
+                    Text("\(last.distanceString(unit: unit)) by this date last month")
+                        .font(.dsCaption)
+                        .foregroundStyle(.textSecondary)
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(AppSpacing.lg)
+        .strideCard()
+        .accessibilityElement(children: .combine)
     }
 }
 

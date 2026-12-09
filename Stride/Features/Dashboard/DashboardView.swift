@@ -17,10 +17,13 @@ struct DashboardView: View {
     /// Imported walks are excluded in the fetch rather than in the bars: every number on
     /// this screen is a running number, and the limit has to count runs to mean what the
     /// comment above says (N38). `light`: Home draws no route or samples (PR #593).
+    /// How many of the newest runs Home holds.
+    static let recentRunsFetchLimit = 60
+
     static var recentRunsDescriptor: FetchDescriptor<RunWorkout> {
         RunWorkout.light(RunWorkout.runsOnlyDescriptor(
             sortBy: [SortDescriptor(\RunWorkout.date, order: .reverse)],
-            fetchLimit: 60
+            fetchLimit: recentRunsFetchLimit
         ))
     }
 
@@ -311,6 +314,10 @@ struct DashboardView: View {
             // Keyed on the runner's situation, the findings and the day, so a new run, a
             // plan edit or a new morning asks the AI Coach for a new tip.
             .task(id: aiCoachTipRefreshKey) {
+                // Settle first: last night's readiness lands a moment after Home does and
+                // would otherwise start a second request.
+                try? await Task.sleep(for: .seconds(1.5))
+                guard !Task.isCancelled else { return }
                 await refreshAICoachTip(force: false)
             }
             // Keyed on the runner's situation and the day, so a new run, a plan edit or
@@ -1036,7 +1043,8 @@ struct DashboardView: View {
             profile: profiles.first,
             weather: homeLayoutModel.weather,
             coachTip: nil,
-            offered: []
+            offered: [],
+            readiness: homeReadiness
         )
     }
 
@@ -1301,6 +1309,9 @@ extension DashboardView {
         if homeYearRecapYear != nil { kinds.append(.yearRecap) }
         if weather != nil { kinds.append(.weather) }
         if lastRecentRun != nil { kinds.append(.lastRun) }
+        if homeReadiness != nil { kinds.append(.readiness) }
+        if HomeLayoutModel.streak(runs: recentWorkouts) != nil { kinds.append(.streak) }
+        if HomeLayoutModel.month(runs: recentWorkouts) != nil { kinds.append(.month) }
         return kinds
     }
 
@@ -1311,8 +1322,18 @@ extension DashboardView {
             profile: profiles.first,
             weather: weather,
             coachTip: shownCoachTipText,
-            offered: availableHomeCards(weather: weather)
+            offered: availableHomeCards(weather: weather),
+            readiness: homeReadiness
         )
+    }
+
+    /// This morning's readiness, while it still describes today.
+    private var homeReadiness: RecoveryReadiness? {
+        guard let recoveryReadings else { return nil }
+        let now = Date()
+        guard let readiness = RecoveryReadiness.evaluate(readings: recoveryReadings, runs: recentWorkouts, now: now),
+              now < readiness.validUntil else { return nil }
+        return readiness
     }
 
     /// Changes when the runner's situation or the day does; empty while the experiment
@@ -1368,6 +1389,12 @@ extension DashboardView {
             if let weather = homeLayoutModel.weather { AIHomeWeatherCard(weather: weather, unit: unit) }
         case .lastRun:
             if let run = lastRecentRun { AIHomeLastRunCard(run: run, unit: unit) }
+        case .readiness:
+            if let readiness = homeReadiness { AIHomeReadinessCard(readiness: readiness) }
+        case .streak:
+            if let streak = HomeLayoutModel.streak(runs: recentWorkouts) { AIHomeStreakCard(streak: streak) }
+        case .month:
+            if let month = HomeLayoutModel.month(runs: recentWorkouts) { AIHomeMonthCard(month: month, unit: unit) }
         case .note:
             if let note = homeLayoutModel.layout?.note { AIHomeNoteCard(note: note) }
         }

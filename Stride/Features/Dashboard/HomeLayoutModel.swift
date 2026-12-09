@@ -99,6 +99,27 @@ final class HomeLayoutModel {
         return check
     }
 
+    /// Days in a row with a run, from two or up; nil below that.
+    static func streak(runs: [RunWorkout], now: Date = Date(), calendar: Calendar = .current) -> HomeLayoutFacts.Streak? {
+        let summary = StreakGoalService.streak(for: runs, now: now, calendar: calendar)
+        guard summary.current >= 2 else { return nil }
+        return HomeLayoutFacts.Streak(days: summary.current, ranToday: summary.isActiveToday)
+    }
+
+    /// This month so far. Home holds its newest runs only, so last month is compared only
+    /// when they reach back to its start (or Home holds fewer runs than it asks for).
+    static func month(runs: [RunWorkout], now: Date = Date(), calendar: Calendar = .current) -> HomeLayoutFacts.Month? {
+        let running = runs.runsOnly
+        let holdsEverything = runs.count < DashboardView.recentRunsFetchLimit
+        let coversFrom: Date = holdsEverything ? .distantPast : (running.map(\.date).min() ?? now)
+        return HomeLayoutFacts.Month.from(
+            runs: running.map { (date: $0.date, meters: $0.distanceMeters) },
+            coversFrom: coversFrom,
+            now: now,
+            calendar: calendar
+        )
+    }
+
     /// Home's state as the model reads it: the last two weeks of runs, this week's plan,
     /// the goal race, the weather and which cards have something to show.
     static func facts(
@@ -108,6 +129,7 @@ final class HomeLayoutModel {
         weather: WorkoutWeather?,
         coachTip: String?,
         offered: [HomeCardKind],
+        readiness: RecoveryReadiness? = nil,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> HomeLayoutFacts {
@@ -160,7 +182,10 @@ final class HomeLayoutModel {
             weather: weather,
             breakNote: breakNote,
             coachTip: coachTip,
-            offered: offered
+            offered: offered,
+            readiness: readiness.map(\.promptSummary),
+            streak: streak(runs: runs, now: now, calendar: calendar),
+            month: month(runs: runs, now: now, calendar: calendar)
         )
     }
 }

@@ -31,6 +31,12 @@ public enum HomeCardKind: String, Codable, CaseIterable, Sendable {
     case weather
     /// The runner's most recent run, opening its detail (new with the AI Home).
     case lastRun = "last_run"
+    /// This morning's readiness from HRV, resting heart rate and sleep.
+    case readiness
+    /// Days in a row with a run.
+    case streak
+    /// This month's distance so far, against last month by the same date.
+    case month
     /// The one card the model writes entirely.
     case note
 
@@ -46,6 +52,9 @@ public enum HomeCardKind: String, Codable, CaseIterable, Sendable {
         case .yearRecap: return "the runner's year in running, a shareable recap"
         case .weather: return "the weather now where the runner usually runs"
         case .lastRun: return "a recap of the runner's most recent run; tapping opens it"
+        case .readiness: return "this morning's readiness score from heart-rate variability, resting heart rate and sleep"
+        case .streak: return "how many days in a row the runner has run, and whether today's run keeps it going"
+        case .month: return "this month's distance so far against last month by the same date"
         case .note: return "a short note you write yourself (see below)"
         }
     }
@@ -98,6 +107,59 @@ public struct HomeLayoutFacts: Sendable, Equatable {
         }
     }
 
+    /// Days in a row with a run, ending today or yesterday.
+    public struct Streak: Sendable, Equatable {
+        public let days: Int
+        public let ranToday: Bool
+
+        public init(days: Int, ranToday: Bool) {
+            self.days = days
+            self.ranToday = ranToday
+        }
+    }
+
+    /// Running this calendar month so far.
+    public struct Month: Sendable, Equatable {
+        public let meters: Double
+        public let runs: Int
+        /// Last month's distance up to the same day of the month; nil when the runs Home
+        /// holds don't reach back that far.
+        public let lastMonthToDateMeters: Double?
+
+        public init(meters: Double, runs: Int, lastMonthToDateMeters: Double?) {
+            self.meters = meters
+            self.runs = runs
+            self.lastMonthToDateMeters = lastMonthToDateMeters
+        }
+
+        /// This month so far from runs given as date and distance, or nil without a run
+        /// this month. `coversFrom` is the oldest date the runs are complete from: last
+        /// month's figure is left out when it doesn't reach back to last month's start.
+        public static func from(
+            runs: [(date: Date, meters: Double)],
+            coversFrom: Date,
+            now: Date,
+            calendar: Calendar = .current
+        ) -> Month? {
+            guard let monthStart = calendar.dateInterval(of: .month, for: now)?.start,
+                  let lastStart = calendar.date(byAdding: .month, value: -1, to: monthStart) else { return nil }
+            let thisMonth = runs.filter { $0.date >= monthStart && $0.date <= now }
+            guard !thisMonth.isEmpty else { return nil }
+            let day = calendar.component(.day, from: now)
+            // The same point last month, capped at its end (31 March against February).
+            let sameDay = calendar.date(byAdding: .day, value: day, to: lastStart).map { min($0, monthStart) }
+                ?? monthStart
+            let last: Double? = coversFrom <= lastStart
+                ? runs.filter { $0.date >= lastStart && $0.date < sameDay }.reduce(0) { $0 + $1.meters }
+                : nil
+            return Month(
+                meters: thisMonth.reduce(0) { $0 + $1.meters },
+                runs: thisMonth.count,
+                lastMonthToDateMeters: last
+            )
+        }
+    }
+
     public struct Race: Sendable, Equatable {
         public let name: String
         public let meters: Double
@@ -128,6 +190,10 @@ public struct HomeLayoutFacts: Sendable, Equatable {
     /// The catalog cards that have something to show right now. ``HomeCardKind/note`` is
     /// always offered and need not be listed.
     public let offered: [HomeCardKind]
+    /// This morning's readiness as the AI Coach reads it (`RecoveryReadiness.promptSummary`).
+    public let readiness: String?
+    public let streak: Streak?
+    public let month: Month?
 
     public init(
         now: Date,
@@ -137,7 +203,10 @@ public struct HomeLayoutFacts: Sendable, Equatable {
         weather: WorkoutWeather?,
         breakNote: String?,
         coachTip: String?,
-        offered: [HomeCardKind]
+        offered: [HomeCardKind],
+        readiness: String? = nil,
+        streak: Streak? = nil,
+        month: Month? = nil
     ) {
         self.now = now
         self.runs = runs
@@ -147,6 +216,9 @@ public struct HomeLayoutFacts: Sendable, Equatable {
         self.breakNote = breakNote
         self.coachTip = coachTip
         self.offered = offered
+        self.readiness = readiness
+        self.streak = streak
+        self.month = month
     }
 
     /// The offered cards with the note, in catalog order.
@@ -375,6 +447,21 @@ extension HomeLayout {
         }
         if let breakNote = facts.breakNote {
             lines.append("Training break: \(breakNote)")
+        }
+        if let readiness = facts.readiness {
+            lines.append(readiness)
+        }
+        if let streak = facts.streak {
+            lines.append("Run streak: \(streak.days) days in a row, "
+                + (streak.ranToday ? "already run today" : "not run yet today"))
+        }
+        if let month = facts.month {
+            var line = "This month so far: \(month.meters.distanceString(unit: unit)) in \(month.runs) "
+                + (month.runs == 1 ? "run" : "runs")
+            if let last = month.lastMonthToDateMeters {
+                line += "; last month by the same date: \(last.distanceString(unit: unit))"
+            }
+            lines.append(line)
         }
         return lines.joined(separator: "\n")
     }
