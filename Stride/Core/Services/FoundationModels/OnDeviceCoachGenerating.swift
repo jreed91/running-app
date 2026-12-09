@@ -136,6 +136,15 @@ protocol OnDeviceCoachGenerating: Sendable {
         prompt: String,
         useServerModel: Bool
     ) async throws -> HomeLayoutDraft
+
+    /// Writes Home's coach tip from the facts and findings in `prompt`, unchecked.
+    /// `HomeCoachTip.validated(_:facts:findings:unit:modelName:calendar:)` decides
+    /// whether it is safe to show.
+    func generateHomeCoachTip(
+        instructions: String,
+        prompt: String,
+        useServerModel: Bool
+    ) async throws -> HomeCoachTipDraft
 }
 
 extension OnDeviceCoachGenerating {
@@ -195,6 +204,15 @@ extension OnDeviceCoachGenerating {
         prompt: String,
         useServerModel: Bool
     ) async throws -> WeekReviewDraft {
+        throw OnDeviceCoachError.unavailable
+    }
+
+    /// Backends that do not write Home's tip leave the rules' own tip on screen.
+    func generateHomeCoachTip(
+        instructions: String,
+        prompt: String,
+        useServerModel: Bool
+    ) async throws -> HomeCoachTipDraft {
         throw OnDeviceCoachError.unavailable
     }
 

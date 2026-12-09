@@ -348,6 +348,24 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
         return generated.toDraft()
     }
 
+    func generateHomeCoachTip(
+        instructions: String,
+        prompt: String,
+        useServerModel: Bool
+    ) async throws -> HomeCoachTipDraft {
+        let generated = try await generate(
+            instructions: instructions,
+            prompt: prompt,
+            generating: GeneratedHomeCoachTip.self,
+            useServerModel: useServerModel,
+            // Choosing the one thing that matters today from two weeks of runs and the
+            // rules' findings is a judgement like the week review's; Home shows the rules'
+            // own tip while this runs.
+            reasoning: .moderate
+        )
+        return generated.toDraft()
+    }
+
     // MARK: - Session / model resolution
 
     /// Runs `work` against a session on the Private Cloud Compute model when the runner

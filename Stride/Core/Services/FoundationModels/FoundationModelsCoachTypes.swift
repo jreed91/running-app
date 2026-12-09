@@ -227,6 +227,17 @@ struct GeneratedHomeLayout: Sendable {
     let noteBody: String
 }
 
+@available(iOS 26.0, *)
+@Generable
+struct GeneratedHomeCoachTip: Sendable {
+    @Guide(description: "The id of the noticed thing this tip is about, copied exactly, or \"own\" for a tip of your own")
+    let topic: String
+    @Guide(description: "A short heading said to the runner, at most 6 words")
+    let title: String
+    @Guide(description: "Two or three short, plain sentences addressed to \"you\", leading with what to do. Copy any number exactly as written in the facts, and add no other numbers")
+    let message: String
+}
+
 // MARK: - Mapping to the existing structured value types
 
 @available(iOS 26.0, *)
@@ -341,6 +352,13 @@ extension GeneratedHomeLayout {
             noteTitle: noteTitle,
             noteBody: noteBody
         )
+    }
+}
+
+@available(iOS 26.0, *)
+extension GeneratedHomeCoachTip {
+    func toDraft() -> HomeCoachTipDraft {
+        HomeCoachTipDraft(topic: topic, title: title, message: message)
     }
 }
 

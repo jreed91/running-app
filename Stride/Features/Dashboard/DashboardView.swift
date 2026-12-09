@@ -89,6 +89,9 @@ struct DashboardView: View {
     /// either way the cards keep their hard-coded copy. See `CoachTipRewriter`.
     @State private var coachTipWording: [CoachTipWording] = []
 
+    /// The coach tip the AI Coach wrote for today, cached on this device. See `HomeCoachTip`.
+    @State private var homeCoachTipModel = HomeCoachTipModel()
+
     /// The AI-arranged Home (experiment, TestFlight and Debug): its cached layout and
     /// refresh, the Settings switch, and the debug sheet. See `HomeLayout`.
     @State private var homeLayoutModel = HomeLayoutModel()
@@ -215,8 +218,8 @@ struct DashboardView: View {
                                 }
                                 .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 5)
                             }
-                            if !coachCards.isEmpty {
-                                SmartCoachCardsSection(cards: CoachTipRewriter.apply(coachTipWording, to: coachCards))
+                            if hasCoachTip {
+                                coachTipSection
                                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
                             }
                             // Under the day's own Start button they step down to secondary
@@ -242,6 +245,11 @@ struct DashboardView: View {
                 .strideReadableWidth(hasColumns: true)
             }
             .task { dashboardAppeared = true }
+            // Pull to refresh: picks up a run that just synced, then asks the AI Coach for
+            // a fresh tip (and the AI Home for a fresh layout) whatever the cache says.
+            .refreshable {
+                await pullToRefresh()
+            }
             .background(Color.surfacePrimary)
             // A large title like Plan, History and Progress. "Home" rather than "Today":
             // the selected day's section below already says "Today".
@@ -299,6 +307,11 @@ struct DashboardView: View {
             // render; `refreshCoachTipWording` then asks only about the ones that did.
             .task(id: CoachTipRewriter.requestKey(for: coachCards)) {
                 await refreshCoachTipWording()
+            }
+            // Keyed on the runner's situation, the findings and the day, so a new run, a
+            // plan edit or a new morning asks the AI Coach for a new tip.
+            .task(id: aiCoachTipRefreshKey) {
+                await refreshAICoachTip(force: false)
             }
             // Keyed on the runner's situation and the day, so a new run, a plan edit or
             // a new morning asks again; the cached layout shows meanwhile.
@@ -974,6 +987,15 @@ struct DashboardView: View {
     /// past the end of one, and scrolling the week strip to look at last Tuesday must not
     /// change the advice.
     private var coachCards: [SmartCoachCard] {
+        // One tip, the top-ranked one. Home used to show a primary card and two supporting
+        // ones; the ranking already says which matters, so the others are not drawn (and not
+        // sent to the model for rewording either).
+        Array(coachFindings.prefix(1))
+    }
+
+    /// Every card the rules produced for Home, best first: what the AI Coach reads as
+    /// "what the app noticed" when it writes the tip (`HomeCoachTip`).
+    private var coachFindings: [SmartCoachCard] {
         let cards = SmartCoachCards.cards(
             SmartCoachCards.Context(
                 nextSession: upcomingSession,
@@ -994,10 +1016,106 @@ struct DashboardView: View {
         if heatAdvisory != nil {
             fresh = fresh.filter { $0.kind != .heat }
         }
-        // One tip, the top-ranked one. Home used to show a primary card and two supporting
-        // ones; the ranking already says which matters, so the others are not drawn (and not
-        // sent to the model for rewording either).
-        return Array(fresh.prefix(1))
+        return fresh
+    }
+
+    // MARK: AI coach tip
+
+    /// Whether the AI Coach writes Home's tip: the runner has the AI Coach on. Never in
+    /// UI tests or unit-test hosting, whose copy has to be the rules' own.
+    private var aiCoachTipActive: Bool {
+        appSettings.aiInsightsEnabled && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
+    }
+
+    /// What the AI Coach reads: the same facts as the AI Home's (two weeks of runs with
+    /// the coach page's heart-rate read, this week's plan, the race, the break).
+    private var aiCoachTipFacts: HomeLayoutFacts {
+        HomeLayoutModel.facts(
+            runs: recentWorkouts,
+            plan: activePlan,
+            profile: profiles.first,
+            weather: homeLayoutModel.weather,
+            coachTip: nil,
+            offered: []
+        )
+    }
+
+    /// The AI Coach's tip to draw, or nil for the rules' own: AI off, no tip yet, or the
+    /// cached one was written for another day or another situation.
+    private var aiCoachTipContent: HomeCoachTip.Content? {
+        guard aiCoachTipActive, let tip = homeCoachTipModel.tip else { return nil }
+        let fingerprint = HomeCoachTip.fingerprint(
+            facts: aiCoachTipFacts, findings: coachFindings, unit: appSettings.unitPreference
+        )
+        guard !HomeCoachTip.needsRefresh(tip, fingerprint: fingerprint, now: Date()) else { return nil }
+        return tip.content(findings: coachFindings)
+    }
+
+    private var hasCoachTip: Bool {
+        aiCoachTipContent != nil || !coachCards.isEmpty
+    }
+
+    /// The tip as drawn: the AI Coach's when it has one for now, else the rules' own
+    /// (reworded by Apple Intelligence when the AI Coach is off; see `CoachTipRewriter`).
+    @ViewBuilder
+    private var coachTipSection: some View {
+        switch aiCoachTipContent {
+        case .finding(let card):
+            SmartCoachCardsSection(cards: [card])
+        case .own(let title, let message):
+            SmartCoachCardsSection(cards: [], ownTip: (title: title, message: message))
+        case nil:
+            if !coachCards.isEmpty {
+                SmartCoachCardsSection(cards: CoachTipRewriter.apply(coachTipWording, to: coachCards))
+            }
+        }
+    }
+
+    /// The tip's text as the AI Home's model reads it.
+    private var shownCoachTipText: String? {
+        switch aiCoachTipContent {
+        case .finding(let card): return "\(card.title). \(card.message)"
+        case .own(let title, let message): return "\(title). \(message)"
+        case nil: return coachCards.first.map { "\($0.title). \($0.message)" }
+        }
+    }
+
+    /// Changes when the runner's situation, the findings or the day do; empty while the
+    /// AI Coach is off.
+    private var aiCoachTipRefreshKey: String {
+        guard aiCoachTipActive else { return "" }
+        let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
+        return "\(day)|" + HomeCoachTip.fingerprint(
+            facts: aiCoachTipFacts, findings: coachFindings, unit: appSettings.unitPreference
+        )
+    }
+
+    private func refreshAICoachTip(force: Bool) async {
+        guard aiCoachTipActive else { return }
+        await homeCoachTipModel.refresh(
+            force: force,
+            service: container.aiCoachService,
+            provider: appSettings.aiProvider,
+            unit: appSettings.unitPreference,
+            facts: aiCoachTipFacts,
+            findings: coachFindings
+        )
+    }
+
+    /// Home's pull to refresh: Health's recent workouts (a Watch run that hasn't landed
+    /// yet), last night's recovery readings, then a new AI tip and AI Home layout.
+    private func pullToRefresh() async {
+        guard !UITestingSupport.isEnabled else { return }
+        let repo = container.healthKitRepository
+        if repo.isAvailable, (try? await repo.requestAuthorization()) != nil {
+            await container.workoutSyncService.syncNow(lookbackDays: HomeLayout.recentRunDays, source: "home")
+        }
+        recoveryReadings = await repo.fetchRecoveryReadings(
+            endingAt: Date(),
+            baselineDays: RecoveryReadiness.baselineDays
+        )
+        await refreshAICoachTip(force: true)
+        await refreshAIHome(force: true)
     }
 
     /// Asks Apple's model (the runner's AI Coach choice, Private Cloud Compute by
@@ -1009,6 +1127,9 @@ struct DashboardView: View {
     /// deterministic one.
     private func refreshCoachTipWording() async {
         guard !UITestingSupport.isEnabled, !UITestingSupport.isHostingUnitTests else { return }
+        // With the AI Coach on it writes the tip itself; rewording the rules' copy as well
+        // would spend a second request on text that is only a fallback.
+        guard !aiCoachTipActive else { return }
         let cards = coachCards
         let pending = CoachTipRewriter.cardsNeedingWording(cards, existing: coachTipWording)
         guard !pending.isEmpty else { return }
@@ -1173,7 +1294,7 @@ extension DashboardView {
         var kinds: [HomeCardKind] = [.weekSummary]
         if nextUpSession != nil, !restDayFoldsInNextUp { kinds.append(.nextUp) }
         if racePlan != nil { kinds.append(.raceCountdown) }
-        if !coachCards.isEmpty { kinds.append(.coachTip) }
+        if hasCoachTip { kinds.append(.coachTip) }
         if let plan = activePlan, TrainingBreakStore.current(forPlan: plan.id) != nil {
             kinds.append(.trainingBreak)
         }
@@ -1189,7 +1310,7 @@ extension DashboardView {
             plan: activePlan,
             profile: profiles.first,
             weather: weather,
-            coachTip: coachCards.first.map { "\($0.title). \($0.message)" },
+            coachTip: shownCoachTipText,
             offered: availableHomeCards(weather: weather)
         )
     }
@@ -1234,7 +1355,7 @@ extension DashboardView {
                 .buttonStyle(.plain)
             }
         case .coachTip:
-            SmartCoachCardsSection(cards: CoachTipRewriter.apply(coachTipWording, to: coachCards))
+            coachTipSection
         case .trainingBreak:
             if let plan = activePlan { TrainingBreakCard(plan: plan, offersEntry: false) }
         case .yearRecap:
