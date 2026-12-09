@@ -13,6 +13,9 @@ import SwiftUI
 /// what order, and in what words all live where they are testable.
 struct SmartCoachCardsSection: View {
     let cards: [SmartCoachCard]
+    /// A tip the AI Coach wrote about something none of the rules cover (see
+    /// `HomeCoachTip`). Drawn as the primary, in place of `cards`.
+    var ownTip: (title: String, message: String)? = nil
 
     private var primary: SmartCoachCard? { cards.first }
     private var supporting: ArraySlice<SmartCoachCard> { cards.dropFirst() }
@@ -26,10 +29,19 @@ struct SmartCoachCardsSection: View {
                 .foregroundStyle(.textSecondary)
                 .padding(.horizontal, AppSpacing.xs)
 
-            if let primary {
+            if let ownTip {
+                PrimaryCoachCardView(
+                    label: String(localized: "COACH", comment: "Overline of a coach tip the AI Coach wrote itself"),
+                    title: ownTip.title,
+                    message: ownTip.message,
+                    derivation: nil,
+                    icon: .sparkles,
+                    tint: .brand
+                )
+            } else if let primary {
                 PrimaryCoachCardView(card: primary)
             }
-            ForEach(supporting) { card in
+            ForEach(ownTip == nil ? supporting : []) { card in
                 SupportingCoachCardView(card: card)
             }
         }
@@ -39,32 +51,57 @@ struct SmartCoachCardsSection: View {
 // MARK: - Primary
 
 private struct PrimaryCoachCardView: View {
-    let card: SmartCoachCard
+    let label: String
+    let title: String
+    let message: String
+    let derivation: String?
+    let icon: StrideIconName
+    let tint: Color
     @State private var showsWorking = false
+
+    init(label: String, title: String, message: String, derivation: String?, icon: StrideIconName, tint: Color) {
+        self.label = label
+        self.title = title
+        self.message = message
+        self.derivation = derivation
+        self.icon = icon
+        self.tint = tint
+    }
+
+    init(card: SmartCoachCard) {
+        self.init(
+            label: card.categoryLabel,
+            title: card.title,
+            message: card.message,
+            derivation: card.derivation,
+            icon: card.icon,
+            tint: card.tint
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             HStack(alignment: .top, spacing: AppSpacing.mdPlus) {
-                CoachCardIcon(card: card, size: 44, glyph: 20)
+                CoachCardIcon(icon: icon, tint: tint, size: 44, glyph: 20)
                 VStack(alignment: .leading, spacing: AppSpacing.xs) {
-                    Text(verbatim: card.categoryLabel)
+                    Text(verbatim: label)
                         .strideEyebrow()
                         .foregroundStyle(.textSecondary)
-                    Text(card.title)
+                    Text(title)
                         .font(.dsHeadline)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
 
-            Text(card.message)
+            Text(message)
                 .font(.dsSubhead)
                 .foregroundStyle(.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             // The working is a tap away rather than a standing line: "0.27 fl oz/kg/h ·
             // 186 lb (85 kg)" under every tip read as debug output.
-            if let derivation = card.derivation {
+            if let derivation {
                 Button {
                     withAnimation(AppAnimation.quick) { showsWorking.toggle() }
                 } label: {
@@ -103,7 +140,7 @@ private struct PrimaryCoachCardView: View {
     /// The derivation is read last and only after the advice: it is the reason to trust
     /// the number, not part of the instruction.
     private var accessibilityDescription: String {
-        [card.title, card.message, card.derivation]
+        [title, message, derivation]
             .compactMap { $0 }
             .joined(separator: ". ")
     }
@@ -116,7 +153,7 @@ private struct SupportingCoachCardView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: AppSpacing.md) {
-            CoachCardIcon(card: card, size: 32, glyph: 15)
+            CoachCardIcon(icon: card.icon, tint: card.tint, size: 32, glyph: 15)
             VStack(alignment: .leading, spacing: 3) {
                 Text(card.title)
                     .font(.bodyStrong)
@@ -138,16 +175,17 @@ private struct SupportingCoachCardView: View {
 // MARK: - Icon
 
 private struct CoachCardIcon: View {
-    let card: SmartCoachCard
+    let icon: StrideIconName
+    let tint: Color
     let size: CGFloat
     let glyph: CGFloat
 
     var body: some View {
         ZStack {
             Circle()
-                .fill(card.tint.opacity(0.15))
+                .fill(tint.opacity(0.15))
                 .frame(width: size, height: size)
-            StrideIcon(name: card.icon, size: glyph, color: card.tint, strokeWeight: 2.2)
+            StrideIcon(name: icon, size: glyph, color: tint, strokeWeight: 2.2)
         }
     }
 }

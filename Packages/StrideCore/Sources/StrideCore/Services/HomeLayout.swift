@@ -316,7 +316,7 @@ extension HomeLayout {
             + "\n" + facts.offeredWithNote.map(\.rawValue).joined(separator: ",")
     }
 
-    private static func stateLines(
+    static func stateLines(
         for facts: HomeLayoutFacts,
         unit: UnitPreference,
         calendar: Calendar
@@ -390,7 +390,7 @@ extension HomeLayout {
         return share + ", so by heart rate this \(session) was run too hard"
     }
 
-    private static func weatherLine(_ weather: WorkoutWeather, unit: UnitPreference) -> String {
+    static func weatherLine(_ weather: WorkoutWeather, unit: UnitPreference) -> String {
         "Weather now where they usually run: \(weather.conditionDescription), "
             + "\(weather.temperatureString(unit: unit)), feels like \(weather.feelsLikeString(unit: unit)), "
             + "wind \(weather.windString(unit: unit))"
