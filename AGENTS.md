@@ -164,7 +164,7 @@ Business logic belongs in services or repositories, not directly in SwiftUI view
 - `RouteType`: `.loop`, `.outAndBack`
 - `WorkoutLocation`: `.outdoor`, `.indoor`
 - `UnitPreference`: `.metric`, `.imperial`
-- `AIProvider`: `.appleOnDevice`, `.applePrivateCloud`, and `.claude` (Anthropic's Claude through the same Foundation Models API; TestFlight and Debug builds only, see "AI coaching models").
+- `AIProvider`: `.appleOnDevice`, `.applePrivateCloud` (Apple Foundation Models only — no third-party providers or API keys).
   `.applePrivateCloud` is the **default** for new installs; see "AI coaching models" below
 - `StrengthEquipment` and `StrengthFocus`
 
@@ -728,9 +728,8 @@ ScheduledWorkout  →  RunPlaylistPlanner  →  RunPlaylistPlan   (pure, tested)
 
 ## AI coaching models
 
-AI coaching runs on Apple's Foundation Models framework. For App Store users there are no
-third-party providers, no API keys and no per-token cost (Claude, below, is test-only). Two
-Apple models sit behind one API, chosen by
+AI coaching runs entirely on Apple's Foundation Models framework. There are no third-party
+providers, no API keys and no per-token cost. Two models sit behind one API, chosen by
 `AIProvider` in **Settings → AI Coach → Model**:
 
 | | `.appleOnDevice` | `.applePrivateCloud` (default) |
@@ -744,19 +743,6 @@ Both conform to `LanguageModel`, so `LanguageModelSession`, the `@Generable` sch
 `FoundationModelsCoachTypes.swift`, the instructions and every downstream mapping are shared.
 `FoundationModelsCoachBackend.withServerFallback` is the only place the two differ.
 
-- **Claude is a third `LanguageModel`, offered only in TestFlight and Debug builds**
-  (`AIProvider.claude`, `AppSettings.isClaudeAvailable`), to compare its coaching with
-  Apple's. Anthropic's `ClaudeForFoundationModels` package (beta, pinned to 0.2.x in
-  `project.yml`) conforms `ClaudeLanguageModel` to `LanguageModel`, so the same sessions,
-  `@Generable` schemas, coach tools and streaming serve it; `FoundationModelsCoachBackend`
-  built with `usesClaude: true` sends every request there (`withClaude`) and never falls back
-  to Apple's models. It signs in with App Attest (client ID in `ClaudeCoachModel`, the
-  `com.apple.developer.devicecheck.appattest-environment` entitlement, App Attest enabled on
-  the App ID), so no API key ships; a Debug build in the Simulator reads `ANTHROPIC_API_KEY`
-  from the scheme instead. The model (Opus 5.5 default, Sonnet 5.5, Haiku 5.5) is a
-  device-local tester setting. Usage is billed per token to the Claude Console workspace.
-  Before offering it in App Store builds, the privacy label, `PrivacyInfo.xcprivacy` and
-  runwithstride.app/privacy must say run data goes to Anthropic.
 - **Private Cloud Compute is the default for new installs** (`AppSettings`). It is safe as a
   default because it *degrades* rather than fails: every server request is gated on
   `PrivateCloudComputeLanguageModel.availability`, and a `.networkFailure` or
@@ -843,9 +829,8 @@ TestFlight and Debug builds only, behind Settings → AI Coach → "AI-arranged 
   a new one is asked for when `HomeLayout.fingerprint` (runs, plan, race, break, offered
   cards; not the weather) changes or the day turns. A failed request is not retried for the
   same facts within `HomeLayout.retryInterval`. No layout yet means the classic Home.
-- **Model.** Claude (`ClaudeCoachModel.current`) first, then Apple Intelligence (PCC,
-  on-device on quota): `AICoachService.writeHomeLayout`. The footer under the cards opens
-  `AIHomeDebugSheet`: model, time, reasoning, cards, note and the prompt as sent.
+- **Model.** Apple Intelligence (PCC, on-device on quota): `AICoachService.writeHomeLayout`.
+  The footer under the cards opens `AIHomeDebugSheet`: model, time, reasoning, cards, note and the prompt as sent.
 
 ## Widget Data Flow
 

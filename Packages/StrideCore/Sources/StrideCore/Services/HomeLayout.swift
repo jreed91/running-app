@@ -284,7 +284,7 @@ public struct HomeLayout: Codable, Sendable, Equatable {
     /// The model's own account of the order, for the debug sheet.
     public let reasoning: String
     public let generatedAt: Date
-    /// Display name of the model that wrote it, e.g. "Claude Opus 5.5".
+    /// Display name of the model that wrote it, e.g. "Apple Intelligence".
     public let modelName: String
     /// ``HomeLayout/fingerprint(of:unit:calendar:)`` of the facts it was written from.
     public let fingerprint: String

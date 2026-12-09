@@ -238,42 +238,11 @@ private func sampleStructured() -> AICoachStructuredResponse {
 @MainActor
 struct FoundationModelsCoachServiceTests {
 
-    @Test("AIProvider: Apple's two models, plus Claude for testing")
+    @Test("AIProvider exposes only keyless Apple models")
     func providerFlags() {
-        #expect(AIProvider.allCases == [.appleOnDevice, .applePrivateCloud, .claude])
+        #expect(AIProvider.allCases == [.appleOnDevice, .applePrivateCloud])
         #expect(AIProvider.appleOnDevice.usesPrivateCloudCompute == false)
         #expect(AIProvider.applePrivateCloud.usesPrivateCloudCompute)
-        #expect(AIProvider.claude.usesPrivateCloudCompute == false)
-        #expect(AIProvider.claude.usesClaude)
-        #expect(AIProvider.applePrivateCloud.usesClaude == false)
-    }
-
-    @Test("Claude requests go to the Claude backend, Apple's to Apple's")
-    func claudeProviderUsesClaudeBackend() async {
-        let apple = FakeOnDeviceCoach(available: true, insight: sampleStructured())
-        let base = sampleStructured()
-        let claudeInsight = AICoachStructuredResponse(
-            headline: "Claude verdict",
-            summary: base.summary,
-            fullAnalysis: base.fullAnalysis,
-            confidence: base.confidence,
-            evidence: base.evidence,
-            actionItems: base.actionItems,
-            nextWorkout: base.nextWorkout
-        )
-        let claude = FakeOnDeviceCoach(available: true, insight: claudeInsight)
-        let service = AICoachService(onDeviceBackend: apple, claudeBackend: claude)
-        let workout = RunWorkout(date: Date(), distanceMeters: 8_000, durationSeconds: 2_500, workoutType: .easy)
-
-        let fromClaude = await service.evaluateWithProvider(
-            workout: workout, recentHistory: [], profile: nil, provider: .claude
-        )
-        let fromApple = await service.evaluateWithProvider(
-            workout: workout, recentHistory: [], profile: nil, provider: .applePrivateCloud
-        )
-
-        #expect(fromClaude.headline == "Claude verdict")
-        #expect(fromApple.headline == "Strong Negative Split")
     }
 
     @Test("On-device insight is used when the model is available, with no API key")

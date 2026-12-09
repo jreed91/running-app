@@ -44,8 +44,7 @@ final class HomeLayoutModel {
         defer { isRefreshing = false }
         let attempt = await container.aiCoachService.writeHomeLayout(
             for: facts,
-            unit: unit,
-            tryClaude: AppSettings.isClaudeAvailable
+            unit: unit
         )
         lastAttemptAt = Date()
         for problem in attempt.problems {
