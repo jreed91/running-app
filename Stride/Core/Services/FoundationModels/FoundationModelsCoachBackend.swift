@@ -1,7 +1,6 @@
 #if canImport(FoundationModels)
 import Foundation
 import FoundationModels
-import ClaudeForFoundationModels
 
 /// Coach backend built on Apple's Foundation Models framework.
 ///
@@ -24,34 +23,18 @@ import ClaudeForFoundationModels
 /// iOS 27 symbols. That is not a restriction in practice — every target in `project.yml`
 /// already deploys to 27.0 — so the PCC path needs no `#available` guard and the only
 /// gating left is the *runtime* kind (`availability`), which is the gate that matters.
-///
-/// A third model can stand in for both: with `usesClaude`, every request runs on
-/// Anthropic's Claude through `ClaudeLanguageModel` (Anthropic's Foundation Models
-/// package), which is also a `LanguageModel`, so the same sessions, schemas and tools
-/// serve it. That instance never falls back to Apple's models: it exists to compare
-/// Claude with them, and a silent fallback would make the comparison lie.
 @available(iOS 27.0, *)
 struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
-
-    /// Run every request on Claude instead of Apple's models. See `AIProvider.claude`.
-    let usesClaude: Bool
-
-    init(usesClaude: Bool = false) {
-        self.usesClaude = usesClaude
-    }
 
     // MARK: - Availability
 
     func isAvailable() async -> Bool {
-        // Claude needs only a connection; a request without one fails and says so.
-        if usesClaude { return true }
         if onDeviceAvailability == .available { return true }
         // PCC can serve a request even while the on-device model is still downloading.
         return PrivateCloudComputeLanguageModel().availability == .available
     }
 
     func unavailableReason() async -> String? {
-        if usesClaude { return nil }
         switch onDeviceAvailability {
         case .available:
             return nil
@@ -70,8 +53,6 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
     }
 
     func serverModelStatus() async -> ServerModelStatus? {
-        // Claude has no Apple daily allowance to report.
-        if usesClaude { return nil }
         let model = PrivateCloudComputeLanguageModel()
 
         let availability: ServerModelStatus.Availability
@@ -401,15 +382,6 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
         tools: [any Tool] = [],
         _ work: (LanguageModelSession, ContextOptions.ReasoningLevel?, String) async throws -> T
     ) async throws -> T {
-        if usesClaude {
-            return try await withClaude(
-                instructions: instructions,
-                prompt: prompt,
-                reasoning: reasoning,
-                tools: tools,
-                work
-            )
-        }
         let toolReserve = CoachPromptBudget.toolReserve(toolTexts: tools.map { "\($0.name) \($0.description)" })
         if useServerModel {
             let model = PrivateCloudComputeLanguageModel()
@@ -450,37 +422,6 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
             prompt, instructions: instructions, reserving: toolReserve, contextSize: model.contextSize
         )
         return try await work(session, nil, fitted)
-    }
-
-    /// Runs `work` against a session on Claude (`ClaudeCoachModel.current`).
-    ///
-    /// The prompt is not fitted: Claude's window is 1M tokens, against the 8K and 32K the
-    /// fitting exists for. The reasoning level always goes along, and the package turns
-    /// it into Claude's effort: light → low, moderate → medium, deep → high.
-    ///
-    /// No fallback to Apple's models (see the type's note). A failure is logged under
-    /// "ai-coach" with the model's name, then thrown for `AICoachService` to handle the
-    /// way it handles any failed request: tips keep their hard-coded copy, the run read
-    /// shows the locally computed one, the chat shows its error bubble.
-    private func withClaude<T>(
-        instructions: String,
-        prompt: String,
-        reasoning: ContextOptions.ReasoningLevel,
-        tools: [any Tool],
-        _ work: (LanguageModelSession, ContextOptions.ReasoningLevel?, String) async throws -> T
-    ) async throws -> T {
-        let choice = ClaudeCoachModel.current
-        let session = LanguageModelSession(
-            model: choice.languageModel(),
-            tools: tools,
-            instructions: instructions
-        )
-        do {
-            return try await work(session, reasoning, prompt)
-        } catch {
-            AppLogger.log("Claude (\(choice.rawValue)) request failed: \(error)", label: "ai-coach", level: .error)
-            throw error
-        }
     }
 
     /// Streams a guided generation, publishing text from each partial snapshot and
@@ -644,48 +585,6 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
             fitted = trimmed
         }
         return fitted
-    }
-}
-// MARK: - Claude
-
-@available(iOS 27.0, *)
-extension ClaudeCoachModel {
-    /// The `LanguageModel` for this choice.
-    ///
-    /// Signed in with App Attest on a device, so the binary carries no API key: Anthropic
-    /// checks with Apple that the request comes from a genuine build of the app and issues
-    /// a token that lasts an hour (the package keeps it in the Keychain and renews it).
-    /// The Simulator can't attest, so a Debug build there reads a developer key from the
-    /// scheme's `ANTHROPIC_API_KEY` environment variable instead; no other build can.
-    ///
-    /// Server-side fallbacks are on for Opus and Sonnet: when Claude's safety classifiers
-    /// decline a request, the API retries it on the model Anthropic recommends for that
-    /// kind of refusal, inside the same request. Haiku has none to offer.
-    func languageModel() -> ClaudeLanguageModel {
-        ClaudeLanguageModel(
-            name: claudeModel,
-            auth: Self.auth,
-            fallbacks: self == .haiku ? ClaudeFallbacks.models([]) : .serverDefault,
-            // Generous: the plan adaptation runs at high effort and returns several
-            // sessions, and this is the wait between bytes, not the whole request.
-            timeout: 120
-        )
-    }
-
-    private var claudeModel: ClaudeModel {
-        switch self {
-        case .opus: return .opus5_5
-        case .sonnet: return .sonnet5_5
-        case .haiku: return .haiku5_5
-        }
-    }
-
-    private static var auth: AuthMode {
-        #if DEBUG && targetEnvironment(simulator)
-        .apiKey(ProcessInfo.processInfo.environment["ANTHROPIC_API_KEY"] ?? "")
-        #else
-        .appAttest(clientID: appAttestClientID)
-        #endif
     }
 }
 #endif

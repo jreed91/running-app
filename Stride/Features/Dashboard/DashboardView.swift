@@ -1278,7 +1278,7 @@ extension DashboardView {
     /// On when the runner switched it on in Settings, in a build that offers it, with
     /// the AI Coach on. Never in UI tests, whose screenshots need the classic Home.
     private var aiHomeActive: Bool {
-        aiHomeEnabled && AppSettings.isClaudeAvailable && appSettings.aiInsightsEnabled
+        aiHomeEnabled && AppSettings.isTestBuild && appSettings.aiInsightsEnabled
             && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
     }
 

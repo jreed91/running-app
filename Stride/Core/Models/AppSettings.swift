@@ -69,29 +69,14 @@ final class AppSettings {
         }
     }
 
-    /// Whether this build offers `AIProvider.claude`: Debug builds, the Simulator and
-    /// TestFlight. Claude sends the coach's prompts (run data included) to Anthropic, a
-    /// third party the App Store privacy label and policy don't cover yet, so App Store
-    /// builds don't offer it until they do.
-    static var isClaudeAvailable: Bool {
+    /// Debug builds, the Simulator and TestFlight: where experiments such as the
+    /// AI-arranged Home are offered before they reach the App Store.
+    static var isTestBuild: Bool {
         #if DEBUG
         true
         #else
         BuildEnvironment.showsTestFlightDiagnostics
         #endif
-    }
-
-    /// The providers Settings lists in this build.
-    static var offeredAIProviders: [AIProvider] {
-        AIProvider.allCases.filter { !$0.usesClaude || isClaudeAvailable }
-    }
-
-    /// `provider`, or nil when this build doesn't offer it. The choice syncs through
-    /// iCloud, so a TestFlight install that picked Claude must not switch the runner's
-    /// App Store install over to it.
-    private static func offered(_ provider: AIProvider?) -> AIProvider? {
-        guard let provider, offeredAIProviders.contains(provider) else { return nil }
-        return provider
     }
 
     var iCloudSyncEnabled: Bool {
@@ -336,7 +321,7 @@ final class AppSettings {
         // missing `FoundationModelsCoachBackend` silently runs the request on-device.
         // A runner who explicitly picked on-device keeps that choice — this only applies
         // when the key has never been written.
-        self.aiProvider = Self.offered(AIProvider(rawValue: providerRaw)) ?? .applePrivateCloud
+        self.aiProvider = AIProvider(rawValue: providerRaw) ?? .applePrivateCloud
 
         // Default to true (sync on) when the key has never been set.
         self.iCloudSyncEnabled = syncStored ? Self.readBool(forKey: Self.iCloudSyncKey, defaults: defaults, ubiquitous: ubiquitous) : true
@@ -438,7 +423,7 @@ final class AppSettings {
         }
 
         if let raw = Self.readString(forKey: Self.aiProviderKey, defaults: defaults, ubiquitous: ubiquitous),
-           let value = Self.offered(AIProvider(rawValue: raw)),
+           let value = AIProvider(rawValue: raw),
            value != aiProvider {
             aiProvider = value
         }

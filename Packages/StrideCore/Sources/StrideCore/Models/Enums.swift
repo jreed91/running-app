@@ -456,25 +456,18 @@ public enum WorkoutLocation: String, Codable, CaseIterable, Sendable {
 
 // MARK: - AIProvider
 
-/// Which model the AI coach runs on. Every case goes through Apple's Foundation Models
-/// framework and the same prompts and schemas. `appleOnDevice` uses the on-device
+/// AI coaching runs entirely on Apple's Foundation Models framework — there are no
+/// third-party providers and no API keys. `appleOnDevice` uses the on-device
 /// Apple Intelligence model; `applePrivateCloud` routes the heaviest requests to
 /// Apple's Private Cloud Compute model (iOS 27+). Both are keyless and private.
-///
-/// `claude` runs the same requests on Anthropic's Claude API through Anthropic's
-/// Foundation Models package, signed in with App Attest (no API key in the app). It is a
-/// third party that receives the prompts, so the app only offers it in TestFlight and
-/// Debug builds (`AppSettings.isClaudeAvailable`) while it is being evaluated.
 public enum AIProvider: String, CaseIterable, Sendable {
     case appleOnDevice = "apple_on_device"
     case applePrivateCloud = "apple_pcc"
-    case claude = "claude"
 
     public var displayName: String {
         switch self {
         case .appleOnDevice: return "On-device (Apple Intelligence)"
         case .applePrivateCloud: return "Apple Private Cloud Compute"
-        case .claude: return "Claude (Anthropic)"
         }
     }
 
@@ -487,16 +480,11 @@ public enum AIProvider: String, CaseIterable, Sendable {
             return String(localized: "On-device (Apple Intelligence)", comment: "Where AI coaching runs")
         case .applePrivateCloud:
             return String(localized: "Apple Private Cloud Compute", comment: "Where AI coaching runs")
-        case .claude:
-            return String(localized: "Claude (Anthropic)", comment: "Where AI coaching runs")
         }
     }
 
     /// Apple's server-backed model (Private Cloud Compute); only meaningful on iOS 27+.
     public var usesPrivateCloudCompute: Bool { self == .applePrivateCloud }
-
-    /// Anthropic's Claude API, reached from the device with App Attest.
-    public var usesClaude: Bool { self == .claude }
 }
 
 // MARK: - StrengthEquipment

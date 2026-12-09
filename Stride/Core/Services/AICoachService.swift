@@ -173,21 +173,11 @@ struct AIProviderChatMessage: Sendable {
 
 struct AICoachService: Sendable {
     let onDeviceBackend: (any OnDeviceCoachGenerating)?
-    /// The same requests on Claude, for `AIProvider.claude`. See `ClaudeCoachModel`.
-    let claudeBackend: (any OnDeviceCoachGenerating)?
 
     init(
-        onDeviceBackend: (any OnDeviceCoachGenerating)? = OnDeviceCoachFactory.makeDefault(),
-        claudeBackend: (any OnDeviceCoachGenerating)? = OnDeviceCoachFactory.makeClaude()
+        onDeviceBackend: (any OnDeviceCoachGenerating)? = OnDeviceCoachFactory.makeDefault()
     ) {
         self.onDeviceBackend = onDeviceBackend
-        self.claudeBackend = claudeBackend
-    }
-
-    /// The backend that serves `provider`: Claude's for `.claude`, Apple's otherwise
-    /// (which itself picks on-device or Private Cloud Compute from `useServerModel`).
-    func coachBackend(for provider: AIProvider) -> (any OnDeviceCoachGenerating)? {
-        provider.usesClaude ? claudeBackend : onDeviceBackend
     }
 
     /// Availability and daily-quota state of Apple's Private Cloud Compute model, or `nil`
@@ -218,7 +208,7 @@ struct AICoachService: Sendable {
         lookup: CoachLookup? = nil,
         onPartialText: @escaping @MainActor @Sendable (String) -> Void = { _ in }
     ) async throws -> String {
-        guard let backend = coachBackend(for: provider), await backend.isAvailable() else {
+        guard let backend = onDeviceBackend, await backend.isAvailable() else {
             throw OnDeviceCoachError.unavailable
         }
         do {
@@ -257,7 +247,7 @@ struct AICoachService: Sendable {
     /// the hard-coded copy: nobody asked for these, so unlike the chat there is no one to
     /// tell about the quota, and the Settings status already shows it.
     func writeCoachTips(for cards: [SmartCoachCard], provider: AIProvider) async -> [CoachTipWording] {
-        guard !cards.isEmpty, let backend = coachBackend(for: provider), await backend.isAvailable() else {
+        guard !cards.isEmpty, let backend = onDeviceBackend, await backend.isAvailable() else {
             return []
         }
         let prompt = CoachTipRewriter.prompt(for: cards)
@@ -324,7 +314,7 @@ struct AICoachService: Sendable {
         )
 
         // Apple's on-device / Private Cloud Compute model: no key required.
-        if let backend = coachBackend(for: provider), await backend.isAvailable() {
+        if let backend = onDeviceBackend, await backend.isAvailable() {
             do {
                 let prompt = Self.insightPrompt(
                     summary: context.summary,
@@ -460,7 +450,7 @@ struct AICoachService: Sendable {
             coachFeedback: coachFeedback
         )
 
-        guard let backend = coachBackend(for: provider), await backend.isAvailable() else { return nil }
+        guard let backend = onDeviceBackend, await backend.isAvailable() else { return nil }
         do {
             let structured = try await backend.generateWorkoutAdaptation(
                 instructions: Self.adaptationInstructions(for: profile.fitnessLevel),
@@ -500,7 +490,7 @@ struct AICoachService: Sendable {
             unitPreference: unitPreference
         )
 
-        guard let backend = coachBackend(for: provider), await backend.isAvailable() else { return [:] }
+        guard let backend = onDeviceBackend, await backend.isAvailable() else { return [:] }
         let structured = try? await backend.generatePlanAdaptation(
             instructions: Self.planAdaptationInstructions(for: profile.fitnessLevel),
             prompt: Self.planAdaptationPrompt(context: adaptationContext),

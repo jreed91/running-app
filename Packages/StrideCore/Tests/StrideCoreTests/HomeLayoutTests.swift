@@ -132,13 +132,13 @@ struct HomeLayoutTests {
             ]),
             facts: facts(),
             unit: .metric,
-            modelName: "Claude Opus 5.5",
+            modelName: "Apple Intelligence",
             calendar: calendar
         ))
         #expect(layout.cards.map(\.kind) == [.coachTip, .note, .weekSummary])
         #expect(layout.cards[0].headline == "Reps, not races")
         #expect(layout.note?.title == "Easy felt hard")
-        #expect(layout.modelName == "Claude Opus 5.5")
+        #expect(layout.modelName == "Apple Intelligence")
         #expect(layout.generatedAt == now)
     }
 

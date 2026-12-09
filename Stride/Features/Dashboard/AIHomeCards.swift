@@ -258,7 +258,7 @@ struct AIHomeMonthCard: View {
 
 // MARK: - Footer and debug sheet
 
-/// "Arranged by Claude Opus 5.5 · 2 hr ago" under the cards; opens the debug sheet.
+/// "Arranged by Apple Intelligence · 2 hr ago" under the cards; opens the debug sheet.
 struct AIHomeFooter: View {
     let layout: HomeLayout
     let isRefreshing: Bool

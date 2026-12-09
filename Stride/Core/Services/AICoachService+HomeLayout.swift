@@ -9,36 +9,14 @@ extension AICoachService {
     /// usable (Home keeps its cached layout or the classic one), with every failure on
     /// the way, so Home can say why rather than show nothing.
     ///
-    /// Claude first when `tryClaude` (TestFlight and Debug builds, `AppSettings.isClaudeAvailable`),
-    /// then Apple Intelligence: Private Cloud Compute, on-device once the daily allowance
-    /// is used up. Unlike the coach's own Claude path this one falls back, because nobody
-    /// is waiting on an error here and a layout from Apple's model is still a layout.
+    /// Apple Intelligence: Private Cloud Compute, on-device once the daily allowance is
+    /// used up.
     func writeHomeLayout(
         for facts: HomeLayoutFacts,
-        unit: UnitPreference,
-        tryClaude: Bool
+        unit: UnitPreference
     ) async -> HomeLayoutAttempt {
         let prompt = HomeLayout.prompt(for: facts, unit: unit)
         var problems: [String] = []
-        if tryClaude, let claude = claudeBackend, await claude.isAvailable() {
-            let name = "Claude \(ClaudeCoachModel.current.shortName)"
-            do {
-                let draft = try await claude.generateHomeLayout(
-                    instructions: HomeLayout.instructions,
-                    prompt: prompt,
-                    useServerModel: true
-                )
-                if let layout = HomeLayout.validated(draft, facts: facts, unit: unit, modelName: name) {
-                    return HomeLayoutAttempt(layout: layout, problems: problems)
-                }
-                problems.append("\(name): its answer had no usable cards")
-            } catch {
-                problems.append("\(name): \(error)")
-            }
-        } else if tryClaude {
-            problems.append("Claude: not available in this build")
-        }
-
         guard let apple = onDeviceBackend, await apple.isAvailable() else {
             problems.append("Apple Intelligence: not available on this device")
             return HomeLayoutAttempt(layout: nil, problems: problems)
