@@ -155,7 +155,14 @@ struct DashboardView: View {
                             runButtons
                                 .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
                         }
-                        if let aiCards = aiHomeCards {
+                        if aiHomeShowsSkeleton {
+                            // A request for today's layout is running and there is no
+                            // current one to show: placeholders rather than yesterday's
+                            // cards or the classic Home flashing in and out.
+                            alertSlot
+                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
+                            AIHomeSkeleton()
+                        } else if let aiCards = aiHomeCards {
                             // AI Home: the alert slot stays pinned under today (a heat
                             // advisory can't wait for a model's ranking); the model's
                             // cards follow in its order.
@@ -201,13 +208,20 @@ struct DashboardView: View {
                             }
                         }
                     } trailing: {
-                        if aiHomeCards != nil {
+                        if aiHomeCards != nil || aiHomeShowsSkeleton {
                             if scheduledStartIsShowing {
                                 runButtons
                                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
                             }
                             if let layout = homeLayoutModel.layout {
                                 AIHomeFooter(layout: layout, isRefreshing: homeLayoutModel.isRefreshing) {
+                                    showsAIHomeDebug = true
+                                }
+                            } else {
+                                AIHomeStatusFooter(
+                                    isRefreshing: homeLayoutModel.isRefreshing,
+                                    problems: homeLayoutModel.problems
+                                ) {
                                     showsAIHomeDebug = true
                                 }
                             }
@@ -1287,11 +1301,20 @@ extension DashboardView {
     private var aiHomeCards: [HomeLayout.Card]? {
         guard aiHomeActive, let layout = homeLayoutModel.layout else { return nil }
         let facts = homeLayoutFacts(weather: homeLayoutModel.weather)
+        return layout.cardsToShow(available: facts.offered, isCurrent: aiHomeLayoutIsCurrent(facts: facts))
+    }
+
+    /// Whether the cached layout was written today, from the facts Home has now.
+    private func aiHomeLayoutIsCurrent(facts: HomeLayoutFacts) -> Bool {
         let fingerprint = HomeLayout.fingerprint(of: facts, unit: appSettings.unitPreference)
-        return layout.cardsToShow(
-            available: facts.offered,
-            isCurrent: !HomeLayout.needsRefresh(layout, fingerprint: fingerprint, now: facts.now)
-        )
+        return !HomeLayout.needsRefresh(homeLayoutModel.layout, fingerprint: fingerprint, now: facts.now)
+    }
+
+    /// Placeholders while a layout is being written and none is current. Only while a
+    /// request runs: a failed or held-back one shows the cached order, or the classic Home.
+    private var aiHomeShowsSkeleton: Bool {
+        aiHomeActive && homeLayoutModel.isRefreshing
+            && !aiHomeLayoutIsCurrent(facts: homeLayoutFacts(weather: homeLayoutModel.weather))
     }
 
     /// The most recent run, when it is inside the two weeks the model reads about.
