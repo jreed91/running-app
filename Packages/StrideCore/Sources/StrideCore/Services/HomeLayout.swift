@@ -194,6 +194,9 @@ public struct HomeLayoutFacts: Sendable, Equatable {
     public let readiness: String?
     public let streak: Streak?
     public let month: Month?
+    /// The session the Up Next card shows (the one after today's), so the model's
+    /// headline over it names that session and not another day's.
+    public let nextUp: Session?
 
     public init(
         now: Date,
@@ -206,7 +209,8 @@ public struct HomeLayoutFacts: Sendable, Equatable {
         offered: [HomeCardKind],
         readiness: String? = nil,
         streak: Streak? = nil,
-        month: Month? = nil
+        month: Month? = nil,
+        nextUp: Session? = nil
     ) {
         self.now = now
         self.runs = runs
@@ -219,6 +223,7 @@ public struct HomeLayoutFacts: Sendable, Equatable {
         self.readiness = readiness
         self.streak = streak
         self.month = month
+        self.nextUp = nextUp
     }
 
     /// The offered cards with the note, in catalog order.
@@ -370,7 +375,10 @@ extension HomeLayout {
             sections.append("Today's coach tip says: \(tip)")
         }
         let catalog = facts.offeredWithNote
-            .map { "- \($0.rawValue): \($0.promptDescription)" }
+            .map { kind in
+                "- \(kind.rawValue): \(kind.promptDescription)"
+                    + cardContent(kind, facts: facts, unit: unit, calendar: calendar)
+            }
             .joined(separator: "\n")
         sections.append("Cards you can place:\n\(catalog)")
         return "Arrange the Home screen.\n\n" + sections.joined(separator: "\n\n")
@@ -483,6 +491,31 @@ extension HomeLayout {
             + "wind \(weather.windString(unit: unit))"
     }
 
+    /// What a card shows right now, so its headline is about that and not about a
+    /// neighbouring day: Up Next is the session after today's, Last Run the newest run.
+    static func cardContent(
+        _ kind: HomeCardKind,
+        facts: HomeLayoutFacts,
+        unit: UnitPreference,
+        calendar: Calendar
+    ) -> String {
+        let today = calendar.startOfDay(for: facts.now)
+        switch kind {
+        case .nextUp:
+            guard let session = facts.nextUp else { return "" }
+            var text = " (it shows \(relativeDay(session.date, today: today, calendar: calendar))'s "
+                + session.type.displayName
+            if let meters = session.meters, meters > 0 { text += ", \(meters.distanceString(unit: unit))" }
+            return text + ")"
+        case .lastRun:
+            guard let run = facts.runs.max(by: { $0.date < $1.date }) else { return "" }
+            return " (it shows \(relativeDay(run.date, today: today, calendar: calendar))'s "
+                + "\(run.type.displayName), \(run.meters.distanceString(unit: unit)))"
+        default:
+            return ""
+        }
+    }
+
     private static func relativeDay(_ date: Date, today: Date, calendar: Calendar) -> String {
         let day = calendar.startOfDay(for: date)
         let offset = calendar.dateComponents([.day], from: today, to: day).day ?? 0
@@ -593,9 +626,16 @@ extension HomeLayout {
     /// The cards to draw from `layout`, given what has something to show now: the
     /// layout's order, minus cards that went away, plus cards that weren't offered when
     /// it was written (they appear at the end until the next refresh places them).
-    public func cardsToShow(available: [HomeCardKind]) -> [Card] {
+    ///
+    /// With `isCurrent` false (written on an earlier day, or before the runner's situation
+    /// changed) the order stays but the headlines and the note go: they were written about
+    /// that moment, and "Tomorrow: Tempo" read on the morning of the tempo is wrong.
+    public func cardsToShow(available: [HomeCardKind], isCurrent: Bool = true) -> [Card] {
         var result = cards.filter { card in
-            card.kind == .note ? note != nil : available.contains(card.kind)
+            card.kind == .note ? note != nil && isCurrent : available.contains(card.kind)
+        }
+        if !isCurrent {
+            result = result.map { Card(kind: $0.kind, headline: nil) }
         }
         for kind in available where kind != .note && !offered.contains(kind) {
             result.append(Card(kind: kind, headline: nil))

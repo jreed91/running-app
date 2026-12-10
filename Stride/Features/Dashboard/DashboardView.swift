@@ -1286,7 +1286,12 @@ extension DashboardView {
     /// no layout has been written yet (a first launch, or every request failed).
     private var aiHomeCards: [HomeLayout.Card]? {
         guard aiHomeActive, let layout = homeLayoutModel.layout else { return nil }
-        return layout.cardsToShow(available: availableHomeCards(weather: homeLayoutModel.weather))
+        let facts = homeLayoutFacts(weather: homeLayoutModel.weather)
+        let fingerprint = HomeLayout.fingerprint(of: facts, unit: appSettings.unitPreference)
+        return layout.cardsToShow(
+            available: facts.offered,
+            isCurrent: !HomeLayout.needsRefresh(layout, fingerprint: fingerprint, now: facts.now)
+        )
     }
 
     /// The most recent run, when it is inside the two weeks the model reads about.
@@ -1323,7 +1328,8 @@ extension DashboardView {
             weather: weather,
             coachTip: shownCoachTipText,
             offered: availableHomeCards(weather: weather),
-            readiness: homeReadiness
+            readiness: homeReadiness,
+            nextUp: restDayFoldsInNextUp ? nil : nextUpSession
         )
     }
 
@@ -1342,7 +1348,10 @@ extension DashboardView {
         guard aiHomeActive else { return "" }
         let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
         let facts = homeLayoutFacts(weather: homeLayoutModel.weather)
-        return "\(day)|" + HomeLayout.fingerprint(of: facts, unit: appSettings.unitPreference)
+        // `isRefreshing` too, so a request that ends after the facts moved on is followed
+        // by one for the new facts instead of waiting for the next change.
+        return "\(day)|\(homeLayoutModel.isRefreshing)|"
+            + HomeLayout.fingerprint(of: facts, unit: appSettings.unitPreference)
     }
 
     private func refreshAIHome(force: Bool) async {

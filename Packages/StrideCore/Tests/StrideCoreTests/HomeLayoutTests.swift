@@ -235,6 +235,32 @@ struct HomeLayoutTests {
         #expect(shown.map(\.kind) == [.note, .nextUp, .raceCountdown])
     }
 
+    @Test func aStaleLayoutKeepsItsOrderButLosesItsHeadlinesAndNote() {
+        let shown = layout(generatedAt: day(-1))
+            .cardsToShow(available: [.nextUp, .coachTip], isCurrent: false)
+        #expect(shown.map(\.kind) == [.coachTip, .nextUp])
+        #expect(shown.allSatisfy { $0.headline == nil })
+    }
+
+    @Test func promptSaysWhatUpNextAndLastRunShow() {
+        let base = facts(offered: [.nextUp, .lastRun])
+        let withNext = HomeLayoutFacts(
+            now: base.now,
+            runs: base.runs,
+            week: base.week,
+            race: base.race,
+            weather: nil,
+            breakNote: nil,
+            coachTip: nil,
+            offered: base.offered,
+            nextUp: .init(date: day(3), type: .longRun, meters: 18_000, isCompleted: false)
+        )
+        let prompt = HomeLayout.prompt(for: withNext, unit: .metric, calendar: calendar)
+        #expect(prompt.contains("- next_up: the next planned session after today's "
+            + "(it shows Saturday's Long Run, 18.0 km)"))
+        #expect(prompt.contains("(it shows yesterday's Easy, 8.0 km)"))
+    }
+
     // MARK: Store
 
     @Test func storeRoundTripsAndThrottlesFailedAttempts() throws {
