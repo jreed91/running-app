@@ -26,6 +26,40 @@ struct AIHomeSlot<Content: View>: View {
     }
 }
 
+// MARK: - Skeleton
+
+/// Three placeholder cards, each under a placeholder headline, while the model writes
+/// today's layout. Pulses like the coach's own skeleton, and holds still under Reduce
+/// Motion. VoiceOver hears one line instead of three empty cards.
+struct AIHomeSkeleton: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.lg) {
+            ForEach(0..<3, id: \.self) { index in
+                VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                    CoachSkeletonLine()
+                        .frame(width: index == 1 ? 140 : 190, height: 14)
+                        .padding(.horizontal, AppSpacing.xs)
+                    HStack(spacing: AppSpacing.mdPlus) {
+                        CoachSkeletonLine()
+                            .frame(width: 40, height: 40)
+                        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+                            CoachSkeletonLine().frame(width: 80, height: 10)
+                            CoachSkeletonLine().frame(maxWidth: 200, minHeight: 16, maxHeight: 16)
+                            CoachSkeletonLine().frame(maxWidth: .infinity, minHeight: 12, maxHeight: 12)
+                        }
+                    }
+                    .padding(AppSpacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .strideCard()
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Arranging your Home"))
+        .accessibilityIdentifier("aiHome.skeleton")
+    }
+}
+
 // MARK: - Note
 
 /// The one card the model writes entirely. Its numbers passed `HomeLayout`'s check.
