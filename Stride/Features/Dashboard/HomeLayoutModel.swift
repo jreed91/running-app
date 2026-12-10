@@ -32,7 +32,13 @@ final class HomeLayoutModel {
         makeFacts: (WorkoutWeather?) -> HomeLayoutFacts
     ) async {
         guard !isRefreshing else { return }
-        await loadWeather(runs: runs, service: container.weatherService)
+        // The weather and the request run in tasks of their own, not as part of Home's
+        // `.task(id:)`. Home re-keys that task as its facts settle (the weather landing
+        // changes the offered cards), and cancelling it used to cancel the model's
+        // request: "CancellationError", no layout for the day, and yesterday's headlines
+        // left on screen (2026-12-10).
+        let service = container.weatherService
+        await Task { await self.loadWeather(runs: runs, service: service) }.value
         let facts = makeFacts(weather)
         let now = facts.now
         let fingerprint = HomeLayout.fingerprint(of: facts, unit: unit)
@@ -42,10 +48,8 @@ final class HomeLayoutModel {
         HomeLayoutStore.recordAttempt(fingerprint: fingerprint, at: now)
         isRefreshing = true
         defer { isRefreshing = false }
-        let attempt = await container.aiCoachService.writeHomeLayout(
-            for: facts,
-            unit: unit
-        )
+        let coach = container.aiCoachService
+        let attempt = await Task { await coach.writeHomeLayout(for: facts, unit: unit) }.value
         lastAttemptAt = Date()
         for problem in attempt.problems {
             AppLogger.log("Home layout: \(problem)", label: "ai-home", level: .error)
@@ -129,6 +133,7 @@ final class HomeLayoutModel {
         coachTip: String?,
         offered: [HomeCardKind],
         readiness: RecoveryReadiness? = nil,
+        nextUp: ScheduledWorkout? = nil,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> HomeLayoutFacts {
@@ -184,7 +189,15 @@ final class HomeLayoutModel {
             offered: offered,
             readiness: readiness.map(\.promptSummary),
             streak: streak(runs: runs, now: now, calendar: calendar),
-            month: month(runs: runs, now: now, calendar: calendar)
+            month: month(runs: runs, now: now, calendar: calendar),
+            nextUp: nextUp.map {
+                HomeLayoutFacts.Session(
+                    date: $0.scheduledDate,
+                    type: $0.workoutType,
+                    meters: $0.targetDistanceMeters,
+                    isCompleted: $0.isCompleted
+                )
+            }
         )
     }
 }
