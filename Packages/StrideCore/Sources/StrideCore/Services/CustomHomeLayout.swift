@@ -58,7 +58,8 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
 
     public init(cards: [HomeCardKind], small: Set<HomeCardKind> = []) {
         var seen = Set<HomeCardKind>()
-        let cards = cards.filter { Self.catalog.contains($0) && seen.insert($0).inserted }
+        // The fixed day card is always on Home, first.
+        let cards = [.today] + cards.filter { !$0.isFixed && Self.catalog.contains($0) && seen.insert($0).inserted }
         self.cards = cards
         self.small = small.filter { $0.canBeSmall && cards.contains($0) }
     }
@@ -77,9 +78,23 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
         Preset.allCases.first { $0.layout == self }
     }
 
-    /// The runner's order, keeping only the cards that have something to show now.
+    /// The cards the runner places, in their order: everything on Home but the fixed day
+    /// card and the occasional ones.
+    public var ordered: [HomeCardKind] {
+        cards.filter { !$0.isOccasional && !$0.isFixed }
+    }
+
+    /// The occasional cards on Home (``HomeCardKind/isOccasional``), in catalog order:
+    /// Edit Home's "Sometimes" shelf.
+    public var occasional: [HomeCardKind] {
+        Self.catalog.filter { $0.isOccasional && cards.contains($0) }
+    }
+
+    /// What Home shows now, under the alerts: the day card, always; the occasional cards
+    /// that are awake; then the runner's order, keeping only the cards that have something
+    /// to show.
     public func cardsToShow(available: [HomeCardKind]) -> [HomeCardKind] {
-        cards.filter { available.contains($0) }
+        [.today] + occasional.filter { available.contains($0) } + ordered.filter { available.contains($0) }
     }
 
     // MARK: Sizes
@@ -114,6 +129,33 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
         return rows
     }
 
+    /// A row of the Edit Home canvas: cards drawn as Home draws them today, or a card
+    /// with nothing to show today, asleep in its place.
+    public enum EditorRow: Hashable, Sendable {
+        case cards([HomeCardKind])
+        case asleep(HomeCardKind)
+    }
+
+    /// The editor's canvas: Home's rows for the placed cards that are awake (`available`),
+    /// with each sleeping one as its own row where it sits in the runner's order. The
+    /// occasional cards aren't on the canvas; they're on the "Sometimes" shelf. A sleeping
+    /// card between two small cards doesn't split them, as on Home, so it comes after
+    /// their row.
+    public func editorRows(available: [HomeCardKind]) -> [EditorRow] {
+        let homeRows = rows(for: ordered.filter { available.contains($0) })
+        var result: [EditorRow] = []
+        var next = 0
+        for card in ordered {
+            if !available.contains(card) {
+                result.append(.asleep(card))
+            } else if next < homeRows.count, homeRows[next].first == card {
+                result.append(.cards(homeRows[next]))
+                next += 1
+            }
+        }
+        return result
+    }
+
     // MARK: Editing
 
     /// Adds `kind` at `index` (the end when nil or past it). No change if it is already
@@ -124,29 +166,30 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
         cards.insert(kind, at: position)
     }
 
-    /// Takes `kind` off Home.
+    /// Takes `kind` off Home. The fixed day card stays.
     public mutating func remove(_ kind: HomeCardKind) {
+        guard !kind.isFixed else { return }
         cards.removeAll { $0 == kind }
         small.remove(kind)
     }
 
-    /// Moves `kind` up (negative) or down (positive) by `offset` places, stopping at the
-    /// ends. Returns whether it moved: the context menu's Move up / Move down.
+    /// Moves `kind` up (negative) or down (positive) by `offset` places among the placed
+    /// cards (``ordered``), stopping at the ends. Returns whether it moved. Occasional cards
+    /// don't move.
     @discardableResult
     public mutating func move(_ kind: HomeCardKind, by offset: Int) -> Bool {
-        guard let from = cards.firstIndex(of: kind) else { return false }
-        let to = min(max(from + offset, 0), cards.count - 1)
+        let placed = ordered
+        guard let from = placed.firstIndex(of: kind) else { return false }
+        let to = min(max(from + offset, 0), placed.count - 1)
         guard to != from else { return false }
-        cards.remove(at: from)
-        cards.insert(kind, at: to)
-        return true
+        return move(kind, before: offset < 0 ? placed[to] : placed.indices.contains(to + 1) ? placed[to + 1] : nil)
     }
 
     /// Whether `kind` can move by `offset` (a disabled Move up on the top card).
     public func canMove(_ kind: HomeCardKind, by offset: Int) -> Bool {
-        guard let from = cards.firstIndex(of: kind) else { return false }
+        guard let from = ordered.firstIndex(of: kind) else { return false }
         let to = from + offset
-        return to >= 0 && to < cards.count && to != from
+        return to >= 0 && to < ordered.count && to != from
     }
 
     /// Moves `kind` past `offset` of the cards Home is *showing* (`shown`, from
@@ -154,6 +197,7 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
     /// a card between the two has nothing to show today and is skipped.
     @discardableResult
     public mutating func move(_ kind: HomeCardKind, by offset: Int, among shown: [HomeCardKind]) -> Bool {
+        let shown = shown.filter { !$0.isOccasional && !$0.isFixed }
         guard offset != 0, let at = shown.firstIndex(of: kind) else { return false }
         let target = at + offset
         guard shown.indices.contains(target), cards.contains(kind), cards.contains(shown[target]) else { return false }
@@ -166,23 +210,31 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
 
     /// Whether ``move(_:by:among:)`` would move `kind`.
     public func canMove(_ kind: HomeCardKind, by offset: Int, among shown: [HomeCardKind]) -> Bool {
+        let shown = shown.filter { !$0.isOccasional && !$0.isFixed }
         guard offset != 0, let at = shown.firstIndex(of: kind) else { return false }
         return shown.indices.contains(at + offset)
     }
 
-    /// A list's drag reorder: the rows at `source` land before the row that was at
-    /// `destination`, as SwiftUI's `onMove` reports it. Foundation has no `Array.move`.
-    public mutating func move(fromOffsets source: IndexSet, toOffset destination: Int) {
-        let moving = source.sorted().filter { $0 < cards.count }.map { cards[$0] }
-        guard !moving.isEmpty else { return }
-        let before = source.filter { $0 < destination }.count
+    /// A drag on the editor's canvas: `kind` lands just before `target`, or at the end
+    /// when `target` is nil. Returns whether anything moved. Occasional cards don't move.
+    @discardableResult
+    public mutating func move(_ kind: HomeCardKind, before target: HomeCardKind?) -> Bool {
+        guard kind != target, !kind.isOccasional, !kind.isFixed,
+              target?.isOccasional != true, target?.isFixed != true,
+              let from = cards.firstIndex(of: kind) else { return false }
         var rest = cards
-        for index in source.sorted(by: >) where index < rest.count {
-            rest.remove(at: index)
+        rest.remove(at: from)
+        let position: Int
+        if let target {
+            guard let at = rest.firstIndex(of: target) else { return false }
+            position = at
+        } else {
+            position = rest.count
         }
-        let at = min(max(destination - before, 0), rest.count)
-        rest.insert(contentsOf: moving, at: at)
+        rest.insert(kind, at: position)
+        guard rest != cards else { return false }
         cards = rest
+        return true
     }
 
     // MARK: Codable
