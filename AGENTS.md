@@ -891,8 +891,9 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   today's workout (`RunnerMoment.Day`). Speed changes go only through cadence; `travel` (its exact
   integral) moves body and stride, so feet stay planted. In-place moments (`sit`, `stretch`, `RunnerStill`,
   `LivingHeaderScene+InPlace.swift`) fade in on the hill instead of crossing; on rest days the runner
-  only sits (breathing, an occasional sip), never runs. TestFlight "Header debug" in Edit Home
-  (`LivingHeaderDebug`, key `debugLivingHeader`) forces time, weather, temperature, day, moment, loop.
+  only sits (breathing, an occasional sip), never runs. TestFlight "Header debug" (ladybug on Home, or
+  Edit Home; `LivingHeaderDebug`, key `debugLivingHeader`) is a short see-through sheet of chip rows
+  with Home live behind it; it forces time, weather, temperature, scenery, day, moment, loop.
 - **Header scenery** (`LivingHeaderScenery`, StrideCore `HomeScenery`): the back layer, far hill
   shape, tint and props follow where the runner usually runs (`HomeFactsModel.runLocation`, the
   weather's spot, classified on device by lat/lon/altitude boxes): hills, prairie, mountains,

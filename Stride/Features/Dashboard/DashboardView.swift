@@ -110,6 +110,9 @@ struct DashboardView: View {
     /// The living header's line, written by the AI Coach in that voice. See `HomeVoiceLine`.
     @State var homeVoiceLineModel = HomeVoiceLineModel()
     @State var showsCustomHomeEditor = false
+    /// The header debug panel (test builds); `opensHeaderDebug` waits for the editor to close.
+    @State var showsHeaderDebug = false
+    @State var opensHeaderDebug = false
     /// The living header's sky height, and whether the sky is still behind the bar: the bar's
     /// small "Home" title is white over the sky and turns ink once the page slides under it
     /// (Jacob, after CARROT: "I also like how the scrolling works").
@@ -295,6 +298,16 @@ struct DashboardView: View {
                         }
                         .accessibilityIdentifier("home.editHome")
                     }
+                    if AppSettings.isTestBuild && !UITestingSupport.isEnabled {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button {
+                                showsHeaderDebug = true
+                            } label: {
+                                Label("Header debug", systemImage: "ladybug")
+                            }
+                            .accessibilityIdentifier("home.headerDebug")
+                        }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -370,9 +383,10 @@ struct DashboardView: View {
                 guard !Task.isCancelled else { return }
                 await refreshAICoachTip(force: false)
             }
-            .sheet(isPresented: $showsCustomHomeEditor) {
+            .sheet(isPresented: $showsCustomHomeEditor, onDismiss: openHeaderDebugIfAsked) {
                 customHomeEditor()
             }
+            .sheet(isPresented: $showsHeaderDebug) { headerDebugPanel() }
             // The customizable Home's sky and weather card; again on each return.
             .task(id: "\(customHomeActive)|\(scenePhase)") {
                 await loadCustomHomeWeather()

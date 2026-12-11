@@ -8,6 +8,8 @@ struct CustomHomeEditorSheet: View {
     let model: CustomHomeModel
     /// The cards with something to show now, to mark the ones that would be hidden today.
     let available: [HomeCardKind]
+    /// Closes the editor and opens the header debug panel over Home (test builds).
+    var onHeaderDebug: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -53,7 +55,10 @@ struct CustomHomeEditorSheet: View {
                 }
                 if AppSettings.isTestBuild {
                     Section {
-                        NavigationLink("Header debug") { LivingHeaderDebugView() }
+                        Button("Header debug") {
+                            onHeaderDebug()
+                            dismiss()
+                        }
                             .accessibilityIdentifier("customHome.headerDebug")
                     } footer: {
                         Text("TestFlight only: force the sky, weather, scenery, day and runner.")
