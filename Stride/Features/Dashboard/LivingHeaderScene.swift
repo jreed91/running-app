@@ -51,7 +51,9 @@ struct LivingHeaderScene: View {
     private func bodyPoint(size: CGSize) -> CGPoint {
         CGPoint(
             x: size.width - 108 + 84 * sky.arc,
-            y: 20 + 30 * (1 - sin(.pi * sky.arc))
+            // Low enough that the glow (about 50pt) stays inside the scene: the canvas ends
+            // at the title bar, and a sun 20pt down had its glow cut flat (Jacob, 2026-12-11).
+            y: 56 + 26 * (1 - sin(.pi * sky.arc))
         )
     }
 
