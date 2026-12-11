@@ -206,9 +206,11 @@ struct LivingHeaderScene: View {
         let bottom = size.height
         let far = HillCurve(width: width, base: skyHeight, rise: 8, dip: 26, lift: 34)
         context.fill(far.path(bottom: bottom), with: .color(palette.farHill))
-        drawTrail(in: &context, along: far)
+        drawRim(of: far, in: &context, opacity: 0.55)
+        drawRunner(in: &context, along: far)
         let near = HillCurve(width: width, base: skyHeight, rise: -6, dip: -18, lift: 16)
         context.fill(near.path(bottom: bottom), with: .color(palette.nearHill))
+        drawRim(of: near, in: &context, opacity: 0.6)
         // The page: rises from the left, settles flat by the week strip.
         var page = Path()
         page.move(to: CGPoint(x: 0, y: skyHeight + 2))
@@ -223,59 +225,58 @@ struct LivingHeaderScene: View {
         context.fill(page, with: .color(.surfacePrimary))
     }
 
-    /// The running theme: a dashed trail along the far hill's crest, and now and then a
-    /// small runner jogging it left to right (about 25 seconds across, then a pause off
-    /// screen), bobbing in stride. At night the runner wears a headlamp; in rain, a cap; in
-    /// snow they slow down and leave footprints; in fog they fade. Still under Reduce
-    /// Motion and Low Power, where `time` is 0 and the runner waits at the trail's start.
-    private func drawTrail(in context: inout GraphicsContext, along hill: HillCurve) {
-        var trail = Path()
-        trail.move(to: hill.point(at: 0, raise: 3))
-        for step in 1...24 {
-            trail.addLine(to: hill.point(at: Double(step) / 24, raise: 3))
-        }
+    /// A flat illustration's lit edge along a hill's crest (Jacob pointed at CARROT):
+    /// white by day, a cool blue at night.
+    private func drawRim(of hill: HillCurve, in context: inout GraphicsContext, opacity: Double) {
+        let tone: Color = sky.showsSun ? .white : Color(red: 0.59, green: 0.65, blue: 0.9)
         context.stroke(
-            trail,
-            with: .color(.white.opacity(sky.showsSun ? 0.55 : 0.25)),
-            style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [3, 5])
+            hill.crest.offsetBy(dx: 0, dy: 1.2),
+            with: .color(tone.opacity(sky.showsSun ? opacity : opacity * 0.5)),
+            style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
         )
+    }
+
+    /// The running theme: now and then an illustrated runner runs the far hill's rim left to
+    /// right (about 25 seconds across, then a pause off screen). No drawn trail (Jacob: "I
+    /// don't like the dotted line"). At night the runner wears a headlamp; they're dressed
+    /// for the weather (`HomeSky.outfit`); in snow they slow down and leave footprints; in
+    /// fog they fade. Still under Reduce Motion and Low Power, where `time` is 0 and the
+    /// runner stands mid-stride near the start.
+    private func drawRunner(in context: inout GraphicsContext, along hill: HillCurve) {
         // The weather sets the pace: snow slows the runner to a careful jog.
         let crossing = sky.condition == .snow ? 38.0 : 25.0
         let lap = crossing + 15
         let progress = time == 0 ? 0.08 : (time.truncatingRemainder(dividingBy: lap)) / crossing
         guard progress <= 1.04 else { return }
-        let cadence = sky.condition == .snow ? 4.5 : 7.0
-        let phase = time * cadence
-        let bob = abs(sin(phase)) * 1.4
+        let cadence = sky.condition == .snow ? 0.85 : 1.3
+        let stride = time == 0 ? 0.15 : (time * cadence).truncatingRemainder(dividingBy: 1)
         if sky.condition == .snow {
             drawFootprints(in: &context, along: hill, behind: progress)
         }
-        var feet = hill.point(at: progress, raise: 3)
-        feet.y -= bob
+        let figure = RunnerFigure(ground: hill.point(at: progress, raise: -1.5), stride: stride, outfit: sky.outfit)
         if !sky.showsSun {
-            // The headlamp: a soft cone ahead of the runner.
-            let lamp = CGRect(x: feet.x + 4, y: feet.y - 20, width: 28, height: 14)
+            // The headlamp: a soft beam ahead of the runner.
+            let lamp = figure.lamp
+            var beam = Path()
+            beam.move(to: lamp)
+            beam.addLine(to: CGPoint(x: lamp.x + 36, y: lamp.y - 3))
+            beam.addLine(to: CGPoint(x: lamp.x + 36, y: lamp.y + 12))
+            beam.closeSubpath()
             context.fill(
-                Path(ellipseIn: lamp),
-                with: .radialGradient(
-                    Gradient(colors: [.white.opacity(0.35), .white.opacity(0)]),
-                    center: CGPoint(x: feet.x + 5, y: feet.y - 13),
-                    startRadius: 0,
-                    endRadius: 18
+                beam,
+                with: .linearGradient(
+                    Gradient(colors: [Color(red: 1, green: 0.93, blue: 0.67).opacity(0.7), .clear]),
+                    startPoint: lamp,
+                    endPoint: CGPoint(x: lamp.x + 34, y: lamp.y + 6)
                 )
             )
         }
         context.drawLayer { layer in
             // Fog: the runner is half lost in it.
             if sky.condition == .fog { layer.opacity = 0.55 }
-            let figure = RunnerFigure(feet: feet, phase: phase)
-            figure.draw(in: &layer, color: sky.showsSun ? Self.runnerDay : .white)
-            if sky.condition == .rain { figure.drawCap(in: &layer) }
+            figure.draw(in: &layer, style: sky.showsSun ? .day : .night)
         }
     }
-
-    /// The runner's colour by day: deep ink against the pale hills.
-    private static let runnerDay = Color(red: 0.16, green: 0.2, blue: 0.3)
 
     /// Snow: a line of footprints behind the runner, the oldest fading first.
     private func drawFootprints(in context: inout GraphicsContext, along hill: HillCurve, behind progress: Double) {

@@ -30,6 +30,8 @@ struct LivingHeaderView<Ground: View>: View {
     /// placeholder (no shimmer: nothing loops), then the words cross-fade in.
     var isWaiting = false
     let condition: HomeSky.Condition
+    /// The Weather card's temperature, nil before it lands: dresses the runner.
+    var temperatureCelsius: Double?
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
@@ -70,7 +72,7 @@ struct LivingHeaderView<Ground: View>: View {
             TimelineView(.animation(minimumInterval: animates ? 1.0 / 30 : 60)) { timeline in
                 let date = timeline.date
                 let time = animates ? date.timeIntervalSinceReferenceDate : 0
-                let sky = HomeSky.at(date, condition: condition)
+                let sky = HomeSky.at(date, condition: condition, temperatureCelsius: temperatureCelsius)
                 LivingHeaderScene(sky: sky, time: time, ground: groundHeight)
                     .overlay { routeLayer(time: time) }
                     // The sky carries on up behind the title bar and the status bar, and
