@@ -210,7 +210,9 @@ struct LivingHeaderScene: View {
         // runner runs on, each with a lit rim (Jacob's CARROT recording, 2026-12-11).
         let ground = LivingHeaderGround(time: time, night: !sky.showsSun)
         let snowy = sky.condition == .snow
-        let land = LivingHeaderScenery(kind: scenery, width: width, base: skyHeight, time: time, night: !sky.showsSun)
+        let land = LivingHeaderScenery(
+            kind: scenery, width: width, base: skyHeight, time: time, night: !sky.showsSun, snowy: snowy
+        )
         let farTone = land.tint(palette.farHill)
         let nearTone = land.tint(palette.nearHill)
         if let back = land.backHill {

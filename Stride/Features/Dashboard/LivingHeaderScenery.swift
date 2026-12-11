@@ -15,6 +15,8 @@ struct LivingHeaderScenery {
     /// 0 when the scene is still.
     let time: TimeInterval
     let night: Bool
+    /// Snowing: the snowline comes down the mountains.
+    var snowy = false
 
     /// Mountain peaks and mesa tops: where across (0 to 1) and how high above the ground.
     private static let peaks: [CGPoint] = [
@@ -90,16 +92,21 @@ struct LivingHeaderScenery {
         land.addLine(to: CGPoint(x: last.x, y: bottom))
         land.addLine(to: CGPoint(x: first.x, y: bottom))
         land.closeSubpath()
-        let fill = kind == .coast
-            ? (night ? Self.hex(0x1d2a4a) : skyMid.mix(with: Self.hex(0x3f7fae), by: 0.6).mix(with: .white, by: 0.1))
-            : tone
+        let fill: Color
+        switch kind {
+        case .coast:
+            fill = night ? Self.hex(0x1d2a4a) : skyMid.mix(with: Self.hex(0x3f7fae), by: 0.6).mix(with: .white, by: 0.1)
+        // Blue-grey rock, dark enough for the snow to show (Jacob: "Mountain snow looks off").
+        case .mountains: fill = night ? Self.hex(0x2e3758) : skyMid.mix(with: Self.hex(0x7487a8), by: 0.75)
+        default: fill = tone
+        }
         context.fill(land, with: .color(fill))
         let rim: Color = night ? Color(red: 0.59, green: 0.65, blue: 0.9).opacity(0.18) : .white.opacity(0.35)
         context.stroke(
             line.offsetBy(dx: 0, dy: 1.2), with: .color(rim), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)
         )
         switch kind {
-        case .mountains: drawSnowPeaks(crest, in: &context)
+        case .mountains: drawSnow(on: land, in: &context)
         case .coast: drawGlints(at: first.y, in: &context)
         case .forest:
             let pine = fill.mix(with: night ? .black : Self.hex(0x2f4a3a), by: night ? 0.2 : 0.22)
@@ -112,21 +119,23 @@ struct LivingHeaderScenery {
         }
     }
 
-    /// Snow on the peaks that stand high: mountains keep it all year.
-    private func drawSnowPeaks(_ crest: [CGPoint], in context: inout GraphicsContext) {
-        let snow: Color = night ? Color(red: 0.78, green: 0.82, blue: 0.92).opacity(0.55) : .white.opacity(0.85)
-        for (index, peak) in Self.peaks.enumerated() where peak.y >= 80 && index < crest.count {
-            let top = crest[index]
-            let depth: CGFloat = 9
-            var cap = Path()
-            cap.move(to: top)
-            cap.addLine(to: CGPoint(x: top.x - depth * 1.1, y: top.y + depth * 0.9))
-            cap.addLine(to: CGPoint(x: top.x - depth * 0.45, y: top.y + depth * 0.65))
-            cap.addLine(to: CGPoint(x: top.x, y: top.y + depth * 1.05))
-            cap.addLine(to: CGPoint(x: top.x + depth * 0.5, y: top.y + depth * 0.7))
-            cap.addLine(to: CGPoint(x: top.x + depth * 1.1, y: top.y + depth * 0.95))
-            cap.closeSubpath()
-            context.fill(cap, with: .color(snow))
+    /// Snow above a ragged snowline, clipped to the range so it follows every slope.
+    /// Mountains keep it all year; it comes lower while it snows.
+    private func drawSnow(on range: Path, in context: inout GraphicsContext) {
+        let line = base - 28 - 0.7 * (snowy ? 52 : 74)
+        var snow = Path()
+        snow.move(to: CGPoint(x: 0, y: 0))
+        for step in 0...Int(width / 4) {
+            let across = CGFloat(step) * 4
+            let ragged = CGFloat([5, 1, 3][step % 3])
+            snow.addLine(to: CGPoint(x: across, y: line + ragged + 3 * sin(across * 0.07)))
+        }
+        snow.addLine(to: CGPoint(x: width, y: 0))
+        snow.closeSubpath()
+        let tone: Color = night ? Color(red: 0.8, green: 0.83, blue: 0.93).opacity(0.6) : .white
+        context.drawLayer { layer in
+            layer.clip(to: range)
+            layer.fill(snow, with: .color(tone))
         }
     }
 
