@@ -63,6 +63,13 @@ final class HomeLayoutModel {
         layout = fresh
     }
 
+    /// The weather card without a layout request: the customizable Home places it too.
+    /// In a task of its own for the same reason as `refresh`.
+    func loadWeatherIfNeeded(container: AppContainer, runs: [RunWorkout]) async {
+        let service = container.weatherService
+        await Task { await self.loadWeather(runs: runs, service: service) }.value
+    }
+
     /// Reads the weather at most once an hour, from the usual run location's forecast.
     /// The location goes to WeatherKit only, never to the layout's prompt.
     private func loadWeather(runs: [RunWorkout], service: WeatherService) async {

@@ -28,15 +28,15 @@ struct DashboardView: View {
     }
 
     @Query(DashboardView.recentRunsDescriptor)
-    private var recentWorkouts: [RunWorkout]
+    var recentWorkouts: [RunWorkout]
 
-    @Environment(AppSettings.self) private var appSettings
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(AppContainer.self) private var container
+    @Environment(AppSettings.self) var appSettings
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(AppContainer.self) var container
     @Environment(\.modelContext) private var context
-    @Query private var profiles: [UserProfile]
+    @Query var profiles: [UserProfile]
     /// The recap year the runner closed the Home recap card for (`YearRecapSeason`).
-    @AppStorage(YearRecapSeason.homeDismissedYearKey) private var yearRecapDismissedYear: Int = 0
+    @AppStorage(YearRecapSeason.homeDismissedYearKey) var yearRecapDismissedYear: Int = 0
     /// The strength workout to present. Captured at tap time and driven through
     /// `fullScreenCover(item:)` so the cover can never open onto an empty,
     /// undismissable screen when the selected day changes mid-presentation.
@@ -66,7 +66,7 @@ struct DashboardView: View {
     }
 
     @Namespace private var workoutCardNamespace
-    @State private var dashboardAppeared = false
+    @State var dashboardAppeared = false
 
     /// The advisory whose sheet is open. Held separately from the service's published
     /// advisory so that answering it can take the card down immediately without pulling
@@ -84,7 +84,7 @@ struct DashboardView: View {
     /// Last night's HRV, resting heart rate and sleep, for the readiness card (B7). Read
     /// on every return to the foreground rather than once, because the screen can stay
     /// alive overnight and yesterday's readings are the wrong answer the next morning.
-    @State private var recoveryReadings: RecoveryReadings?
+    @State var recoveryReadings: RecoveryReadings?
     @Environment(\.scenePhase) private var scenePhase
 
     /// Apple Intelligence's wording for the Coach Tips, each bound to the card text it was
@@ -97,15 +97,21 @@ struct DashboardView: View {
 
     /// The AI-arranged Home (experiment, TestFlight and Debug): its cached layout and
     /// refresh, the Settings switch, and the debug sheet. See `HomeLayout`.
-    @State private var homeLayoutModel = HomeLayoutModel()
-    @AppStorage(HomeLayoutStore.enabledKey) private var aiHomeEnabled = false
+    @State var homeLayoutModel = HomeLayoutModel()
+    @AppStorage(HomeLayoutStore.enabledKey) var aiHomeEnabled = false
     @State private var showsAIHomeDebug = false
 
-    private var activePlan: TrainingPlan? { activePlans.first }
+    /// The customizable Home (experiment, TestFlight and Debug): the runner's own layout,
+    /// the Settings switch and the editor. See `CustomHomeLayout`.
+    @State var customHomeModel = CustomHomeModel()
+    @AppStorage(CustomHomeStore.enabledKey) var customHomeEnabled = false
+    @State var showsCustomHomeEditor = false
+
+    var activePlan: TrainingPlan? { activePlans.first }
 
     /// The goal race, but only once it is close enough to be a thing about *today* — the
     /// Plan tab is where the countdown lives all season (A10).
-    private var racePlan: RaceDayPlan? {
+    var racePlan: RaceDayPlan? {
         guard let resolved = RaceDayPlan.resolve(
             profile: profiles.first,
             plan: activePlan,
@@ -146,6 +152,11 @@ struct DashboardView: View {
                     // leading side; how the week is going and the ways to start on the
                     // trailing side. One column is the same order as always.
                     StrideColumns(spacing: AppSpacing.lg) {
+                        // Customizable Home: a greeting with a remark about the day.
+                        if customHomeActive {
+                            CustomHomeGreetingView(greeting: customHomeGreeting)
+                                .strideEntrance(dashboardAppeared)
+                        }
                         // Today first: the screen used to open on a week readout and up to
                         // three alert cards before it got to the run. The selected day's
                         // session, with its Start button, is now what Home leads with.
@@ -159,7 +170,10 @@ struct DashboardView: View {
                             runButtons
                                 .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
                         }
-                        if aiHome.showsSkeleton {
+                        if customHomeActive {
+                            // Customizable Home: the alert slot, then the runner's cards.
+                            customHomeLeading(tip: aiHome.tip)
+                        } else if aiHome.showsSkeleton {
                             // A request for today's layout is running and there is no
                             // current one to show: placeholders rather than yesterday's
                             // cards or the classic Home flashing in and out.
@@ -212,7 +226,9 @@ struct DashboardView: View {
                             }
                         }
                     } trailing: {
-                        if aiHome.cards != nil || aiHome.showsSkeleton {
+                        if customHomeActive {
+                            customHomeTrailing
+                        } else if aiHome.cards != nil || aiHome.showsSkeleton {
                             if scheduledStartIsShowing {
                                 runButtons
                                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
@@ -278,6 +294,16 @@ struct DashboardView: View {
             // Settings left the tab bar for this button: rarely visited, so it sits behind
             // the runner's profile rather than taking one of the everyday tabs.
             .toolbar {
+                if customHomeActive {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showsCustomHomeEditor = true
+                        } label: {
+                            Label("Edit Home", systemImage: "slider.horizontal.3")
+                        }
+                        .accessibilityIdentifier("home.editHome")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         container.appNavigation.openSettings()
@@ -346,6 +372,13 @@ struct DashboardView: View {
                 try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled else { return }
                 await refreshAIHome(force: false)
+            }
+            .sheet(isPresented: $showsCustomHomeEditor) {
+                customHomeEditor()
+            }
+            // The customizable Home's weather card, when placed; again on each return.
+            .task(id: "\(customHomeActive)|\(customHomeModel.layout.cards.contains(.weather))|\(scenePhase)") {
+                await loadCustomHomeWeather()
             }
             .sheet(isPresented: $showsAIHomeDebug) {
                 AIHomeDebugSheet(model: homeLayoutModel) {
@@ -461,7 +494,7 @@ struct DashboardView: View {
     /// missed sessions, which hold up the plan; then the shoes, which can wait a run.
     /// The others surface in turn once the one above them is answered.
     @ViewBuilder
-    private var alertSlot: some View {
+    var alertSlot: some View {
         if let advisory = heatAdvisory {
             HeatAdvisoryCard(
                 advisory: advisory,
@@ -489,7 +522,7 @@ struct DashboardView: View {
     /// (`YearRecapSeason.isHomeSeason`), not after the runner closed it for that year, and
     /// only when that year has enough runs for a recap. Counted, not fetched: Home's own
     /// query holds just the newest 60 runs.
-    private var homeYearRecapYear: Int? {
+    var homeYearRecapYear: Int? {
         guard YearRecapSeason.isHomeSeason() else { return nil }
         let year = YearRecapSeason.recapYear()
         guard yearRecapDismissedYear != year,
@@ -513,7 +546,7 @@ struct DashboardView: View {
     /// summary with its own percentage, which it used to print twice: as a number and as
     /// the ring beside it.
     @ViewBuilder
-    private var weekSummaryRow: some View {
+    var weekSummaryRow: some View {
         let target = activePlan?.currentWeek.flatMap { $0.targetDistanceKm > 0 ? $0 : nil }
         let content = HStack(spacing: AppSpacing.md) {
             if let week = target {
@@ -767,7 +800,7 @@ struct DashboardView: View {
     /// Tapping it opens the session's detail rather than starting it: `canStart`
     /// deliberately refuses future days so the plan is not run out of order, and a card
     /// that looks like a start button but is not one would be worse than no card.
-    private func nextUpSection(_ workout: ScheduledWorkout, restDayNote: String? = nil) -> some View {
+    func nextUpSection(_ workout: ScheduledWorkout, restDayNote: String? = nil) -> some View {
         NavigationLink {
             WorkoutDetailView(workout: workout)
         } label: {
@@ -786,7 +819,7 @@ struct DashboardView: View {
 
     /// Today is a rest day with a session coming: one card that says both, rather than a
     /// "Rest day" card and an "Up next" card stacked, with no hero between them.
-    private var restDayFoldsInNextUp: Bool {
+    var restDayFoldsInNextUp: Bool {
         guard Calendar.current.isDateInToday(selectedDate), nextUpSession != nil else { return false }
         switch selectedDayState {
         case .rest, .scheduled: return sessionsForSelectedDate.isEmpty
@@ -838,11 +871,11 @@ struct DashboardView: View {
 
     /// True when the selected day's own session has its start button on screen. The free
     /// run then steps down to a secondary button, so the screen has one primary action.
-    private var scheduledStartIsShowing: Bool {
+    var scheduledStartIsShowing: Bool {
         canStartSelectedDay && sessionsForSelectedDate.contains { !$0.isCompleted }
     }
 
-    private var runButtons: some View {
+    var runButtons: some View {
         VStack(spacing: AppSpacing.sm) {
             startRunButton
             planRouteButton
@@ -998,7 +1031,7 @@ struct DashboardView: View {
     /// What the "Up next" card shows: the upcoming session, unless the selected day is
     /// already rendering it in full above — in which case the card looks one further
     /// ahead rather than repeating the card directly above it.
-    private var nextUpSession: ScheduledWorkout? {
+    var nextUpSession: ScheduledWorkout? {
         guard let upcoming = upcomingSession else { return nil }
         guard sessionsForSelectedDate.contains(where: { $0.id == upcoming.id }) else { return upcoming }
         return ScheduledDayResolver.nextSession(after: upcoming.scheduledDate, in: activePlan)
@@ -1081,7 +1114,7 @@ struct DashboardView: View {
     /// one for now, else the rules' own (reworded by Apple Intelligence when the AI Coach
     /// is off; see `CoachTipRewriter`).
     @ViewBuilder
-    private func coachTipSection(_ content: HomeCoachTip.Content?) -> some View {
+    func coachTipSection(_ content: HomeCoachTip.Content?) -> some View {
         switch content {
         case .finding(let card):
             SmartCoachCardsSection(cards: [card])
@@ -1096,13 +1129,13 @@ struct DashboardView: View {
 
     /// The tip as Home shows it this redraw: whether there is one, and its text as the AI
     /// Home's model reads it. One read of `aiCoachTipContent`, which builds its own facts.
-    private struct ShownCoachTip {
+    struct ShownCoachTip {
         let content: HomeCoachTip.Content?
         let isShown: Bool
         let text: String?
     }
 
-    private func shownCoachTip() -> ShownCoachTip {
+    func shownCoachTip() -> ShownCoachTip {
         let content = aiCoachTipContent
         return ShownCoachTip(
             content: content,
@@ -1187,7 +1220,7 @@ struct DashboardView: View {
         ScheduledDayResolver.canStart(workoutScheduledOn: selectedDate)
     }
 
-    private func workoutOnDay(_ date: Date) -> ScheduledWorkout? {
+    func workoutOnDay(_ date: Date) -> ScheduledWorkout? {
         ScheduledDayResolver.workouts(on: date, in: activePlan).first
     }
 
@@ -1298,155 +1331,6 @@ struct DashboardView: View {
                 )
                 AppLogger.log("Plan recovery failed: \(error)", label: "Dashboard", level: .error)
             }
-        }
-    }
-}
-
-// MARK: - AI Home
-
-extension DashboardView {
-
-    /// On when the runner switched it on in Settings, in a build that offers it, with
-    /// the AI Coach on. Never in UI tests, whose screenshots need the classic Home.
-    private var aiHomeActive: Bool {
-        aiHomeEnabled && AppSettings.isTestBuild && appSettings.aiInsightsEnabled
-            && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
-    }
-
-    /// What the AI Home draws this redraw. See `aiHomeSnapshot()`.
-    private struct AIHomeSnapshot {
-        /// The model's cards, or nil for the classic Home: the experiment is off, or no
-        /// layout has been written yet (a first launch, or every request failed).
-        let cards: [HomeLayout.Card]?
-        /// Placeholders while a layout is being written: a new day, a new run, a pull to
-        /// refresh. A failed or held-back request shows the cached order, or the classic Home.
-        let showsSkeleton: Bool
-        /// Changes when the runner's situation or the day does; empty while off.
-        let refreshKey: String
-        let tip: ShownCoachTip
-    }
-
-    /// Everything the AI Home needs for one redraw, from one build of its facts.
-    private func aiHomeSnapshot() -> AIHomeSnapshot {
-        let tip = shownCoachTip()
-        guard aiHomeActive else {
-            return AIHomeSnapshot(cards: nil, showsSkeleton: false, refreshKey: "", tip: tip)
-        }
-        let facts = homeLayoutFacts(weather: homeLayoutModel.weather, tip: tip)
-        let now = facts.now
-        let fingerprint = HomeLayout.fingerprint(of: facts, unit: appSettings.unitPreference)
-        let isCurrent = !HomeLayout.needsRefresh(homeLayoutModel.layout, fingerprint: fingerprint, now: now)
-        let day = Calendar.current.startOfDay(for: now).timeIntervalSince1970
-        return AIHomeSnapshot(
-            cards: homeLayoutModel.layout?.cardsToShow(available: facts.offered, isCurrent: isCurrent),
-            showsSkeleton: homeLayoutModel.isRefreshing,
-            // `isRefreshing` too, so a request that ends after the facts moved on is
-            // followed by one for the new facts instead of waiting for the next change.
-            refreshKey: "\(day)|\(homeLayoutModel.isRefreshing)|" + fingerprint,
-            tip: tip
-        )
-    }
-
-    /// The most recent run, when it is inside the two weeks the model reads about.
-    private var lastRecentRun: RunWorkout? {
-        guard let run = recentWorkouts.first,
-              let since = Calendar.current.date(byAdding: .day, value: -HomeLayout.recentRunDays, to: Date()),
-              run.date >= since else { return nil }
-        return run
-    }
-
-    /// The catalog cards that have something to show right now.
-    private func availableHomeCards(weather: WorkoutWeather?, hasCoachTip: Bool) -> [HomeCardKind] {
-        var kinds: [HomeCardKind] = [.weekSummary]
-        if nextUpSession != nil, !restDayFoldsInNextUp { kinds.append(.nextUp) }
-        if racePlan != nil { kinds.append(.raceCountdown) }
-        if hasCoachTip { kinds.append(.coachTip) }
-        if let plan = activePlan, TrainingBreakStore.current(forPlan: plan.id) != nil {
-            kinds.append(.trainingBreak)
-        }
-        if homeYearRecapYear != nil { kinds.append(.yearRecap) }
-        if weather != nil { kinds.append(.weather) }
-        if lastRecentRun != nil { kinds.append(.lastRun) }
-        if homeReadiness != nil { kinds.append(.readiness) }
-        if HomeLayoutModel.streak(runs: recentWorkouts) != nil { kinds.append(.streak) }
-        if HomeLayoutModel.month(runs: recentWorkouts) != nil { kinds.append(.month) }
-        return kinds
-    }
-
-    private func homeLayoutFacts(weather: WorkoutWeather?, tip: ShownCoachTip) -> HomeLayoutFacts {
-        HomeLayoutModel.facts(
-            runs: recentWorkouts,
-            plan: activePlan,
-            profile: profiles.first,
-            weather: weather,
-            coachTip: tip.text,
-            offered: availableHomeCards(weather: weather, hasCoachTip: tip.isShown),
-            readiness: homeReadiness,
-            nextUp: restDayFoldsInNextUp ? nil : nextUpSession
-        )
-    }
-
-    /// This morning's readiness, while it still describes today.
-    private var homeReadiness: RecoveryReadiness? {
-        guard let recoveryReadings else { return nil }
-        let now = Date()
-        guard let readiness = RecoveryReadiness.evaluate(readings: recoveryReadings, runs: recentWorkouts, now: now),
-              now < readiness.validUntil else { return nil }
-        return readiness
-    }
-
-    private func refreshAIHome(force: Bool) async {
-        guard aiHomeActive else { return }
-        await homeLayoutModel.refresh(
-            force: force,
-            container: container,
-            unit: appSettings.unitPreference,
-            runs: recentWorkouts
-        ) { weather in
-            homeLayoutFacts(weather: weather, tip: shownCoachTip())
-        }
-    }
-
-    /// One catalog card, drawn the way the classic Home draws it.
-    @ViewBuilder
-    private func aiHomeCard(_ kind: HomeCardKind, tip: HomeCoachTip.Content?) -> some View {
-        let unit = appSettings.unitPreference
-        switch kind {
-        case .weekSummary:
-            weekSummaryRow
-        case .nextUp:
-            if let session = nextUpSession { nextUpSection(session) }
-        case .raceCountdown:
-            if let racePlan {
-                NavigationLink {
-                    RaceDayHubView()
-                } label: {
-                    RaceCountdownCard(racePlan: racePlan, unit: unit)
-                }
-                .buttonStyle(.plain)
-            }
-        case .coachTip:
-            coachTipSection(tip)
-        case .trainingBreak:
-            if let plan = activePlan { TrainingBreakCard(plan: plan, offersEntry: false) }
-        case .yearRecap:
-            if let recapYear = homeYearRecapYear {
-                YearRecapEntryCard(year: recapYear, featured: true) {
-                    yearRecapDismissedYear = recapYear
-                }
-            }
-        case .weather:
-            if let weather = homeLayoutModel.weather { AIHomeWeatherCard(weather: weather, unit: unit) }
-        case .lastRun:
-            if let run = lastRecentRun { AIHomeLastRunCard(run: run, unit: unit) }
-        case .readiness:
-            if let readiness = homeReadiness { AIHomeReadinessCard(readiness: readiness) }
-        case .streak:
-            if let streak = HomeLayoutModel.streak(runs: recentWorkouts) { AIHomeStreakCard(streak: streak) }
-        case .month:
-            if let month = HomeLayoutModel.month(runs: recentWorkouts) { AIHomeMonthCard(month: month, unit: unit) }
-        case .note:
-            if let note = homeLayoutModel.layout?.note { AIHomeNoteCard(note: note) }
         }
     }
 }
