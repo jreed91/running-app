@@ -91,6 +91,7 @@ extension DashboardView {
             temperatureCelsius: weather?.temperatureCelsius,
             scenery: homeSceneryChoice.scenery(at: homeFactsModel.runLocation),
             day: RunnerMoment.Day(workout: today?.workoutType, done: customHomeTodayDone(today, now: now)),
+            indoor: today?.workoutLocation == .indoor,
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
         ) {
@@ -261,10 +262,28 @@ extension DashboardView {
                 weather: homeFactsModel.weather,
                 hasCoachTip: shownCoachTip().isShown
             )
-        )
+        ) {
+            opensHeaderDebug = true
+        }
         .presentationDetents([.medium, .large])
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
         .strideSheet()
+    }
+
+    /// After Edit Home closes from its Header debug row, open the panel.
+    func openHeaderDebugIfAsked() {
+        if opensHeaderDebug { showsHeaderDebug = true }
+        opensHeaderDebug = false
+    }
+
+    /// The header debug panel: short, see-through to Home and live behind it, so the header
+    /// stays in view while chips change it (test builds).
+    func headerDebugPanel() -> some View {
+        LivingHeaderDebugView()
+            .presentationDetents([.height(260), .medium])
+            .presentationBackgroundInteraction(.enabled)
+            .presentationBackground(.thinMaterial)
+            .presentationDragIndicator(.visible)
     }
 
     /// The conditions for the living header's sky and the weather card. At most once an

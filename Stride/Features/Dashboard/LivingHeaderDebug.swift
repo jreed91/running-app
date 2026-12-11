@@ -6,7 +6,7 @@ import StrideCore
 /// Forces any part of the living header so every combination can be tried on a phone (Jacob,
 /// 2026-12-11: "Give me a debug menu in TestFlight for every single combination"): the time of
 /// day, the weather, the temperature (the runner's outfit), today's kind of day (which moments
-/// come up), the runner's moment and today's loop. Scenery has its own row in Edit Home.
+/// come up), indoors or out, the runner's moment and today's loop. Scenery has its own row in Edit Home.
 /// Read only in TestFlight and Debug builds (`AppSettings.isTestBuild`); stored on this device.
 /// Each field is nil for "live".
 struct LivingHeaderDebug: Equatable, RawRepresentable {
@@ -24,6 +24,8 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     var moment: String?
     /// "none", "planned" or "done".
     var route: String?
+    /// Today's run indoors (a treadmill) or out; nil for today's plan.
+    var indoor: Bool?
 
     enum DebugDay: String, CaseIterable {
         case speed, tempo, easy, rest, done
@@ -51,6 +53,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
         var day: String?
         var moment: String?
         var route: String?
+        var indoor: Bool?
     }
 
     init?(rawValue: String) {
@@ -63,6 +66,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
         day = stored.day
         moment = stored.moment
         route = stored.route
+        indoor = stored.indoor
     }
 
     var rawValue: String {
@@ -73,7 +77,8 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
             temperature: temperature,
             day: day,
             moment: moment,
-            route: route
+            route: route,
+            indoor: indoor
         )
         let encoder = JSONEncoder()
         // Sorted, so equal settings give equal strings (`==` compares the raw values).
@@ -106,68 +111,74 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     }
 }
 
-/// The debug menu, from Edit Home in test builds.
+/// The debug panel, from Edit Home or the bug button on Home in test builds. A short sheet
+/// of chip rows that lets Home stay in view and live behind it (Jacob: "Make the debug menu
+/// useable as I'm looking at the header"): every tap shows on the header straight away.
 struct LivingHeaderDebugView: View {
     @AppStorage(LivingHeaderDebug.key) private var debug = LivingHeaderDebug()
+    @AppStorage(HomeSceneryChoice.key) private var scenery: HomeSceneryChoice = .automatic
 
-    private static let times: [(String, Int?)] = [
-        ("Now", nil), ("Dawn · 7:00", 7 * 60), ("Day · 12:00", 12 * 60),
-        ("Dusk · 18:30", 18 * 60 + 30), ("Night · 22:00", 22 * 60)
+    private static let times: [(LocalizedStringKey, Int?)] = [
+        ("Now", nil), ("Dawn", 7 * 60), ("Day", 12 * 60), ("Dusk", 18 * 60 + 30), ("Night", 22 * 60)
     ]
-    private static let temperatures: [(String, Double?)] = [
-        ("Live", nil), ("−5°C · winter kit", -5), ("2°C · tights, beanie", 2),
-        ("10°C · long sleeves", 10), ("18°C · tee", 18), ("28°C · singlet, visor", 28)
+    private static let temperatures: [(LocalizedStringKey, Double?)] = [
+        ("Live", nil), ("−5°", -5), ("2°", 2), ("10°", 10), ("18°", 18), ("28°", 28)
     ]
 
     var body: some View {
-        Form {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: AppSpacing.md) {
                 Toggle("Override the header", isOn: $debug.isOn)
-            } footer: {
-                Text("TestFlight only. Every combination of the living header on Home. Scenery is in Edit Home.")
+                    .font(.subheadline.weight(.semibold))
+                DebugChips(title: "Time", options: Self.times, selection: $debug.minutes)
+                DebugChips(
+                    title: "Weather",
+                    options: [("Live", nil)] + HomeSky.Condition.allCases.map {
+                        (LocalizedStringKey($0.rawValue.capitalized), Optional($0.rawValue))
+                    },
+                    selection: $debug.condition
+                )
+                DebugChips(title: "Temperature", options: Self.temperatures, selection: $debug.temperature)
+                DebugChips(
+                    title: "Scenery",
+                    options: HomeSceneryChoice.allCases.map { (HomeSceneryPicker.title(for: $0), $0) },
+                    selection: $scenery
+                )
+                DebugChips(
+                    title: "Today",
+                    options: [("Live", nil)] + LivingHeaderDebug.DebugDay.allCases.map {
+                        (LocalizedStringKey($0.rawValue.capitalized), Optional($0.rawValue))
+                    },
+                    selection: $debug.day
+                )
+                DebugChips(
+                    title: "Where",
+                    options: [("Live", nil), ("Outdoors", false), ("Indoors", true)],
+                    selection: $debug.indoor
+                )
+                DebugChips(
+                    title: "Runner",
+                    options: [("By today", nil)] + RunnerMoment.allCases.map {
+                        (Self.title($0), Optional($0.rawValue))
+                    },
+                    selection: $debug.moment
+                )
+                DebugChips(
+                    title: "Loop",
+                    options: [("Live", nil), ("None", "none"), ("Planned", "planned"), ("Done", "done")],
+                    selection: $debug.route
+                )
             }
-            Section("Sky") {
-                Picker("Time of day", selection: $debug.minutes) {
-                    ForEach(Self.times, id: \.0) { Text($0.0).tag($0.1) }
-                }
-                Picker("Weather", selection: $debug.condition) {
-                    Text("Live").tag(String?.none)
-                    ForEach(HomeSky.Condition.allCases, id: \.self) {
-                        Text($0.rawValue.capitalized).tag(Optional($0.rawValue))
-                    }
-                }
-                Picker("Temperature", selection: $debug.temperature) {
-                    ForEach(Self.temperatures, id: \.0) { Text($0.0).tag($0.1) }
-                }
-            }
-            Section("Scenery") {
-                HomeSceneryPicker()
-            }
-            Section {
-                Picker("Today", selection: $debug.day) {
-                    Text("Live").tag(String?.none)
-                    ForEach(LivingHeaderDebug.DebugDay.allCases, id: \.self) {
-                        Text($0.rawValue.capitalized).tag(Optional($0.rawValue))
-                    }
-                }
-                Picker("Runner", selection: $debug.moment) {
-                    Text("By today").tag(String?.none)
-                    ForEach(RunnerMoment.allCases, id: \.self) { Text(Self.title($0)).tag(Optional($0.rawValue)) }
-                }
-                Picker("Loop", selection: $debug.route) {
-                    Text("Live").tag(String?.none)
-                    ForEach(["none", "planned", "done"], id: \.self) { Text($0.capitalized).tag(Optional($0)) }
-                }
-            } header: {
-                Text("Runner")
-            } footer: {
-                Text("Today picks which moments come up; Runner forces one on every crossing.")
-            }
+            .padding(AppSpacing.lg)
         }
-        .navigationTitle("Header debug")
+        .accessibilityIdentifier("customHome.headerDebugPanel")
+        // Tapping any chip switches the override on, so a tap always shows.
+        .onChange(of: debug) { old, new in
+            if old.isOn == new.isOn, !new.isOn { debug.isOn = true }
+        }
     }
 
-    private static func title(_ moment: RunnerMoment) -> String {
+    private static func title(_ moment: RunnerMoment) -> LocalizedStringKey {
         switch moment {
         case .run: "Just run"
         case .strideOut: "Stride-out"
@@ -176,6 +187,38 @@ struct LivingHeaderDebugView: View {
         case .wave: "Wave"
         case .quadStretch: "Quad stretch"
         case .reachUp: "Reach up"
+        case .sit: "Sit (in place)"
+        case .stretch: "Stretch (in place)"
+        }
+    }
+}
+
+/// One row of the debug panel: a label over chips that scroll sideways.
+private struct DebugChips<Value: Hashable>: View {
+    let title: LocalizedStringKey
+    let options: [(LocalizedStringKey, Value)]
+    @Binding var selection: Value
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.textSecondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: AppSpacing.xs) {
+                    ForEach(options.indices, id: \.self) { index in
+                        let option = options[index]
+                        if option.1 == selection {
+                            Button(option.0) { selection = option.1 }
+                                .buttonStyle(.borderedProminent)
+                        } else {
+                            Button(option.0) { selection = option.1 }
+                                .buttonStyle(.bordered)
+                        }
+                    }
+                }
+            }
+            .controlSize(.small)
         }
     }
 }

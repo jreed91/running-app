@@ -12,9 +12,11 @@ struct LivingHeaderScene: View {
     let ground: CGFloat
     /// The land behind the runner, from where they usually run.
     var scenery: HomeScenery = .hills
-    /// Today's kind of day, for which runner moments are likely; `moment` forces one (debug).
+    /// Today's kind of day (which moments are likely), a forced `moment` (debug), and whether
+    /// today's run is indoors (a treadmill in a lit gym on the hill, `drawIndoor`).
     var day: RunnerMoment.Day = .easy
     var moment: RunnerMoment?
+    var indoor = false
 
     var body: some View {
         Canvas { context, size in
@@ -262,21 +264,21 @@ struct LivingHeaderScene: View {
         )
     }
 
-    /// The running theme: an illustrated runner crosses the near hill (about 25 seconds, then
-    /// a pause), dressed for the weather, with a headlamp at night, footprints in snow, faded
-    /// in fog, and a moment each crossing. Still under Reduce Motion and Low Power (`time` 0).
+    /// The runner crosses the near hill (about 25 s, then a pause), dressed for the weather:
+    /// headlamp at night, footprints in snow, faded in fog, a moment each crossing; still at `time` 0.
     private func drawRunner(in context: inout GraphicsContext, along hill: HillCurve) {
-        // Planted feet: one stride length per stride. Snow: slower cadence, shorter stride.
+        if indoor && day != .rest { return drawIndoor(on: hill, in: &context) }
         let scale: CGFloat = 1.9
         let snow = sky.condition == .snow
         let cadence = snow ? 1.0 : 1.35
         let strideLength = RunnerFigure.strideLength(scale: scale) * (snow ? 0.8 : 1)
         let span = hill.width + 40
         let crossing = Double(span / strideLength) / cadence
-        // Each crossing has a moment (`RunnerMoment`); `travel` moves body and stride alike.
         let lap = crossing + 20
         let elapsed = time == 0 ? crossing * 0.32 : time.truncatingRemainder(dividingBy: lap)
-        let chosen: RunnerMoment = time == 0 ? .run : (moment ?? .pick(lap: Int(time / lap), day: day, snowy: snow))
+        let picked = moment ?? .pick(lap: Int(time / lap), day: day, snowy: snow)
+        let chosen: RunnerMoment = time == 0 && day != .rest ? .run : picked
+        if chosen.inPlace { return drawInPlace(chosen, elapsed: elapsed, lap: lap, on: hill, in: &context) }
         let motion = RunnerMotion(moment: chosen, elapsed: elapsed, crossing: crossing)
         guard motion.travel <= crossing else { return }
         let runnerX = -20 + span * CGFloat(motion.travel / crossing)
@@ -284,8 +286,7 @@ struct LivingHeaderScene: View {
         if snow {
             drawFootprints(in: &context, along: hill, behind: runnerX)
         }
-        // Lean a little into a climb, ease back going down.
-        let slope = (hill.y(atX: runnerX + 6) - hill.y(atX: runnerX - 6)) / 12
+        let slope = (hill.y(atX: runnerX + 6) - hill.y(atX: runnerX - 6)) / 12 // lean into a climb
         let stanceX = runnerX + RunnerFigure.stanceOffset(stride: stride, scale: scale)
         let figure = RunnerFigure(
             ground: CGPoint(x: runnerX, y: hill.y(atX: stanceX) + 3),

@@ -9,6 +9,9 @@ import Foundation
 /// scene stays a pure function of time.
 public enum RunnerMoment: String, CaseIterable, Sendable {
     case run, strideOut, kicks, watch, wave, quadStretch, reachUp
+    /// In place, the whole crossing (Jacob: "Run across the screen should not be required"):
+    /// sitting on the hill, or standing stretches one after another.
+    case sit, stretch
 
     /// The kind of day, for which moments are likely.
     public enum Day: Sendable {
@@ -31,11 +34,13 @@ public enum RunnerMoment: String, CaseIterable, Sendable {
         /// A moment repeated in the list is likelier.
         var moments: [RunnerMoment] {
             switch self {
-            case .speed: [.strideOut, .strideOut, .kicks, .kicks, .watch, .run]
-            case .tempo: [.strideOut, .watch, .watch, .kicks, .run, .wave]
-            case .easy: [.run, .run, .wave, .watch, .reachUp, .strideOut]
-            case .rest: [.quadStretch, .reachUp, .quadStretch, .reachUp, .wave, .run]
-            case .done: [.quadStretch, .reachUp, .wave, .run, .watch, .quadStretch]
+            case .speed: [.strideOut, .strideOut, .kicks, .kicks, .watch, .run, .stretch]
+            case .tempo: [.strideOut, .watch, .watch, .kicks, .run, .wave, .stretch]
+            case .easy: [.run, .run, .wave, .watch, .reachUp, .strideOut, .sit, .stretch]
+            // A rest day doesn't run at all (Jacob: "Can they not run at all and just sit with a
+            // subtle animation?").
+            case .rest: [.sit]
+            case .done: [.sit, .sit, .stretch, .quadStretch, .reachUp, .wave]
             }
         }
     }
@@ -52,6 +57,9 @@ public enum RunnerMoment: String, CaseIterable, Sendable {
 
     /// Whether the runner stops for this moment.
     public var stops: Bool { self == .quadStretch || self == .reachUp }
+
+    /// Whether the crossing is spent in one place rather than running across.
+    public var inPlace: Bool { self == .sit || self == .stretch }
 }
 
 // MARK: - Motion
@@ -102,7 +110,7 @@ public struct RunnerMotion: Equatable, Sendable {
             return bump.value
         }
         switch moment {
-        case .run: break
+        case .run, .sit, .stretch: break
         case .strideOut: sprint = apply(start: 0.3 * crossing, ramp: 1.2, hold: 2.4, cadence: 0.25)
         case .kicks: kick = apply(start: 0.3 * crossing, ramp: 0.8, hold: 3, cadence: -0.12)
         case .watch: watch = apply(start: 0.4 * crossing, ramp: 0.45, hold: 1.4, cadence: 0)
@@ -117,5 +125,38 @@ public struct RunnerMotion: Equatable, Sendable {
             stand = Self.bump(at: elapsed, start: start + ramp, ramp: 0.7, hold: hold - 1.4).value
         }
         travel = elapsed + change
+    }
+}
+
+// MARK: - In place
+
+/// The subtle life of an in-place moment at `clock` seconds: slow breathing, and either a sip
+/// of water every 22 seconds (sitting) or a stretch easing in and out, a quad stretch then a
+/// reach overhead (standing). All 0 (and the stretch fully in) when the scene is still.
+public struct RunnerStill: Equatable, Sendable {
+    public var breath: Double = 0
+    public var sip: Double = 0
+    /// How far into the stretch, 0 standing easy to 1 fully stretched.
+    public var ease: Double = 1
+    public var reachUp = false
+
+    public init(moment: RunnerMoment, clock: Double) {
+        guard clock > 0 else { return }
+        breath = sin(clock * 1.3)
+        let cycle = clock.truncatingRemainder(dividingBy: 22)
+        switch moment {
+        case .sit: sip = RunnerMotion.bump(at: cycle, start: 9, ramp: 1.1, hold: 2.2).value
+        case .stretch:
+            reachUp = cycle >= 11
+            let within = cycle.truncatingRemainder(dividingBy: 11)
+            ease = RunnerMotion.bump(at: within, start: 1, ramp: 0.9, hold: 7.2).value
+        default: break
+        }
+    }
+
+    /// The fade at the ends of an in-place spell `elapsed` into a `lap`, so the runner doesn't
+    /// pop in mid-pose. A rest day's sitter stays.
+    public static func opacity(elapsed: Double, lap: Double, stays: Bool) -> Double {
+        stays ? 1 : max(0, min(1, elapsed / 0.8, (lap - elapsed) / 0.8))
     }
 }
