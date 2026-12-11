@@ -8,6 +8,8 @@ struct LivingHeaderProps {
     let far: HillCurve
     let near: HillCurve
     let night: Bool
+    /// Snow lying on the bushes.
+    var snowy = false
 
     /// Where along the far hill (0 to 1) each bush stands, and its size.
     private static let bushes: [(at: Double, size: CGFloat)] = [(0.1, 7), (0.56, 5), (0.88, 8)]
@@ -66,7 +68,24 @@ struct LivingHeaderProps {
                 clockwise: false
             )
             context.stroke(edge, with: .color(lit), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            if snowy { drawSnowTop(on: foot, size: size, in: &context) }
         }
+    }
+
+    /// Snow on a bush: two flattened half-domes on its top.
+    private func drawSnowTop(on foot: CGPoint, size: CGFloat, in context: inout GraphicsContext) {
+        var snow = Path()
+        let caps = [CGRect(x: 0, y: 1.1, width: 0.9, height: 0.42), CGRect(x: -0.75, y: 0.45, width: 0.5, height: 0.28)]
+        for cap in caps {
+            var dome = Path()
+            dome.addArc(center: .zero, radius: 1, startAngle: .radians(.pi), endAngle: .radians(0), clockwise: false)
+            dome.closeSubpath()
+            // Each cap: its offset from the bush's foot (x across, y up) and its half-size.
+            let place = CGAffineTransform(translationX: foot.x + cap.minX * size, y: foot.y - cap.minY * size)
+                .scaledBy(x: cap.width * size, y: cap.height * size)
+            snow.addPath(dome.applying(place))
+        }
+        context.fill(snow, with: .color(night ? LivingHeaderGround.snowNight : LivingHeaderGround.snowDay))
     }
 
     private func drawFlag(in context: inout GraphicsContext) {
