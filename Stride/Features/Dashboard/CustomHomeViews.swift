@@ -185,138 +185,42 @@ struct CustomHomeEmptyCard: View {
 
 // MARK: - Editor
 
-/// Pick a preset, drag to reorder, swipe or tap minus to remove, tap plus to add. Opens
-/// at half height so Home shows behind it and the cards move there as the runner edits.
-struct CustomHomeEditorSheet: View {
-    let model: CustomHomeModel
-    /// The cards with something to show now, to mark the ones that would be hidden today.
-    let available: [HomeCardKind]
-
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    presets
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                } header: {
-                    Text("Start from")
-                }
-                Section {
-                    HomeVoicePicker()
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                } header: {
-                    Text("Coach voice")
-                } footer: {
-                    Text("How the greeting at the top of Home talks. Tap it there for another line.")
-                }
-                Section {
-                    if model.layout.cards.isEmpty {
-                        Text("No cards yet. Add one below.")
-                            .font(.dsSubhead)
-                            .foregroundStyle(.textSecondary)
-                    }
-                    ForEach(model.layout.cards, id: \.self) { kind in
-                        row(kind, placed: true)
-                    }
-                    .onMove { source, destination in
-                        withAnimation(motion) { model.move(fromOffsets: source, toOffset: destination) }
-                    }
-                    .onDelete { offsets in
-                        let kinds = offsets.map { model.layout.cards[$0] }
-                        withAnimation(motion) { for kind in kinds { model.remove(kind) } }
-                    }
-                } header: {
-                    Text("On your Home")
-                } footer: {
-                    Text("Today's session, its Start button and alerts always stay on top.")
-                }
-                if !model.layout.hidden.isEmpty {
-                    Section("Add a card") {
-                        ForEach(model.layout.hidden, id: \.self) { kind in
-                            Button {
-                                withAnimation(motion) { model.add(kind) }
-                            } label: {
-                                row(kind, placed: false)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(Text("Adds it to the bottom of Home"))
-                        }
-                    }
-                }
-            }
-            // Always editing: the drag handles and remove buttons are the point of the sheet.
-            .environment(\.editMode, .constant(.active))
-            .navigationTitle("Edit Home")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-        .accessibilityIdentifier("customHome.editor")
-    }
-
-    private var motion: Animation {
-        reduceMotion ? AppAnimation.reduced : AppAnimation.gentle
-    }
-
-    private var presets: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: AppSpacing.md) {
-                ForEach(CustomHomeLayout.Preset.allCases, id: \.self) { preset in
-                    CustomHomePresetTile(
-                        preset: preset,
-                        isSelected: model.layout.matchingPreset == preset
-                    ) {
-                        withAnimation(motion) { model.apply(preset) }
-                    }
-                }
-            }
-            .padding(.vertical, AppSpacing.xs)
-        }
-    }
-
-    private func row(_ kind: HomeCardKind, placed: Bool) -> some View {
-        HStack(spacing: AppSpacing.md) {
-            ZStack {
-                RoundedRectangle(cornerRadius: AppRadius.xs)
-                    .fill(Color.brand.opacity(placed ? 0.12 : 0.06))
-                    .frame(width: 32, height: 32)
-                StrideIcon(name: kind.editorIcon, size: 16, color: placed ? .brand : .secondary, strokeWeight: 2)
-            }
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                Text(kind.editorTitle)
-                    .font(.bodyStrong)
-                Text(placed && !available.contains(kind) ? kind.editorWaitsFor : kind.editorSummary)
-                    .font(.dsCaption)
-                    .foregroundStyle(.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-            if !placed {
-                StrideIcon(name: .plus, size: 16, color: .brand, strokeWeight: 2.2)
-                    .accessibilityHidden(true)
-            }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("customHome.row.\(kind.rawValue)")
-    }
-}
-
-/// A preset with a little picture of its layout: one bar per card, the first in the
-/// brand colour. The chosen one takes the route's outline, like a chip turning on.
+/// A preset or a saved layout with a little picture of its layout: one bar per card, the
+/// first in the brand colour. The chosen one takes the route's outline, like a chip turning on.
 struct CustomHomePresetTile: View {
-    let preset: CustomHomeLayout.Preset
+    let cards: [HomeCardKind]
+    let title: Text
+    let summary: Text
+    let identifier: String
     let isSelected: Bool
     let action: () -> Void
+
+    init(preset: CustomHomeLayout.Preset, isSelected: Bool, action: @escaping () -> Void) {
+        self.init(
+            cards: preset.layout.cards,
+            title: Text(preset.title),
+            summary: Text(preset.summary),
+            identifier: "customHome.preset.\(preset.rawValue)",
+            isSelected: isSelected,
+            action: action
+        )
+    }
+
+    init(
+        cards: [HomeCardKind],
+        title: Text,
+        summary: Text,
+        identifier: String,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) {
+        self.cards = cards
+        self.title = title
+        self.summary = summary
+        self.identifier = identifier
+        self.isSelected = isSelected
+        self.action = action
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -324,7 +228,7 @@ struct CustomHomePresetTile: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
                 VStack(spacing: 3) {
-                    ForEach(Array(preset.layout.cards.prefix(5).enumerated()), id: \.offset) { index, _ in
+                    ForEach(Array(cards.prefix(5).enumerated()), id: \.offset) { index, _ in
                         RoundedRectangle(cornerRadius: AppRadius.micro)
                             .fill(index == 0 ? Color.brand.opacity(0.7) : Color.secondary.opacity(0.25))
                             .frame(height: index == 0 ? 12 : 7)
@@ -335,9 +239,10 @@ struct CustomHomePresetTile: View {
                 .padding(AppSpacing.sm)
                 .background(Color.surfacePrimary, in: RoundedRectangle(cornerRadius: AppRadius.sm))
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(preset.title)
+                    title
                         .font(.captionStrong)
-                    Text(preset.summary)
+                        .lineLimit(1)
+                    summary
                         .font(.dsCaption2)
                         .foregroundStyle(.textSecondary)
                         .lineLimit(1)
@@ -356,6 +261,6 @@ struct CustomHomePresetTile: View {
         .buttonStyle(BouncyButtonStyle())
         .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.bouncy, value: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("customHome.preset.\(preset.rawValue)")
+        .accessibilityIdentifier(identifier)
     }
 }
