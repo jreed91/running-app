@@ -416,14 +416,15 @@ private struct DayCell: View {
     }
 }
 
-/// The strip's surface: its own card on the classic Home; on the living header's dark
-/// ground, no card and the dark appearance's colours.
+/// The strip's surface: its own card on the classic Home; on the living header's ground,
+/// no card, in the ground's appearance (light by day, dark at night, set by
+/// `LivingHeaderView`).
 private struct WeekStripSurface: ViewModifier {
     let onScene: Bool
 
     func body(content: Content) -> some View {
         if onScene {
-            content.environment(\.colorScheme, .dark)
+            content
         } else {
             content.strideCard()
         }

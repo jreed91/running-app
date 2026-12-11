@@ -33,7 +33,8 @@ struct LivingHeaderView<Ground: View>: View {
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
-    /// The week strip, drawn on the scene's dark ground band.
+    /// The week strip and the fixed cards, drawn on the scene's ground band (light by day,
+    /// dark at night).
     @ViewBuilder let ground: Ground
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -53,9 +54,16 @@ struct LivingHeaderView<Ground: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             text
-            ground
-                .padding(.horizontal, AppSpacing.xs)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
+            // The ground's appearance follows the sky, checked each minute.
+            TimelineView(.everyMinute) { timeline in
+                ground
+                    .environment(
+                        \.colorScheme,
+                        HomeSky.at(timeline.date, condition: condition).groundIsLight ? .light : .dark
+                    )
+            }
+            .padding(.horizontal, AppSpacing.xs)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
         }
         .background {
             // Thirty frames a second while moving; once a minute when still, so the sky

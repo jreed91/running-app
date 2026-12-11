@@ -163,8 +163,8 @@ struct LivingHeaderScene: View {
         }
     }
 
-    /// Two hills in dark tones of the sky, so the scene reads in either appearance. The
-    /// near one is the ground band under the week strip, dark in every sky.
+    /// Two hills: dark tones of the sky at night, pale ones while the sun is up. The near
+    /// one is the ground band under the week strip and the header's fixed cards.
     private func drawHills(
         in context: inout GraphicsContext,
         size: CGSize,
@@ -231,9 +231,17 @@ private struct LivingHeaderPalette {
             sun = Self.hex(0xffe3a3)
             cloud = .white.opacity(0.18)
         }
-        let base = sky[0]
-        farHill = base.mix(with: .black, by: 0.35)
-        nearHill = base.mix(with: .black, by: 0.6)
+        if phase == .night {
+            let base = sky[0]
+            farHill = base.mix(with: .black, by: 0.35)
+            nearHill = base.mix(with: .black, by: 0.6)
+        } else {
+            // Daylight: pale hills, the near one nearly paper, so the light cards on it
+            // read as one scene (`HomeSky.groundIsLight`).
+            let horizon = sky[2]
+            farHill = horizon.mix(with: .white, by: 0.45)
+            nearHill = horizon.mix(with: .white, by: 0.86)
+        }
     }
 
     private static func hex(_ value: UInt32) -> Color {
