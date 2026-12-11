@@ -101,7 +101,7 @@ enum ReleaseNotes {
             ReleaseFeature(
                 id: "living-header",
                 title: "A sky that knows your day",
-                body: "Home's header follows the time and the weather where you run, from prairie to mountains to coast. Your runner heads out on run days, sits it out on rest days and hits the mat on strength days. Your week sits right in the sky.",
+                body: "Home's header follows the real sun and the weather where you run, from prairie to mountains to coast. Your runner heads out on run days, sits it out on rest days and hits the mat on strength days. Your week sits right in the sky.",
                 icon: .cloud,
                 hasScreenshot: true
             ),

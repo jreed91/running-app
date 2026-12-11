@@ -1,7 +1,7 @@
 Stride 2.1 makes Home yours.
 
 • Make Home yours: tap Edit Home to pick your cards, drag them into your order, and set them side by side or full width. Save a few layouts and switch between them.
-• A sky that knows your day: Home's header follows the time and the weather where you run, from prairie to mountains to coast. Your runner heads out on run days, sits it out on rest days and hits the mat on strength days. Your week sits right in the sky.
+• A sky that knows your day: Home's header follows the real sun and the weather where you run, from prairie to mountains to coast. Your runner heads out on run days, sits it out on rest days and hits the mat on strength days. Your week sits right in the sky.
 • Your numbers at a glance: weekly distance, run days and easy pace cards. Tap one for a full-screen graph you can drag through.
 • A coach line written for today: Apple Intelligence writes Home's headline and coach tip from your training, in a Calm, Warm or Cheeky voice.
 
