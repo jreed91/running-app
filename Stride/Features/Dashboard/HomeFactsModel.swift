@@ -15,22 +15,25 @@ final class HomeFactsModel {
     /// Loads the weather card's conditions. In a task of its own, not as part of Home's
     /// `.task(id:)`: Home re-keys that task as its facts settle, and cancelling it used to
     /// cancel the request (2026-12-10).
-    func loadWeatherIfNeeded(container: AppContainer, runs: [RunWorkout]) async {
+    /// `force` (pull to refresh) skips the once-an-hour limit.
+    func loadWeatherIfNeeded(container: AppContainer, runs: [RunWorkout], force: Bool = false) async {
         let service = container.weatherService
-        await Task { await self.loadWeather(runs: runs, service: service) }.value
+        await Task { await self.loadWeather(runs: runs, service: service, force: force) }.value
     }
 
-    /// Reads the weather at most once an hour, from the usual run location's forecast.
-    /// The location goes to WeatherKit only, never to a model's prompt.
-    private func loadWeather(runs: [RunWorkout], service: WeatherService) async {
+    /// Reads the weather at most once an hour unless forced, from the usual run
+    /// location's forecast. The location goes to WeatherKit only, never to a model's prompt.
+    private func loadWeather(runs: [RunWorkout], service: WeatherService, force: Bool) async {
         let now = Date()
-        if let fetched = weatherFetchedAt, now.timeIntervalSince(fetched) < 3_600 { return }
+        if !force, let fetched = weatherFetchedAt, now.timeIntervalSince(fetched) < 3_600 { return }
         weatherFetchedAt = now
         let outdoor = runs.filter { $0.workoutLocation == .outdoor }.prefix(5)
         guard let coordinate = HeatAdvisoryService.usualRunLocation(from: Array(outdoor)) else { return }
         let forecast = await service.hourlyForecast(at: coordinate, on: now)
         let hour = Calendar.current.component(.hour, from: now)
-        weather = HeatAdvisoryService.closestHour(to: hour, in: forecast)?.conditions
+        let fresh = HeatAdvisoryService.closestHour(to: hour, in: forecast)?.conditions
+        // A failed pull to refresh keeps the sky it had rather than clearing it.
+        if fresh != nil || !force { weather = fresh }
     }
 
     // MARK: - Facts

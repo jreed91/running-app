@@ -1,6 +1,6 @@
 import Foundation
 
-// The living header's line, written by the AI Coach in the runner's voice.
+// The living header's headline and line, written by the AI Coach in the runner's voice.
 //
 // `HomeGreeting`'s rules still decide what today is about (race day, the run done, today's
 // session, race week, the streak, an open day) and write a line for it. The model gets that
@@ -9,14 +9,31 @@ import Foundation
 // The checks are what keep that safe, and the rules' line shows whenever one fails:
 // - One or two short sentences, at most ``HomeVoiceLine/maximumLength`` characters, no line
 //   breaks, no emoji, no exclamation marks.
+// - The headline (in place of "Good morning") is one to four words, at most
+//   ``HomeVoiceLine/maximumTitleLength`` characters, under the same rules. A headline that
+//   fails leaves the rules' greeting above a line that passed.
 // - Every number has to be in what the model was given (the facts and the rules' line).
 // - Cheeky never touches the runner's body, weight, pace or a missed run: a word list
 //   catches the obvious ones.
 //
 // Pure: the request is `AICoachService.writeHomeVoiceLine`.
 
+/// What the model wrote, before the checks.
+public struct HomeVoiceLineDraft: Sendable, Equatable {
+    public let title: String
+    public let line: String
+
+    public init(title: String, line: String) {
+        self.title = title
+        self.line = line
+    }
+}
+
 /// A checked line, as the header draws it and the cache keeps it.
 public struct HomeVoiceLine: Codable, Sendable, Equatable {
+    /// The headline in place of the rules' greeting; nil when the model's failed the
+    /// checks (or the line was cached before headlines were written).
+    public let title: String?
     public let line: String
     public let generatedAt: Date
     /// Display name of the model that wrote it, e.g. "Apple Intelligence".
@@ -24,7 +41,8 @@ public struct HomeVoiceLine: Codable, Sendable, Equatable {
     /// ``HomeVoiceLine/fingerprint(facts:greeting:voice:unit:calendar:)`` of what it was written from.
     public let fingerprint: String
 
-    public init(line: String, generatedAt: Date, modelName: String, fingerprint: String) {
+    public init(title: String? = nil, line: String, generatedAt: Date, modelName: String, fingerprint: String) {
+        self.title = title
         self.line = line
         self.generatedAt = generatedAt
         self.modelName = modelName
@@ -37,6 +55,7 @@ public struct HomeVoiceLine: Codable, Sendable, Equatable {
 extension HomeVoiceLine {
 
     public static let maximumLength = 110
+    public static let maximumTitleLength = 24
 
     /// Words a Cheeky line may not use: they joke about the runner rather than the couch.
     static let cheekyOffLimits = [
@@ -47,14 +66,17 @@ extension HomeVoiceLine {
     /// The model's instructions for `voice`.
     public static func instructions(for voice: HomeVoice) -> String {
         """
-        You write the one short line under the greeting at the top of a runner's Home \
-        screen, in Stride, a running app. The app tells you what today is about and gives \
-        its own plain line for it; write a better one of your own about the same thing, \
-        specific to this runner.
+        You write the headline and the one short line under it at the top of a runner's \
+        Home screen, in Stride, a running app. The app tells you what today is about and \
+        gives its own plain headline (a greeting such as "Good morning") and line for it; \
+        write better ones of your own about the same thing, specific to this runner and \
+        this time of day.
 
         \(voiceGuide(voice))
 
-        Write one or two short sentences, under 110 characters in all. Say "you". Use only \
+        The headline is one to four words, under 24 characters, with no full stop: a \
+        greeting for the moment or what the day is about. The line is one or two short \
+        sentences, under 110 characters in all. Say "you". Use only \
         the facts given: copy any number exactly as written and write no other numbers. Do \
         not invent runs, paces or plans. No emoji, no exclamation marks, no lists, no advice \
         about health or injury, and never mention that you are an AI.
@@ -83,13 +105,14 @@ extension HomeVoiceLine {
         calendar: Calendar = .current
     ) -> String {
         var sections = [
-            "Today is about: \(brief(greeting.topic))\nThe app's own line: \(greeting.line)",
+            "Today is about: \(brief(greeting.topic))\nThe app's own headline: \(greeting.title)"
+                + "\nThe app's own line: \(greeting.line)",
             HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar)
         ]
         if let weather = facts.weather {
             sections.append(HomeFactsPrompt.weatherLine(weather, unit: unit))
         }
-        return "Write today's line.\n\n" + sections.joined(separator: "\n\n")
+        return "Write the headline and line for now.\n\n" + sections.joined(separator: "\n\n")
     }
 
     static func brief(_ topic: HomeGreeting.Topic) -> String {
@@ -103,8 +126,10 @@ extension HomeVoiceLine {
         }
     }
 
-    /// What decides whether a cached line still fits: the moment, the rules' line, the
-    /// voice and the runner's situation. Not the weather, which changes all day.
+    /// What decides whether a cached line still fits: the moment, the rules' greeting and
+    /// line, the voice and the runner's situation. The greeting changes with the time of day,
+    /// so a headline written for the morning isn't shown in the evening. Not the weather,
+    /// which changes all day.
     public static func fingerprint(
         facts: HomeFacts,
         greeting: HomeGreeting,
@@ -115,6 +140,7 @@ extension HomeVoiceLine {
         [
             voice.rawValue,
             greeting.topic.rawValue,
+            greeting.title,
             greeting.line,
             HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar)
         ].joined(separator: "\n--\n")
@@ -122,7 +148,39 @@ extension HomeVoiceLine {
 
     // MARK: Validation
 
-    /// The draft made safe to show, or nil, which leaves the rules' line on screen.
+    /// The draft made safe to show, or nil, which leaves the rules' greeting and line on
+    /// screen. The headline is checked on its own: one that fails is dropped (the rules'
+    /// greeting shows) and the line still shows.
+    public static func validated(
+        _ draft: HomeVoiceLineDraft,
+        facts: HomeFacts,
+        greeting: HomeGreeting,
+        voice: HomeVoice,
+        unit: UnitPreference,
+        modelName: String,
+        calendar: Calendar = .current
+    ) -> HomeVoiceLine? {
+        let allowed = allowedNumbers(facts: facts, greeting: greeting, unit: unit, calendar: calendar)
+        guard let line = checked(draft.line, maximum: maximumLength, voice: voice, allowed: allowed) else {
+            return nil
+        }
+        var title = checked(draft.title, maximum: maximumTitleLength, voice: voice, allowed: allowed)
+        if let headline = title {
+            // A headline, not a sentence: no full stop, and at most four words.
+            let trimmed = headline.hasSuffix(".") && !headline.hasSuffix("...") ? String(headline.dropLast()) : headline
+            title = trimmed.split(separator: " ").count <= 4 ? trimmed : nil
+        }
+        return HomeVoiceLine(
+            title: title,
+            line: line,
+            generatedAt: facts.now,
+            modelName: modelName,
+            fingerprint: fingerprint(facts: facts, greeting: greeting, voice: voice, unit: unit, calendar: calendar)
+        )
+    }
+
+    /// The line alone (no headline), as `validated(_:facts:greeting:voice:unit:modelName:calendar:)`
+    /// checks it.
     public static func validated(
         _ draft: String,
         facts: HomeFacts,
@@ -132,39 +190,57 @@ extension HomeVoiceLine {
         modelName: String,
         calendar: Calendar = .current
     ) -> HomeVoiceLine? {
-        var line = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        // A model sometimes wraps its answer in quotes.
-        if line.count > 2, let first = line.first, let last = line.last,
-           "\"“”'".contains(first), "\"“”'".contains(last) {
-            line = String(line.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+        validated(
+            HomeVoiceLineDraft(title: "", line: draft),
+            facts: facts,
+            greeting: greeting,
+            voice: voice,
+            unit: unit,
+            modelName: modelName,
+            calendar: calendar
+        )
+    }
+
+    /// Every number the model was given: the facts, the rules' greeting and line, the weather.
+    static func allowedNumbers(
+        facts: HomeFacts,
+        greeting: HomeGreeting,
+        unit: UnitPreference,
+        calendar: Calendar
+    ) -> Set<String> {
+        var given = HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar)
+            + "\n" + greeting.title + "\n" + greeting.line
+        if let weather = facts.weather {
+            given += "\n" + HomeFactsPrompt.weatherLine(weather, unit: unit)
         }
-        guard !line.isEmpty, line.count <= maximumLength,
-              !line.contains(where: \.isNewline),
-              !line.contains("!"),
-              !line.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) else { return nil }
+        return HomeFactsPrompt.normalizedNumbers(in: given)
+    }
+
+    /// One piece of text made safe to show, or nil: trimmed and unquoted, within `maximum`
+    /// characters, one line, no exclamation marks or emoji, only numbers from `allowed`,
+    /// and nothing Cheeky may not say.
+    static func checked(_ draft: String, maximum: Int, voice: HomeVoice, allowed: Set<String>) -> String? {
+        var text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A model sometimes wraps its answer in quotes.
+        if text.count > 2, let first = text.first, let last = text.last,
+           "\"“”'".contains(first), "\"“”'".contains(last) {
+            text = String(text.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
+        }
+        guard !text.isEmpty, text.count <= maximum,
+              !text.contains(where: \.isNewline),
+              !text.contains("!"),
+              !text.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) else { return nil }
 
         if voice == .cheeky {
-            let lower = line.lowercased()
+            let lower = text.lowercased()
             let words = Set(lower.split { !$0.isLetter }.map(String.init))
             let touchesTheRunner = cheekyOffLimits.contains { banned in
                 banned.contains(" ") ? lower.contains(banned) : words.contains(banned)
             }
             if touchesTheRunner { return nil }
         }
-
-        var given = HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar) + "\n" + greeting.line
-        if let weather = facts.weather {
-            given += "\n" + HomeFactsPrompt.weatherLine(weather, unit: unit)
-        }
-        let allowed = HomeFactsPrompt.normalizedNumbers(in: given)
-        guard HomeFactsPrompt.normalizedNumbers(in: line).isSubset(of: allowed) else { return nil }
-
-        return HomeVoiceLine(
-            line: line,
-            generatedAt: facts.now,
-            modelName: modelName,
-            fingerprint: fingerprint(facts: facts, greeting: greeting, voice: voice, unit: unit, calendar: calendar)
-        )
+        guard HomeFactsPrompt.normalizedNumbers(in: text).isSubset(of: allowed) else { return nil }
+        return text
     }
 
     /// Whether `cached` should be replaced: there is none, it was written on an earlier day,

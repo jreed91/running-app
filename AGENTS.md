@@ -844,8 +844,12 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   that voice (`HomeVoiceLine`: prompt, checks, cache; `AICoachService.writeHomeVoiceLine`,
   `HomeVoiceLineModel`), with `HomeGreeting`'s rule line as its brief and fallback. Checks:
   ≤110 characters, one line, no emoji or `!`, numbers only from the facts, and a Cheeky word
-  list (body, weight, pace, missed runs). Cached per moment/voice/situation/day; failures wait
-  30 minutes; pull to refresh asks again. Health warnings stay in the alert slot, always Calm.
+  list (body, weight, pace, missed runs). It writes the headline too (in place of "Good
+  morning": ≤4 words, ≤24 characters, same checks; a failed headline falls back to the rules'
+  greeting and keeps the line). Cached per time of day/moment/voice/situation/day; failures wait
+  30 minutes. Pull to refresh syncs Health, readings and weather, ends the spinner, then bumps
+  `pullRefreshCount`, whose task asks for the tip and the line from the next redraw (which holds
+  the synced runs). Health warnings stay in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
 - Other motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
   cross-fades.

@@ -13,10 +13,10 @@ final class HomeVoiceLineModel {
     private(set) var line: HomeVoiceLine? = HomeVoiceLineStore.load()
     private(set) var isRefreshing = false
 
-    /// The line to draw for `fingerprint` now, or nil for the rules' own.
-    func current(fingerprint: String, now: Date = Date()) -> String? {
+    /// The headline and line to draw for `fingerprint` now, or nil for the rules' own.
+    func current(fingerprint: String, now: Date = Date()) -> HomeVoiceLine? {
         guard !HomeVoiceLine.needsRefresh(line, fingerprint: fingerprint, now: now) else { return nil }
-        return line?.line
+        return line
     }
 
     /// Asks for a new line when the cached one doesn't fit (or always, with `force`).
