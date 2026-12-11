@@ -100,10 +100,8 @@ struct DashboardView: View {
     /// coach tip and the extra cards read. See `HomeFactsModel`.
     @State var homeFactsModel = HomeFactsModel()
 
-    /// The customizable Home (experiment, TestFlight and Debug): the runner's own layout,
-    /// the Settings switch and the editor. See `CustomHomeLayout`.
+    /// Home is the runner's own: their layout and the editor. See `CustomHomeLayout`.
     @State var customHomeModel = CustomHomeModel()
-    @AppStorage(CustomHomeStore.enabledKey) var customHomeEnabled = false
     /// How the living header's coach talks (Calm, Warm, Cheeky). See `HomeVoice`.
     @AppStorage(HomeVoiceStore.key) var homeVoice: HomeVoice = .standard
     @AppStorage(HomeSceneryChoice.key) var homeSceneryChoice: HomeSceneryChoice = .automatic
@@ -157,97 +155,20 @@ struct DashboardView: View {
                 // The week strip scrolls with the page, so the large title collapses
                 // over it like every other tab's content.
                 VStack(spacing: 0) {
-                    // The customizable Home opens on the living header instead, with the
-                    // same strip on its ground (one hero rather than two stacked cards).
-                    Group {
-                        if customHomeActive {
-                            customHomeHeader(tip: tip)
-                        } else {
-                            WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
-                        }
-                    }
-                    // The living header runs full width and keeps the margin inside.
-                    .padding(.horizontal, customHomeActive ? 0 : AppSpacing.lg)
+                    // The living header, with the week strip on its ground, runs full width.
+                    customHomeHeader(tip: tip)
                     .padding(.top, AppSpacing.sm)
 
                     // Two columns when the page is wide enough (iPhone Duo open, in
                     // landscape): what's on (today, alerts, the race, what's next) on the
                     // leading side; how the week is going and the ways to start on the
                     // trailing side. One column is the same order as always.
+                    // Two columns when the page is wide enough (iPhone Duo open, in
+                    // landscape). The alert slot, then the runner's cards in the runner's order.
                     StrideColumns(spacing: AppSpacing.lg) {
-                        // Today first: the screen used to open on a week readout and up to
-                        // three alert cards before it got to the run. The selected day's
-                        // session, with its Start button, is now what Home leads with.
-                        // One `stagger` step per section, in reading order, capped at six.
-                        if customHomeActive {
-                            // Customizable Home: the alert slot, then the runner's cards,
-                            // Today and Start a run among them, in the runner's order.
-                            customHomeLeading(tip: tip)
-                        } else {
-                            selectedDaySection
-                                .strideEntrance(dashboardAppeared)
-                            // On a day with nothing to start, the free run is the day's
-                            // action, so it sits under today's card rather than below the
-                            // fold under the coach's tip.
-                            if !scheduledStartIsShowing {
-                                runButtons
-                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
-                            }
-                            // December: the year in running, featured right under the day's
-                            // own action rather than below the fold (`YearRecapSeason`).
-                            if YearRecapSeason.isFeaturedSeason(), let recapYear = homeYearRecapYear {
-                                YearRecapEntryCard(year: recapYear, featured: true) {
-                                    yearRecapDismissedYear = recapYear
-                                }
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
-                            }
-                            // A break the runner set on the Plan tab ("Not feeling your best?"):
-                            // why today's session is a rest day or a short easy run. Draws
-                            // nothing without one.
-                            if let plan = activePlan {
-                                TrainingBreakCard(plan: plan, offersEntry: false)
-                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 2)
-                            }
-                            alertSlot
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 2)
-                            if let racePlan = racePlan {
-                                NavigationLink {
-                                    RaceDayHubView()
-                                } label: {
-                                    RaceCountdownCard(racePlan: racePlan, unit: appSettings.unitPreference)
-                                }
-                                .buttonStyle(.plain)
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 3)
-                            }
-                            if let session = nextUpSession, !restDayFoldsInNextUp {
-                                nextUpSection(session)
-                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 4)
-                            }
-                        }
+                        customHomeLeading(tip: tip)
                     } trailing: {
-                        if customHomeActive {
-                            customHomeTrailing
-                        } else {
-                            weekSummaryRow
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 5)
-                            // January: the recap keeps its quieter place under the week.
-                            if !YearRecapSeason.isFeaturedSeason(), let recapYear = homeYearRecapYear {
-                                YearRecapEntryCard(year: recapYear) {
-                                    yearRecapDismissedYear = recapYear
-                                }
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 5)
-                            }
-                            if tip.isShown {
-                                coachTipSection(tip.content)
-                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
-                            }
-                            // Under the day's own Start button they step down to secondary
-                            // and wait at the bottom, so the screen has one primary action.
-                            if scheduledStartIsShowing {
-                                runButtons
-                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
-                            }
-                        }
+                        customHomeTrailing
                     }
                     .padding(.horizontal, AppSpacing.lg)
                     .padding(.vertical, AppSpacing.lg)
@@ -273,40 +194,38 @@ struct DashboardView: View {
             // On the customizable Home the living header's greeting is the page's headline and
             // its sky runs up behind the bar, so the bar keeps a small inline title of its own
             // (the system's large black "Home" sat on the sky).
-            .navigationBarTitleDisplayMode(customHomeActive ? .inline : .large)
+            .navigationBarTitleDisplayMode(.inline)
             // Settings left the tab bar for this button: rarely visited, so it sits behind
             // the runner's profile rather than taking one of the everyday tabs.
             .toolbar {
-                if customHomeActive {
-                    ToolbarItem(placement: .principal) {
-                        // White over the sky, ink once the page is under the bar.
-                        Group {
-                            if skyBehindBar {
-                                Text("Home").foregroundStyle(.white).sceneTextShadow()
-                            } else {
-                                Text("Home").foregroundStyle(.primary)
-                            }
+                ToolbarItem(placement: .principal) {
+                    // White over the sky, ink once the page is under the bar.
+                    Group {
+                        if skyBehindBar {
+                            Text("Home").foregroundStyle(.white).sceneTextShadow()
+                        } else {
+                            Text("Home").foregroundStyle(.primary)
                         }
-                        .font(.headline)
-                        .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: skyBehindBar)
                     }
+                    .font(.headline)
+                    .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: skyBehindBar)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showsCustomHomeEditor = true
+                    } label: {
+                        Label("Edit Home", systemImage: "slider.horizontal.3")
+                    }
+                    .accessibilityIdentifier("home.editHome")
+                }
+                if AppSettings.isTestBuild && !UITestingSupport.isEnabled {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
-                            showsCustomHomeEditor = true
+                            showsHeaderDebug = true
                         } label: {
-                            Label("Edit Home", systemImage: "slider.horizontal.3")
+                            Label("Header debug", systemImage: "ladybug")
                         }
-                        .accessibilityIdentifier("home.editHome")
-                    }
-                    if AppSettings.isTestBuild && !UITestingSupport.isEnabled {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button {
-                                showsHeaderDebug = true
-                            } label: {
-                                Label("Header debug", systemImage: "ladybug")
-                            }
-                            .accessibilityIdentifier("home.headerDebug")
-                        }
+                        .accessibilityIdentifier("home.headerDebug")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -388,12 +307,12 @@ struct DashboardView: View {
             }
             .sheet(isPresented: $showsHeaderDebug) { headerDebugPanel() }
             // The customizable Home's sky and weather card; again on each return.
-            .task(id: "\(customHomeActive)|\(scenePhase)") {
+            .task(id: scenePhase) {
                 await loadCustomHomeWeather()
             }
-            // The AI-arranged Home experiment was retired (2026-12-11): clears what it
-            // left in this device's defaults.
-            .task { HomeExperiment.removeRetiredAIHome() }
+            // The retired Home experiments (AI-arranged, then the classic/customizable
+            // switch) left keys in this device's defaults; clear them.
+            .task { HomeRetiredSettings.remove() }
             .task {
                 // An advisory written last night should be on screen before the forecast
                 // refresh at the scene root has had a chance to run.
@@ -640,14 +559,7 @@ struct DashboardView: View {
                 // rest day claimed a plan said something it never said (N23).
                 switch selectedDayState {
                 case .rest, .scheduled:
-                    if restDayFoldsInNextUp, let session = nextUpSession {
-                        nextUpSection(session, restDayNote: String(
-                            localized: "Rest day. Recovery is part of training.",
-                            comment: "Rest-day line at the top of Home's up-next card"
-                        ))
-                    } else {
-                        restDayCard
-                    }
+                    restDayCard
                 case .beforePlanStart(let daysUntilStart):
                     planStartsSoonCard(daysUntilStart: daysUntilStart)
                 case .outsidePlan:      outsidePlanCard
@@ -835,19 +747,6 @@ struct DashboardView: View {
             )
         }
         .buttonStyle(.plain)
-    }
-
-    /// Today is a rest day with a session coming: one card that says both, rather than a
-    /// "Rest day" card and an "Up next" card stacked, with no hero between them.
-    /// Never on the customizable Home, where Up next is a card of its own in the runner's
-    /// order (Jacob, 2026-12-11: "make sure the ordering matches what the user selected").
-    var restDayFoldsInNextUp: Bool {
-        guard !customHomeActive else { return false }
-        guard Calendar.current.isDateInToday(selectedDate), nextUpSession != nil else { return false }
-        switch selectedDayState {
-        case .rest, .scheduled: return sessionsForSelectedDate.isEmpty
-        default: return false
-        }
     }
 
     /// Shown when there is no active plan at all — a CTA, not a rest day (N23).
@@ -1215,9 +1114,7 @@ struct DashboardView: View {
             endingAt: Date(),
             baselineDays: RecoveryReadiness.baselineDays
         )
-        if customHomeActive {
-            await homeFactsModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts, force: true)
-        }
+        await homeFactsModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts, force: true)
         pullRefreshCount += 1
     }
 

@@ -809,13 +809,14 @@ build still runs — `availability` reports unavailable and every request goes o
 
 Reference: [Adding server-side intelligence with Private Cloud Compute](https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute).
 
-### Customizable Home (experiment)
+### Home (customizable)
 
-TestFlight and Debug builds only, behind Settings → Home layout → "Yours"
-(`CustomHomeStore.enabledKey`). The runner arranges the `HomeCardKind` catalog, each card
+Everyone's Home since 2026-12-11 (Jacob: "make this layout the default and get rid of the
+old"); the classic Home and the Settings → Home layout switch were removed. Header debug and
+the ladybug stay TestFlight/Debug only. The runner arranges the `HomeCardKind` catalog, each card
 drawn by `DashboardView.homeCard`. A new card is a new case, an `availableHomeCards` check
 and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed on
-2026-12-11; `HomeExperiment.removeRetiredAIHome` clears its old defaults keys.)
+2026-12-11; `HomeRetiredSettings.remove` clears its keys and the old switch's.)
 
 - **Pure layout in StrideCore** (`CustomHomeLayout`): order, add/remove, reorder (Home's
   Move up/down step over cards that are skipped today), four presets, a starter that is
@@ -855,8 +856,7 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
 - **Today, Start a run, sizes** (2026-12-11): `HomeCardKind.today`/`.startRun` are catalog cards
-  (Today is fixed since the zones below); Up next never folds into Today there
-  (`restDayFoldsInNextUp` is false on this Home). `CustomHomeLayout.small` + `rows(for:)` put
+  (Today is fixed since the zones below); Up next never folds into Today. `CustomHomeLayout.small` + `rows(for:)` put
   two small cards (`canBeSmall`) side by side; a lone small card is full width. Layout JSON has
   `version` 2: older layouts get Today + Start a run prepended on load.
 - **Chart cards** (`HomeChartCards.swift`, numbers in StrideCore `HomeTrends`): Weekly

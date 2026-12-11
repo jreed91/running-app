@@ -3,17 +3,10 @@ import SwiftData
 
 // MARK: - Customizable Home
 
-/// The customizable Home (experiment, TestFlight and Debug): the runner's cards in the
-/// runner's order under today's session, the living header above it, and the editor. The cards
+/// Home: the runner's cards in the runner's order under today's session, the living header
+/// above it, and the editor (the classic Home and its Settings switch were removed 2026-12-11). The cards
 /// are `HomeCardKind`'s catalog, drawn by `homeCard`. See `CustomHomeLayout`.
 extension DashboardView {
-
-    /// On when the runner chose it in Settings, in a build that offers it. Needs no AI.
-    /// Never in UI tests, whose screenshots need the classic Home.
-    var customHomeActive: Bool {
-        customHomeEnabled && AppSettings.isTestBuild
-            && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
-    }
 
     /// The runner's cards that have something to show now, in their order.
     func customHomeCards(tip: ShownCoachTip) -> [HomeCardKind] {
@@ -128,7 +121,7 @@ extension DashboardView {
 
     /// On with the customizable Home and the AI Coach; never in tests.
     var homeVoiceLineActive: Bool {
-        customHomeActive && appSettings.aiInsightsEnabled
+        appSettings.aiInsightsEnabled
             && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
     }
 
@@ -289,7 +282,6 @@ extension DashboardView {
     /// The conditions for the living header's sky and the weather card. At most once an
     /// hour (`HomeFactsModel`), and again on each return to the app after that.
     func loadCustomHomeWeather() async {
-        guard customHomeActive else { return }
         await homeFactsModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts)
     }
 }

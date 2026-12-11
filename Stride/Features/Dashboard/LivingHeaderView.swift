@@ -60,8 +60,10 @@ struct LivingHeaderView<Ground: View>: View {
     @AppStorage(LivingHeaderDebug.key) private var debug = LivingHeaderDebug()
 
     /// The scene moves only while someone can see it and it costs nothing they'd miss.
+    /// Still in UI tests too: a scene that never stops would keep the app from going idle,
+    /// which XCUITest waits for, and screenshots need one picture.
     private var animates: Bool {
-        !reduceMotion && !lowPower && isVisible && scenePhase == .active
+        !reduceMotion && !lowPower && isVisible && scenePhase == .active && !UITestingSupport.isEnabled
     }
 
     /// How far the sky's top colour reaches above the header: past the title bar, the

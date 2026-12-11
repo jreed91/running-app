@@ -3,7 +3,7 @@ import Testing
 @testable import StrideCore
 
 /// The customizable Home: the layout's editing, presets, store, the experiment switch and
-/// the greeting (`CustomHomeLayout`, `CustomHomeStore`, `HomeExperiment`, `HomeGreeting`).
+/// the greeting (`CustomHomeLayout`, `CustomHomeStore`, `HomeRetiredSettings`, `HomeGreeting`).
 struct CustomHomeLayoutTests {
 
     private func freshDefaults() -> UserDefaults {
@@ -188,27 +188,20 @@ struct CustomHomeLayoutTests {
         #expect(again.isSmall(.runDays))
     }
 
-    // MARK: Experiment switch
+    // MARK: Retired settings
 
-    @Test func experimentSwitchesBetweenClassicAndCustomizable() {
-        let defaults = freshDefaults()
-        #expect(HomeExperiment.current(in: defaults) == .classic)
-        HomeExperiment.select(.customizable, in: defaults)
-        #expect(HomeExperiment.current(in: defaults) == .customizable)
-        HomeExperiment.select(.classic, in: defaults)
-        #expect(HomeExperiment.current(in: defaults) == .classic)
-    }
-
-    /// The removed AI-arranged Home's keys are cleared; nothing else is touched.
-    @Test func retiredAIHomeKeysAreRemoved() {
+    /// The removed experiments' keys are cleared; the runner's layout is not touched.
+    @Test func retiredHomeSettingsAreRemoved() throws {
         let defaults = freshDefaults()
         defaults.set(true, forKey: "aiHomeLayoutEnabled")
         defaults.set(Data([1]), forKey: "aiHomeLayout")
-        defaults.set(true, forKey: CustomHomeStore.enabledKey)
-        HomeExperiment.removeRetiredAIHome(from: defaults)
+        defaults.set(true, forKey: "customHomeLayoutEnabled")
+        CustomHomeStore.save(.starter, in: defaults)
+        HomeRetiredSettings.remove(from: defaults)
         #expect(defaults.object(forKey: "aiHomeLayoutEnabled") == nil)
         #expect(defaults.object(forKey: "aiHomeLayout") == nil)
-        #expect(defaults.bool(forKey: CustomHomeStore.enabledKey))
+        #expect(defaults.object(forKey: "customHomeLayoutEnabled") == nil)
+        #expect(CustomHomeStore.load(from: defaults) == .starter)
     }
 
     // MARK: Greeting
