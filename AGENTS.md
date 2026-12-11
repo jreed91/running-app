@@ -826,10 +826,20 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
 - **Editing**: "Edit Home" in Home's toolbar and footer opens `CustomHomeEditorSheet` at
   half height so Home's cards move behind it; a long press on a card offers Move up,
   Move down, Remove, Edit Home.
-- **Greeting**: `HomeGreeting` (StrideCore, tested) writes the line over the custom Home
-  from the app's own numbers (race day, today's run done, today's session, race week, streak).
-- Motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
-  cross-fades, nothing loops.
+- **Living header** (`LivingHeaderView`): a painted sky (time of day, WeatherKit conditions,
+  hills) with today's route (dashed before the run, drawn once in the route gradient after
+  it, the start pin riding it) under the greeting. Rules are StrideCore's `HomeSky` and
+  `HomeGreeting` (tested). It is the design system's one written exception to "nothing
+  loops": only clouds, rain, snow, stars and the pin move, and they stop under Reduce Motion,
+  in Low Power Mode, off screen and in the background. Don't add looping motion elsewhere.
+- **Coach voice** (`HomeVoice`, `HomeVoicePicker`, device-local `HomeVoiceStore.key`):
+  Calm / Warm (default) / Cheeky changes only the wording of `HomeGreeting`'s rule-written
+  lines; a tap on the header shows the next line. Cheeky never jokes about the runner's body,
+  weight, pace or a missed run, and never gives advice; no emoji or exclamation marks
+  (`HomeVoiceTests` checks the last two). Health warnings stay in the alert slot, always Calm.
+  Not the AI Coach's `CoachVoice`, which follows fitness level.
+- Other motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
+  cross-fades.
 
 ## Widget Data Flow
 

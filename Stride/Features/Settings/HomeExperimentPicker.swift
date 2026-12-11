@@ -24,6 +24,12 @@ struct HomeExperimentPicker: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, AppSpacing.xs)
+            if customHomeEnabled {
+                Text("Coach voice")
+                    .font(.dsSubhead.weight(.semibold))
+                    .padding(.top, AppSpacing.sm)
+                HomeVoicePicker()
+            }
         }
         .padding(AppSpacing.lg)
     }
@@ -58,7 +64,10 @@ struct HomeExperimentPicker: View {
         case .classic:
             return "Try a Home you arrange yourself: pick a preset, then add, remove and reorder its cards."
         case .customizable:
-            return "Use Edit Home at the top of Home, or long-press a card to move or remove it."
+            return """
+                Use Edit Home at the top of Home, or long-press a card to move or remove it. \
+                Tap the sky at the top for the coach's next line.
+                """
         }
     }
 }

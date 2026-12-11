@@ -4,7 +4,7 @@ import SwiftData
 // MARK: - Customizable Home
 
 /// The customizable Home (experiment, TestFlight and Debug): the runner's cards in the
-/// runner's order under today's session, the greeting above it, and the editor. The cards
+/// runner's order under today's session, the living header above it, and the editor. The cards
 /// are `HomeCardKind`'s catalog, drawn by `homeCard`. See `CustomHomeLayout`.
 extension DashboardView {
 
@@ -33,18 +33,39 @@ extension DashboardView {
         reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 18))
     }
 
-    /// "Good morning" and a remark about the day, from the app's own numbers.
-    var customHomeGreeting: HomeGreeting {
+    /// The living header: the sky of the moment over "Good morning" and the coach's lines
+    /// about the day, in the runner's voice, from the app's own numbers. See `LivingHeaderView`.
+    var customHomeHeader: some View {
         let now = Date()
         let today = workoutOnDay(now)
         let ranToday = recentWorkouts.first.map { Calendar.current.isDate($0.date, inSameDayAs: now) } ?? false
+        let todayDone = (today?.isCompleted ?? false) || ranToday
         let race = racePlan.flatMap { plan in plan.phase.daysOut.map { (name: plan.raceName, daysOut: $0) } }
-        return HomeGreeting.make(
+        let weather = homeFactsModel.weather
+        let condition = weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear
+        let unit = appSettings.unitPreference
+        let greeting = HomeGreeting.make(
             now: now,
             today: today?.workoutType,
-            todayDone: (today?.isCompleted ?? false) || ranToday,
+            todayDone: todayDone,
             streak: HomeFactsModel.streak(runs: recentWorkouts, now: now),
-            race: race
+            race: race,
+            weather: weather.map { (condition: condition, temperature: $0.temperatureString(unit: unit)) },
+            voice: homeVoice
+        )
+        let route: LivingHeaderRoute
+        if todayDone {
+            route = .done
+        } else if let type = today?.workoutType, type != .rest {
+            route = .planned
+        } else {
+            route = .none
+        }
+        return LivingHeaderView(
+            greeting: greeting,
+            condition: condition,
+            conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
+            route: route
         )
     }
 
@@ -128,10 +149,10 @@ extension DashboardView {
         .strideSheet()
     }
 
-    /// The weather card's conditions, when the runner placed it. At most once an hour
-    /// (`HomeFactsModel`), and again on each return to the app after that.
+    /// The conditions for the living header's sky and the weather card. At most once an
+    /// hour (`HomeFactsModel`), and again on each return to the app after that.
     func loadCustomHomeWeather() async {
-        guard customHomeActive, customHomeModel.layout.cards.contains(.weather) else { return }
+        guard customHomeActive else { return }
         await homeFactsModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts)
     }
 }

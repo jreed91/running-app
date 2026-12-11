@@ -151,3 +151,14 @@ extension View {
         )
     }
 }
+
+// MARK: - Text over a scene
+
+extension View {
+    /// The soft shadow under white type on the living header's sky (0 1 8, black at 35%),
+    /// so it holds 4.5:1 on every sky from dawn to a clear day. Legibility, not height,
+    /// so it sits outside the elevation scale; only for text drawn over a painted scene.
+    func sceneTextShadow() -> some View {
+        shadow(color: .black.opacity(0.35), radius: 4, y: 1)
+    }
+}
