@@ -16,6 +16,8 @@ public struct RunnerOutfit: Equatable, Sendable {
 
     public enum Head: String, Sendable {
         case headband, visor, cap, beanie
+        /// Christmas Eve and Day, whatever the weather (`HomeSky.christmas`).
+        case santa
     }
 
     public let sleeves: Sleeves
@@ -26,6 +28,11 @@ public struct RunnerOutfit: Equatable, Sendable {
 
     /// The temperature the mild kit stands for, when there's no reading.
     static let mildCelsius = 16.0
+
+    /// The same kit with other headwear.
+    public func wearing(_ head: Head) -> RunnerOutfit {
+        RunnerOutfit(sleeves: sleeves, tights: tights, head: head, gloves: gloves, sunglasses: sunglasses)
+    }
 
     public init(sleeves: Sleeves, tights: Bool, head: Head, gloves: Bool, sunglasses: Bool) {
         self.sleeves = sleeves
