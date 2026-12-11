@@ -88,6 +88,7 @@ extension DashboardView {
             line: line,
             isWaiting: isWaiting,
             condition: weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear,
+            temperatureCelsius: weather?.temperatureCelsius,
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
         ) {

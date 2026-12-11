@@ -62,11 +62,19 @@ public struct HomeSky: Equatable, Sendable {
     public let condition: Condition
     /// Where the sun (6:00 to 20:00) or the moon (20:00 to 6:00) is on its arc, 0 to 1.
     public let arc: Double
+    /// The Weather card's temperature, nil before it lands. Dresses the header's runner.
+    public let temperatureCelsius: Double?
 
-    public init(phase: Phase, condition: Condition, arc: Double) {
+    public init(phase: Phase, condition: Condition, arc: Double, temperatureCelsius: Double? = nil) {
         self.phase = phase
         self.condition = condition
         self.arc = min(max(arc, 0), 1)
+        self.temperatureCelsius = temperatureCelsius
+    }
+
+    /// What the header's runner wears for this weather.
+    public var outfit: RunnerOutfit {
+        RunnerOutfit(condition: condition, temperatureCelsius: temperatureCelsius, sunUp: phase == .day)
     }
 
     /// The sun is up from 6:00 to 20:00; outside that the moon is.
@@ -76,10 +84,20 @@ public struct HomeSky: Equatable, Sendable {
     public var showsStars: Bool { phase == .night && condition == .clear }
 
     /// The sky at `date`.
-    public static func at(_ date: Date, condition: Condition, calendar: Calendar = .current) -> HomeSky {
+    public static func at(
+        _ date: Date,
+        condition: Condition,
+        temperatureCelsius: Double? = nil,
+        calendar: Calendar = .current
+    ) -> HomeSky {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         let minutes = (parts.hour ?? 12) * 60 + (parts.minute ?? 0)
-        return HomeSky(phase: phase(minutes: minutes), condition: condition, arc: arc(minutes: minutes))
+        return HomeSky(
+            phase: phase(minutes: minutes),
+            condition: condition,
+            arc: arc(minutes: minutes),
+            temperatureCelsius: temperatureCelsius
+        )
     }
 
     static let sunrise = 6 * 60
