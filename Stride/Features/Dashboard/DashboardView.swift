@@ -108,6 +108,9 @@ struct DashboardView: View {
     /// The living header's line, written by the AI Coach in that voice. See `HomeVoiceLine`.
     @State var homeVoiceLineModel = HomeVoiceLineModel()
     @State var showsCustomHomeEditor = false
+    /// Counts pulls to refresh. The AI Coach's tip and line are asked for again on the
+    /// next redraw after each pull rather than inside it: see `pullToRefresh`.
+    @State private var pullRefreshCount = 0
 
     var activePlan: TrainingPlan? { activePlans.first }
 
@@ -320,6 +323,14 @@ struct DashboardView: View {
                 try? await Task.sleep(for: .seconds(1.5))
                 guard !Task.isCancelled else { return }
                 await refreshHomeVoiceLine(force: false)
+            }
+            // After a pull to refresh, from a redraw that already holds the runs Health
+            // just synced: the tip and the line both describe the newest run.
+            .task(id: pullRefreshCount) {
+                guard pullRefreshCount > 0 else { return }
+                // Side by side: neither waits for the other's model request.
+                Task { await refreshAICoachTip(force: true) }
+                await refreshHomeVoiceLine(force: true)
             }
             .task(id: aiCoachTipRefreshKey) {
                 // Settle first: last night's readiness lands a moment after Home does and
@@ -1127,7 +1138,13 @@ struct DashboardView: View {
     }
 
     /// Home's pull to refresh: Health's recent workouts (a Watch run that hasn't landed
-    /// yet), last night's recovery readings, then a new AI tip.
+    /// yet), last night's recovery readings and, on the customizable Home, the weather
+    /// for the sky and the weather card. The spinner ends there.
+    ///
+    /// The AI Coach's tip and the header's line are asked for after it, by
+    /// `pullRefreshCount`'s task: this function's view value still holds the runs from
+    /// before the sync, so asking from here could miss the run just synced, and it kept
+    /// the spinner up for the length of two model requests.
     private func pullToRefresh() async {
         guard !UITestingSupport.isEnabled else { return }
         let repo = container.healthKitRepository
@@ -1138,8 +1155,10 @@ struct DashboardView: View {
             endingAt: Date(),
             baselineDays: RecoveryReadiness.baselineDays
         )
-        await refreshAICoachTip(force: true)
-        await refreshHomeVoiceLine(force: true)
+        if customHomeActive {
+            await homeFactsModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts, force: true)
+        }
+        pullRefreshCount += 1
     }
 
     /// Asks Apple's model (the runner's AI Coach choice, Private Cloud Compute by
