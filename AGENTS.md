@@ -863,6 +863,10 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   distance (8 weeks of bars), Run days (4-week dot grid), Easy pace (weekly easy-run pace
   line, faster is higher). No axes; tap opens Progress. They read Home's newest 60 runs, so
   each takes `coversFrom` and hides rather than drawing weeks it can't see.
+- **Full-screen graphs** (`HomeMetricDetailView`, numbers in StrideCore `HomeMetricSeries`):
+  Weekly distance, Run days, Easy pace, This month and Streak cards push their own graph
+  (range chips remembered per graph in `homeGraphRange.<metric>`, scrub to select, three stats).
+  It queries every run with `allRunsSummaryDescriptor`, not Home's newest 60.
 - Other motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
   cross-fades.
 

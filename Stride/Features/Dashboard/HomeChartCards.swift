@@ -2,7 +2,8 @@ import SwiftUI
 import Charts
 
 // Home's chart cards: weekly distance, run days and easy pace. One figure on the left, a
-// small chart on the right, no axes. A tap opens Progress. See `HomeTrends` for the numbers
+// small chart on the right, no axes. A tap opens its full-screen graph
+// (`HomeMetricDetailView`, linked from `DashboardView.homeCard`). See `HomeTrends` for the numbers
 // and the Route Loop HomeLayout component for the design.
 
 // MARK: - Shared frame
@@ -19,23 +20,16 @@ struct HomeChartCard<Chart: View>: View {
     var small = false
     @ViewBuilder let chart: () -> Chart
 
-    @Environment(AppContainer.self) private var container
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        Button {
-            container.appNavigation.select(.progress)
-        } label: {
-            layout
-                .padding(AppSpacing.lg)
-                .strideCard()
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(eyebrow))
-        .accessibilityValue(Text(verbatim: "\(figure). \(caption). \(summary)"))
-        .accessibilityHint(Text("Opens Progress"))
+        layout
+            .padding(AppSpacing.lg)
+            .strideCard()
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(eyebrow))
+            .accessibilityValue(Text(verbatim: "\(figure). \(caption). \(summary)"))
     }
 
     @ViewBuilder
