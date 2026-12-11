@@ -32,6 +32,12 @@ public enum HomeCardKind: String, Codable, CaseIterable, Sendable {
     case streak
     /// This month's distance so far, against last month by the same date.
     case month
+    /// Chart: distance a week for the last 8 weeks (`HomeTrends.weeklyDistance`).
+    case weeklyDistance = "weekly_distance"
+    /// Chart: the days with a run over the last 4 weeks (`HomeTrends.runDays`).
+    case runDays = "run_days"
+    /// Chart: each week's easy-run pace over the last 8 weeks (`HomeTrends.easyPace`).
+    case easyPace = "easy_pace"
 }
 
 // MARK: - Facts

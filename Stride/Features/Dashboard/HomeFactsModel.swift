@@ -83,6 +83,40 @@ final class HomeFactsModel {
         )
     }
 
+    // MARK: - Chart cards
+
+    /// Home's runs as the chart cards read them, and the oldest date they are complete
+    /// from: Home holds its newest runs only (`DashboardView.recentRunsFetchLimit`).
+    static func trendRuns(_ runs: [RunWorkout], now: Date = Date()) -> (runs: [HomeTrends.Run], coversFrom: Date) {
+        let running = runs.runsOnly
+        let holdsEverything = runs.count < DashboardView.recentRunsFetchLimit
+        let coversFrom: Date = holdsEverything ? .distantPast : (running.map(\.date).min() ?? now)
+        let trendRuns = running.map {
+            HomeTrends.Run(
+                date: $0.date,
+                meters: $0.distanceMeters,
+                seconds: $0.durationSeconds,
+                isEasy: $0.workoutType == .easy
+            )
+        }
+        return (trendRuns, coversFrom)
+    }
+
+    static func weeklyDistance(runs: [RunWorkout], now: Date = Date()) -> HomeTrends.WeeklyDistance? {
+        let input = trendRuns(runs, now: now)
+        return HomeTrends.weeklyDistance(runs: input.runs, coversFrom: input.coversFrom, now: now)
+    }
+
+    static func runDays(runs: [RunWorkout], now: Date = Date()) -> HomeTrends.RunDays? {
+        let input = trendRuns(runs, now: now)
+        return HomeTrends.runDays(runs: input.runs, coversFrom: input.coversFrom, now: now)
+    }
+
+    static func easyPace(runs: [RunWorkout], now: Date = Date()) -> HomeTrends.EasyPace? {
+        let input = trendRuns(runs, now: now)
+        return HomeTrends.easyPace(runs: input.runs, coversFrom: input.coversFrom, now: now)
+    }
+
     /// Home's state as the model reads it: the last two weeks of runs, this week's plan,
     /// the goal race, the weather and which cards have something to show.
     static func facts(

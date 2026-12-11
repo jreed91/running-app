@@ -190,7 +190,7 @@ extension CustomHomeLayout {
                 ])
             case .numbers:
                 return CustomHomeLayout(cards: [
-                    .weekSummary, .month, .streak, .lastRun, .readiness, .trainingBreak
+                    .weekSummary, .weeklyDistance, .runDays, .easyPace, .month, .streak, .trainingBreak
                 ])
             case .justRun:
                 return CustomHomeLayout(cards: [.weather, .nextUp, .trainingBreak])
