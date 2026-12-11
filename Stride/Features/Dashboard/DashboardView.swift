@@ -708,13 +708,25 @@ struct DashboardView: View {
         return isStrength ? "Start yesterday's strength workout" : "Start yesterday's workout"
     }
 
+    /// The same row as a session (`WorkoutCardView`), with the moon in recovery blue: the
+    /// design system's rest day (Jacob, 2026-12-11: "the Rest day doesn't match the design").
     private var restDayCard: some View {
-        emptyDayCard(
-            icon: .moon,
-            tint: .secondary,
-            title: "Rest day",
-            subtitle: "Recovery is part of training."
-        )
+        HStack(spacing: AppSpacing.mdPlus) {
+            ZStack {
+                Circle().fill(Color.zoneRecovery.opacity(0.15)).frame(width: 48, height: 48)
+                StrideIcon(name: .moon, size: 24, color: .zoneRecovery, strokeWeight: 2.0)
+            }
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Text("Rest day").font(.bodyStrong)
+                Text("Recovery is part of training.")
+                    .font(.dsFootnote.weight(.medium))
+                    .foregroundStyle(.textSecondary)
+            }
+            Spacer()
+        }
+        .padding(AppSpacing.lg)
+        .strideCard()
+        .accessibilityElement(children: .combine)
     }
 
     /// Shown for a date before the plan begins — which, because the default start is the
