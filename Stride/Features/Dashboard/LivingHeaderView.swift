@@ -53,7 +53,7 @@ struct LivingHeaderView<Ground: View>: View {
 
     /// How far the sky's top colour reaches above the header: past the title bar, the
     /// status bar and a pull to refresh.
-    private static let skyAbove: CGFloat = 900
+    private static var skyAbove: CGFloat { 900 }
 
     var body: some View {
         VStack(spacing: 0) {

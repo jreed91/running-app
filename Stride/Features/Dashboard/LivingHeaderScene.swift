@@ -222,7 +222,8 @@ struct LivingHeaderScene: View {
 
     /// The running theme: a dashed trail along the far hill's crest, and now and then a
     /// small runner jogging it left to right (about 25 seconds across, then a pause off
-    /// screen), bobbing in stride. At night the runner wears a headlamp. Still under Reduce
+    /// screen), bobbing in stride. At night the runner wears a headlamp; in rain, a cap; in
+    /// snow they slow down and leave footprints; in fog they fade. Still under Reduce
     /// Motion and Low Power, where `time` is 0 and the runner waits at the trail's start.
     private func drawTrail(
         in context: inout GraphicsContext,
@@ -240,10 +241,16 @@ struct LivingHeaderScene: View {
             style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [3, 5])
         )
         guard let runner else { return }
-        let lap = 40.0
-        let progress = time == 0 ? 0.08 : (time.truncatingRemainder(dividingBy: lap)) / 25
+        // The weather sets the pace: snow slows the runner to a careful jog.
+        let crossing = sky.condition == .snow ? 38.0 : 25.0
+        let lap = crossing + 15
+        let progress = time == 0 ? 0.08 : (time.truncatingRemainder(dividingBy: lap)) / crossing
         guard progress <= 1.04 else { return }
-        let bob = abs(sin(time * 7)) * 1.6
+        let stride = sky.condition == .snow ? 4.5 : 7.0
+        let bob = abs(sin(time * stride)) * 1.6
+        if sky.condition == .snow {
+            drawFootprints(in: &context, along: hill, behind: progress)
+        }
         var feet = hill.point(at: progress, raise: 3)
         feet.y -= 8 + bob
         if !sky.showsSun {
@@ -259,7 +266,36 @@ struct LivingHeaderScene: View {
                 )
             )
         }
-        context.draw(runner, at: feet)
+        context.drawLayer { layer in
+            // Fog: the runner is half lost in it.
+            if sky.condition == .fog { layer.opacity = 0.55 }
+            layer.draw(runner, at: feet)
+            if sky.condition == .rain {
+                // A cap with a brim, pulled down against the rain.
+                var cap = Path()
+                cap.addEllipse(in: CGRect(x: feet.x - 2, y: feet.y - 8.5, width: 6, height: 3.5))
+                cap.addRoundedRect(
+                    in: CGRect(x: feet.x + 2.5, y: feet.y - 6.5, width: 4.5, height: 1.4),
+                    cornerSize: CGSize(width: 0.7, height: 0.7)
+                )
+                layer.fill(cap, with: .color(.brand))
+            }
+        }
+    }
+
+    /// Snow: a line of footprints behind the runner, the oldest fading first.
+    private func drawFootprints(in context: inout GraphicsContext, along hill: HillCurve, behind progress: Double) {
+        let steps = 10
+        for step in 1...steps {
+            let back = progress - Double(step) * 0.018
+            guard back > 0 else { break }
+            var mark = hill.point(at: back, raise: 2)
+            mark.y += step.isMultiple(of: 2) ? 0.8 : -0.8
+            context.fill(
+                Path(ellipseIn: CGRect(x: mark.x - 1.2, y: mark.y - 0.8, width: 2.4, height: 1.6)),
+                with: .color(.white.opacity(0.7 * (1 - Double(step) / Double(steps + 1))))
+            )
+        }
     }
 
     /// The top of the sky's gradient, to fill above the scene up behind the title bar.
@@ -271,48 +307,6 @@ struct LivingHeaderScene: View {
     private static func fraction(_ seed: Double) -> Double {
         let value = sin(seed) * 43_758.5453
         return value - value.rounded(.down)
-    }
-}
-
-// MARK: - Hills
-
-/// One hill's crest: a cubic curve across the scene, `lift` points above the ground line.
-private struct HillCurve {
-    let width: CGFloat
-    let base: CGFloat
-    let rise: CGFloat
-    let dip: CGFloat
-    let lift: CGFloat
-
-    private var start: CGPoint { CGPoint(x: 0, y: base - lift) }
-    private var end: CGPoint { CGPoint(x: width, y: base - lift - rise) }
-    private var control1: CGPoint { CGPoint(x: width * 0.3, y: base - lift - dip) }
-    private var control2: CGPoint { CGPoint(x: width * 0.65, y: base - lift + dip * 0.6) }
-
-    func path(bottom: CGFloat) -> Path {
-        var path = Path()
-        path.move(to: start)
-        path.addCurve(to: end, control1: control1, control2: control2)
-        path.addLine(to: CGPoint(x: width, y: bottom))
-        path.addLine(to: CGPoint(x: 0, y: bottom))
-        path.closeSubpath()
-        return path
-    }
-
-    /// The crest at `progress` (0 to 1 along the curve), `raise` points above it.
-    func point(at progress: Double, raise: CGFloat = 0) -> CGPoint {
-        let along = min(max(progress, 0), 1)
-        let rest = 1 - along
-        let weights = (
-            rest * rest * rest,
-            3 * rest * rest * along,
-            3 * rest * along * along,
-            along * along * along
-        )
-        return CGPoint(
-            x: weights.0 * start.x + weights.1 * control1.x + weights.2 * control2.x + weights.3 * end.x,
-            y: weights.0 * start.y + weights.1 * control1.y + weights.2 * control2.y + weights.3 * end.y - raise
-        )
     }
 }
 
