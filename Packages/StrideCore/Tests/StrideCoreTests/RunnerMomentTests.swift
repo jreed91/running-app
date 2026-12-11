@@ -49,7 +49,7 @@ struct RunnerMomentTests {
 
     @Test func daysLeanTowardTheirMoments() {
         let restMoments = (0..<200).map { RunnerMoment.pick(lap: $0, day: .rest, snowy: false) }
-        #expect(restMoments.filter(\.stops).count > 100)
+        #expect(restMoments.allSatisfy { $0 == .sit })
         let speed = (0..<200).map { RunnerMoment.pick(lap: $0, day: .speed, snowy: false) }
         #expect(speed.filter { $0 == .strideOut || $0 == .kicks }.count > 100)
         let snow = (0..<200).map { RunnerMoment.pick(lap: $0, day: .speed, snowy: true) }
@@ -62,5 +62,16 @@ struct RunnerMomentTests {
         #expect(RunnerMoment.Day(workout: .rest, done: false) == .rest)
         #expect(RunnerMoment.Day(workout: nil, done: false) == .easy)
         #expect(RunnerMoment.Day(workout: .interval, done: true) == .done)
+    }
+
+    @Test func inPlaceBreathesSipsAndStretches() {
+        #expect(RunnerStill(moment: .sit, clock: 0) == RunnerStill(moment: .run, clock: 0))
+        #expect(RunnerStill(moment: .sit, clock: 22 * 3 + 11).sip == 1)
+        #expect(RunnerStill(moment: .sit, clock: 22 * 3 + 2).sip == 0)
+        #expect(RunnerStill(moment: .stretch, clock: 22 * 3 + 5).ease == 1)
+        #expect(RunnerStill(moment: .stretch, clock: 22 * 3 + 16).reachUp)
+        #expect(RunnerStill.opacity(elapsed: 0.4, lap: 40, stays: false) == 0.5)
+        #expect(RunnerStill.opacity(elapsed: 0.4, lap: 40, stays: true) == 1)
+        #expect(RunnerMoment.sit.inPlace && !RunnerMoment.wave.inPlace)
     }
 }

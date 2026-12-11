@@ -95,11 +95,18 @@ struct RunnerFigure {
         var shinAngle = thighAngle - kneeBend
         var toeAngle = shinAngle + 1.45 + 0.35 * max(0, sin(turn * (cycle - 0.55)))
         if pose.stand > 0 {
-            let folds = near && !pose.reachUp
+            // Standing, the near heel easing up to the glute for a quad stretch.
+            let fold = near && !pose.reachUp ? pose.ease : 0
             let weight = pose.stand
-            thighAngle += ((folds ? -0.25 : (near ? 0.05 : 0.02)) - thighAngle) * weight
-            shinAngle += ((folds ? -3.0 : 0) - shinAngle) * weight
-            toeAngle += ((folds ? -1.6 : 1.52) - toeAngle) * weight
+            thighAngle += (mix(near ? 0.05 : 0.02, -0.25, fold) - thighAngle) * weight
+            shinAngle += (mix(0, -3.0, fold) - shinAngle) * weight
+            toeAngle += (mix(1.52, -1.6, fold) - toeAngle) * weight
+        }
+        if pose.sit > 0 {
+            // Sitting on the hill: knees up, feet flat, the far leg a little lower.
+            thighAngle += ((near ? 2.25 : 2.0) - thighAngle) * pose.sit
+            shinAngle += ((near ? 0.12 : 0.35) - shinAngle) * pose.sit
+            toeAngle += (1.6 - toeAngle) * pose.sit
         }
         let knee = offset(hip, thighAngle, Self.thigh)
         let ankle = offset(knee, shinAngle, Self.shin)
@@ -107,20 +114,28 @@ struct RunnerFigure {
     }
 
     /// 0 at a foot strike, 1 at the top of the flight between steps.
-    private var flight: Double { max(0, cos(2 * Double.pi * 2 * (stride - 0.12))) * (1 - pose.stand) }
+    private var flight: Double {
+        max(0, cos(2 * Double.pi * 2 * (stride - 0.12))) * (1 - pose.stand) * (1 - pose.sit)
+    }
+
+    private func mix(_ from: Double, _ toward: Double, _ share: Double) -> Double { from + (toward - from) * share }
 
     private var hip: CGPoint {
         let near = leg(from: .zero, cycle: stride, near: true)
         let far = leg(from: .zero, cycle: stride + 0.5, near: false)
         let lowest = max(near[2].y, near[3].y, far[2].y, far[3].y)
-        return CGPoint(x: ground.x, y: ground.y - lowest - 1.2 * scale * flight)
+        let standing = ground.y - lowest - 1.2 * scale * flight
+        // Sitting, the seat rests on the hill.
+        return CGPoint(x: ground.x, y: standing + (ground.y - 1.2 * scale - standing) * pose.sit)
     }
 
     /// A surge leans in a little more; standing still is upright, a reach leans back a touch.
     private var up: Double {
         let running = Self.lean + leanExtra + 0.08 * pose.sprint
         let still = pose.reachUp ? -0.04 : 0.04
-        return Double.pi - (running + (still - running) * pose.stand)
+        let upright = running + (still - running) * pose.stand
+        // Sitting leans back on the far hand, breathing.
+        return Double.pi - mix(upright, -0.32 + 0.035 * pose.breath, pose.sit)
     }
     private var shoulder: CGPoint { offset(hip, up, Self.torso) }
     private var head: CGPoint { offset(offset(shoulder, up - 0.1, 1.2), up - 0.15, Self.headRadius * 0.9) }
@@ -136,7 +151,7 @@ struct RunnerFigure {
         let elbow = offset(shoulder, swing, Self.upperArm)
         var joints = [shoulder, elbow, offset(elbow, swing + 1.75 + 0.2 * pose.sprint, Self.forearm)]
         if pose.stand > 0 {
-            let target: [CGPoint]
+            var target: [CGPoint]
             if pose.reachUp {
                 target = bent(Double.pi - 0.12 - (near ? 0 : 0.1), Double.pi - 0.05)
             } else if near {
@@ -144,7 +159,13 @@ struct RunnerFigure {
             } else {
                 target = bent(0.9, 1.3)
             }
+            target = blend(bent(0.12, 0.3), target, pose.ease)
             joints = blend(joints, target, pose.stand)
+        }
+        if pose.sit > 0 {
+            // The near forearm on the knee, the far hand propped behind; a sip now and then.
+            joints = blend(joints, near ? bent(0.55, 1.45) : bent(-0.5, -0.2), pose.sit)
+            if near, pose.sip > 0 { joints = blend(joints, bent(0.3, 2.75), pose.sip) }
         }
         if near, pose.watch > 0 { joints = blend(joints, bent(0.55, 2.95), pose.watch) }
         if near, pose.wave > 0 {
@@ -261,7 +282,19 @@ struct RunnerFigure {
         line(front.map { CGPoint(x: $0.x + 0.9 * scale, y: $0.y - 0.3 * scale) }, 1.1, .brandGlow, in: &context)
         drawLeg(leg(from: hip, cycle: stride, near: true), near, in: &context)
         drawHead(in: &context, style: style)
-        drawArm(arm(cycle: stride, near: true), near, in: &context)
+        let nearArm = arm(cycle: stride, near: true)
+        drawArm(nearArm, near, in: &context)
+        if pose.sit > 0 { drawBottle(at: nearArm[2], in: &context) }
+    }
+
+    /// A water bottle in the near hand while sitting, tipped up for a sip.
+    private func drawBottle(at hand: CGPoint, in context: inout GraphicsContext) {
+        let tilt = 0.2 + 2.1 * pose.sip
+        let place = CGAffineTransform(translationX: hand.x, y: hand.y).rotated(by: -tilt)
+        let body = Path(CGRect(x: -0.9 * scale, y: -3.2 * scale, width: 1.8 * scale, height: 3.6 * scale))
+        let cap = Path(CGRect(x: -0.6 * scale, y: -3.9 * scale, width: 1.2 * scale, height: 0.8 * scale))
+        context.fill(body.applying(place), with: .color(Color(red: 0.31, green: 0.64, blue: 0.88)))
+        context.fill(cap.applying(place), with: .color(.white))
     }
 
     private func drawHead(in context: inout GraphicsContext, style: RunnerStyle) {
@@ -321,30 +354,5 @@ struct RunnerFigure {
         dome.closeSubpath()
         let place = CGAffineTransform(translationX: head.x - 0.1 * scale, y: head.y - lift * scale)
         return dome.applying(place.scaledBy(x: width * scale, y: height * scale))
-    }
-}
-
-/// The moment's weights on the runner's stride, each 0 to 1 (`RunnerMotion`).
-struct RunnerPose {
-    var sprint: Double = 0
-    var kick: Double = 0
-    var watch: Double = 0
-    var wave: Double = 0
-    var stand: Double = 0
-    /// The stretch is a reach overhead rather than a quad stretch.
-    var reachUp = false
-    /// Seconds, for the wave's back and forth.
-    var clock: Double = 0
-
-    init() {}
-
-    init(_ motion: RunnerMotion, moment: RunnerMoment, clock: Double) {
-        sprint = motion.sprint
-        kick = motion.kick
-        watch = motion.watch
-        wave = motion.wave
-        stand = motion.stand
-        reachUp = moment == .reachUp
-        self.clock = clock
     }
 }

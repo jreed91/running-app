@@ -176,6 +176,8 @@ struct LivingHeaderDebugView: View {
         case .wave: "Wave"
         case .quadStretch: "Quad stretch"
         case .reachUp: "Reach up"
+        case .sit: "Sit (in place)"
+        case .stretch: "Stretch (in place)"
         }
     }
 }

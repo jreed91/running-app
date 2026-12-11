@@ -273,10 +273,11 @@ struct LivingHeaderScene: View {
         let strideLength = RunnerFigure.strideLength(scale: scale) * (snow ? 0.8 : 1)
         let span = hill.width + 40
         let crossing = Double(span / strideLength) / cadence
-        // Each crossing has a moment (`RunnerMoment`); `travel` moves body and stride alike.
         let lap = crossing + 20
         let elapsed = time == 0 ? crossing * 0.32 : time.truncatingRemainder(dividingBy: lap)
-        let chosen: RunnerMoment = time == 0 ? .run : (moment ?? .pick(lap: Int(time / lap), day: day, snowy: snow))
+        let picked = moment ?? .pick(lap: Int(time / lap), day: day, snowy: snow)
+        let chosen: RunnerMoment = time == 0 && day != .rest ? .run : picked
+        if chosen.inPlace { return drawInPlace(chosen, elapsed: elapsed, lap: lap, on: hill, in: &context) }
         let motion = RunnerMotion(moment: chosen, elapsed: elapsed, crossing: crossing)
         guard motion.travel <= crossing else { return }
         let runnerX = -20 + span * CGFloat(motion.travel / crossing)
