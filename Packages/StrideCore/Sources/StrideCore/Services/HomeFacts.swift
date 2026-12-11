@@ -48,6 +48,27 @@ public enum HomeCardKind: String, Codable, CaseIterable, Sendable {
 extension HomeCardKind {
     /// Whether the card can be drawn half width, two to a row: the single-figure cards.
     /// The others need the room for their words.
+    /// The day card: the session for the day picked on the living header's calendar, so it
+    /// always shows, right under the alerts, and can't be moved or removed. Jacob,
+    /// 2026-12-11: "I select another day on the calendar that item always has to show".
+    public var isFixed: Bool {
+        self == .today
+    }
+
+    /// A card that only has something to show some of the time (near a race, on a break,
+    /// in December and January). On Home it slots in under the alerts when it wakes, in
+    /// catalog order, and the runner doesn't place it: Edit Home keeps it on its own
+    /// "Sometimes" shelf. Jacob, 2026-12-11.
+    public var isOccasional: Bool {
+        switch self {
+        case .raceCountdown, .trainingBreak, .yearRecap:
+            return true
+        case .today, .startRun, .weekSummary, .nextUp, .coachTip, .weather, .lastRun, .readiness, .streak,
+             .month, .weeklyDistance, .runDays, .easyPace:
+            return false
+        }
+    }
+
     public var canBeSmall: Bool {
         switch self {
         case .weather, .readiness, .streak, .month, .weeklyDistance, .runDays, .easyPace:

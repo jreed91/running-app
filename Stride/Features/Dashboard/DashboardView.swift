@@ -152,7 +152,7 @@ struct DashboardView: View {
                     // same strip on its ground (one hero rather than two stacked cards).
                     Group {
                         if customHomeActive {
-                            customHomeHeader
+                            customHomeHeader(tip: tip)
                         } else {
                             WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
                         }

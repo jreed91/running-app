@@ -855,7 +855,7 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
 - **Today, Start a run, sizes** (2026-12-11): `HomeCardKind.today`/`.startRun` are catalog cards
-  (only the alert slot stays pinned); Up next never folds into Today there
+  (Today is fixed since the zones below); Up next never folds into Today there
   (`restDayFoldsInNextUp` is false on this Home). `CustomHomeLayout.small` + `rows(for:)` put
   two small cards (`canBeSmall`) side by side; a lone small card is full width. Layout JSON has
   `version` 2: older layouts get Today + Start a run prepended on load.
@@ -867,6 +867,17 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   Weekly distance, Run days, Easy pace, This month and Streak cards push their own graph
   (range chips remembered per graph in `homeGraphRange.<metric>`, scrub to select, three stats).
   It queries every run with `allRunsSummaryDescriptor`, not Home's newest 60.
+- **Fixed and movable zones** (2026-12-11, Jacob): Today is fixed (`HomeCardKind.isFixed`,
+  always `cards[0]`, never moved or removed; it follows the day picked on the week strip).
+  Race countdown, Training break and Year in running are occasional (`isOccasional`): added or
+  removed, never moved; awake ones show in catalog order. Both live inside the living header
+  under the week strip with the alert slot (`customHomeFixed`); `layout.ordered` is the
+  runner's movable cards below it.
+- **Visual editor** (`CustomHomeCanvas`, `CustomHomeCanvasParts`): Edit Home is a small picture
+  of Home: a locked header block (alerts, day tile, Sometimes rows), then tiles with sketches
+  in Home's rows (`CustomHomeLayout.editorRows(available:)`). Drag a tile onto another to move
+  it (`move(_:before:)`), tap for the selection bar (size, Move up/down, Remove). The list
+  editor and `move(fromOffsets:)` are gone.
 - Other motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
   cross-fades.
 

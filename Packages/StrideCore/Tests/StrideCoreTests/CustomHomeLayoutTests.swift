@@ -17,28 +17,32 @@ struct CustomHomeLayoutTests {
 
     @Test func initDropsTheNoteAndDuplicates() {
         let layout = CustomHomeLayout(cards: [.weekSummary, .streak, .weekSummary])
-        #expect(layout.cards == [.weekSummary, .streak])
+        // The fixed day card is always there, first.
+        #expect(layout.cards == [.today, .weekSummary, .streak])
+        #expect(layout.ordered == [.weekSummary, .streak])
+        #expect(CustomHomeLayout(cards: [.streak, .today]).cards == [.today, .streak])
         #expect(CustomHomeLayout.catalog == HomeCardKind.allCases)
     }
 
     @Test func hiddenIsTheRestOfTheCatalogInCatalogOrder() {
         let layout = CustomHomeLayout(cards: [.streak, .weekSummary])
-        #expect(layout.hidden.count == CustomHomeLayout.catalog.count - 2)
+        #expect(layout.hidden.count == CustomHomeLayout.catalog.count - 3)
         #expect(!layout.hidden.contains(.streak))
-        #expect(layout.hidden.first == .today)
+        #expect(!layout.hidden.contains(.today))
+        #expect(layout.hidden.first == .startRun)
     }
 
     @Test func cardsToShowKeepsTheRunnersOrderAndSkipsEmptyCards() {
-        let layout = CustomHomeLayout(cards: [.streak, .raceCountdown, .weekSummary])
-        #expect(layout.cardsToShow(available: [.weekSummary, .streak, .coachTip]) == [.streak, .weekSummary])
+        let layout = CustomHomeLayout(cards: [.streak, .nextUp, .weekSummary])
+        #expect(layout.cardsToShow(available: [.weekSummary, .streak, .coachTip]) == [.today, .streak, .weekSummary])
     }
 
     @Test func addInsertsOnceAtTheGivenPlace() {
         var layout = CustomHomeLayout(cards: [.weekSummary, .coachTip])
-        layout.add(.streak, at: 1)
-        #expect(layout.cards == [.weekSummary, .streak, .coachTip])
+        layout.add(.streak, at: 2)
+        #expect(layout.ordered == [.weekSummary, .streak, .coachTip])
         layout.add(.streak)
-        #expect(layout.cards == [.weekSummary, .streak, .coachTip])
+        #expect(layout.ordered == [.weekSummary, .streak, .coachTip])
         layout.add(.month, at: 99)
         #expect(layout.cards.last == .month)
     }
@@ -46,8 +50,11 @@ struct CustomHomeLayoutTests {
     @Test func removeTakesTheCardOff() {
         var layout = CustomHomeLayout(cards: [.weekSummary, .coachTip])
         layout.remove(.weekSummary)
-        #expect(layout.cards == [.coachTip])
+        #expect(layout.ordered == [.coachTip])
         #expect(layout.hidden.contains(.weekSummary))
+        // The day card can't be removed.
+        layout.remove(.today)
+        #expect(layout.cards == [.today, .coachTip])
     }
 
     @Test func moveByStopsAtTheEnds() {
@@ -56,53 +63,35 @@ struct CustomHomeLayoutTests {
         #expect(layout.canMove(.weekSummary, by: 1))
         let movedUp = layout.move(.streak, by: -1)
         #expect(movedUp)
-        #expect(layout.cards == [.weekSummary, .streak, .coachTip])
+        #expect(layout.ordered == [.weekSummary, .streak, .coachTip])
         let pastTop = layout.move(.weekSummary, by: -1)
         #expect(!pastTop)
         let toBottom = layout.move(.weekSummary, by: 10)
         #expect(toBottom)
-        #expect(layout.cards == [.streak, .coachTip, .weekSummary])
+        #expect(layout.ordered == [.streak, .coachTip, .weekSummary])
         let notOnHome = layout.move(.month, by: 1)
         #expect(!notOnHome)
+        let fixed = layout.move(.today, by: 1)
+        #expect(!fixed)
+        #expect(layout.cards.first == .today)
     }
 
     /// Move up on Home steps over a card that isn't showing today.
     @Test func moveAmongShownSkipsHiddenCards() {
-        var layout = CustomHomeLayout(cards: [.weekSummary, .raceCountdown, .streak, .coachTip])
+        var layout = CustomHomeLayout(cards: [.weekSummary, .nextUp, .streak, .coachTip])
         let shown = layout.cardsToShow(available: [.weekSummary, .streak, .coachTip])
-        #expect(shown == [.weekSummary, .streak, .coachTip])
+        #expect(shown == [.today, .weekSummary, .streak, .coachTip])
         #expect(layout.canMove(.streak, by: -1, among: shown))
         #expect(!layout.canMove(.weekSummary, by: -1, among: shown))
         let movedUp = layout.move(.streak, by: -1, among: shown)
         #expect(movedUp)
-        #expect(layout.cards == [.streak, .weekSummary, .raceCountdown, .coachTip])
+        #expect(layout.ordered == [.streak, .weekSummary, .nextUp, .coachTip])
         let shownAfter = layout.cardsToShow(available: [.weekSummary, .streak, .coachTip])
         let movedDown = layout.move(.weekSummary, by: 1, among: shownAfter)
         #expect(movedDown)
-        #expect(layout.cards == [.streak, .raceCountdown, .coachTip, .weekSummary])
+        #expect(layout.ordered == [.streak, .nextUp, .coachTip, .weekSummary])
         let pastEnd = layout.move(.weekSummary, by: 1, among: [.streak, .coachTip, .weekSummary])
         #expect(!pastEnd)
-    }
-
-    /// Matches SwiftUI's `Array.move(fromOffsets:toOffset:)`, which `onMove` assumes.
-    @Test func moveFromOffsetsMatchesSwiftUIsListReorder() {
-        let start: [HomeCardKind] = [.weekSummary, .nextUp, .raceCountdown, .coachTip]
-        // Drag the first row below the third: lands before index 3.
-        var down = CustomHomeLayout(cards: start)
-        down.move(fromOffsets: IndexSet(integer: 0), toOffset: 3)
-        #expect(down.cards == [.nextUp, .raceCountdown, .weekSummary, .coachTip])
-        // Drag the last row to the top.
-        var up = CustomHomeLayout(cards: start)
-        up.move(fromOffsets: IndexSet(integer: 3), toOffset: 0)
-        #expect(up.cards == [.coachTip, .weekSummary, .nextUp, .raceCountdown])
-        // To the very end.
-        var end = CustomHomeLayout(cards: start)
-        end.move(fromOffsets: IndexSet(integer: 1), toOffset: 4)
-        #expect(end.cards == [.weekSummary, .raceCountdown, .coachTip, .nextUp])
-        // Two rows at once keep their order.
-        var two = CustomHomeLayout(cards: start)
-        two.move(fromOffsets: IndexSet([0, 2]), toOffset: 4)
-        #expect(two.cards == [.nextUp, .coachTip, .weekSummary, .raceCountdown])
     }
 
     // MARK: Presets
@@ -143,7 +132,7 @@ struct CustomHomeLayoutTests {
     @Test func unknownCardsAreDroppedOnLoad() throws {
         let json = Data(#"{"version":2,"cards":["streak","hologram","week"]}"#.utf8)
         let layout = try JSONDecoder().decode(CustomHomeLayout.self, from: json)
-        #expect(layout.cards == [.streak, .weekSummary])
+        #expect(layout.cards == [.today, .streak, .weekSummary])
     }
 
     /// Before Today and Start a run were cards they were pinned on top: an old layout gets
@@ -223,6 +212,81 @@ struct CustomHomeLayoutTests {
     }
 
     // MARK: Greeting
+
+    @Test func moveBeforeLandsInFrontOfTheTargetOrAtTheEnd() {
+        var layout = CustomHomeLayout(cards: [.today, .startRun, .weather, .streak])
+        let up = layout.move(.streak, before: .startRun)
+        #expect(up)
+        #expect(layout.cards == [.today, .streak, .startRun, .weather])
+        let down = layout.move(.streak, before: .weather)
+        #expect(down)
+        #expect(layout.cards == [.today, .startRun, .streak, .weather])
+        let end = layout.move(.streak, before: nil)
+        #expect(end)
+        #expect(layout.cards == [.today, .startRun, .weather, .streak])
+        // Onto itself, already in place, or a card that isn't on Home: nothing moves.
+        let onto = layout.move(.weather, before: .weather)
+        #expect(!onto)
+        let inPlace = layout.move(.startRun, before: .weather)
+        #expect(!inPlace)
+        let missing = layout.move(.startRun, before: .lastRun)
+        #expect(!missing)
+        // The day card neither moves nor takes a card in front of it.
+        let fixed = layout.move(.today, before: nil)
+        #expect(!fixed)
+        let aboveFixed = layout.move(.streak, before: .today)
+        #expect(!aboveFixed)
+        #expect(layout.cards == [.today, .startRun, .weather, .streak])
+    }
+
+    @Test func editorRowsKeepSleepingCardsInPlace() {
+        let layout = CustomHomeLayout(
+            cards: [.today, .nextUp, .weather, .coachTip, .streak, .month, .raceCountdown],
+            small: [.weather, .streak, .month]
+        )
+        let rows = layout.editorRows(available: [.today, .weather, .streak, .month, .raceCountdown])
+        // Home pairs weather and streak, as the coach tip between them is asleep; the
+        // sleeping card follows their row. Month is a lone small card, full width. The race
+        // countdown is on the Sometimes shelf, not the canvas.
+        // The day card is fixed, so it isn't on the canvas either.
+        #expect(rows == [
+            .asleep(.nextUp),
+            .cards([.weather, .streak]),
+            .asleep(.coachTip),
+            .cards([.month])
+        ])
+        // Everything awake: Home's own rows for the placed cards.
+        let awake = layout.editorRows(available: layout.cards)
+        #expect(awake == layout.rows(for: layout.ordered).map { .cards($0) })
+    }
+
+    @Test func occasionalCardsShowFirstAndNeverMove() {
+        var layout = CustomHomeLayout(cards: [.today, .yearRecap, .weather, .raceCountdown, .streak])
+        #expect(layout.ordered == [.weather, .streak])
+        #expect(layout.occasional == [.raceCountdown, .yearRecap])
+        // Awake occasional cards come first, in catalog order; asleep ones take no space.
+        #expect(layout.cardsToShow(available: [.today, .weather, .streak, .yearRecap, .raceCountdown])
+            == [.today, .raceCountdown, .yearRecap, .weather, .streak])
+        #expect(layout.cardsToShow(available: [.streak, .yearRecap]) == [.today, .yearRecap, .streak])
+        // They can't be moved, or be a drop target.
+        let byOne = layout.move(.yearRecap, by: 1)
+        #expect(!byOne)
+        let before = layout.move(.yearRecap, before: .today)
+        #expect(!before)
+        let ontoOccasional = layout.move(.streak, before: .raceCountdown)
+        #expect(!ontoOccasional)
+        #expect(!layout.canMove(.raceCountdown, by: 1))
+        // Placed cards step past the occasional ones as if they weren't there.
+        let up = layout.move(.streak, by: -1)
+        #expect(up)
+        #expect(layout.ordered == [.streak, .weather])
+        #expect(layout.canMove(.weather, by: -1))
+        #expect(!layout.canMove(.weather, by: 1))
+        let shown: [HomeCardKind] = [.today, .yearRecap, .streak, .weather]
+        #expect(!layout.canMove(.streak, by: -1, among: shown))
+        let menuUp = layout.move(.streak, by: -1, among: shown)
+        #expect(!menuUp)
+    }
 
     private func at(hour: Int) -> Date {
         Calendar.current.date(from: DateComponents(year: 2027, month: 3, day: 17, hour: hour)) ?? .now

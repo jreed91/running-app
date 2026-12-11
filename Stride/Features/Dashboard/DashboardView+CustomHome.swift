@@ -56,7 +56,7 @@ extension DashboardView {
     /// The living header: the sky of the moment over the greeting, the coach's line in the
     /// runner's voice (the AI Coach's when it has one for now, else the rules'), and the
     /// week strip on the scene's ground. See `LivingHeaderView`.
-    var customHomeHeader: some View {
+    func customHomeHeader(tip: ShownCoachTip) -> some View {
         let now = Date()
         let today = workoutOnDay(now)
         let greeting = customHomeGreeting
@@ -91,8 +91,33 @@ extension DashboardView {
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
         ) {
-            WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate, onScene: true)
+            VStack(spacing: AppSpacing.md) {
+                WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate, onScene: true)
+                customHomeFixed(tip: tip)
+            }
         }
+    }
+
+    /// The part of Home the runner doesn't arrange, on the living header's ground under the
+    /// week strip: the alert slot, the day card (it follows the day picked on the strip, so
+    /// it always shows) and the occasional cards that are awake (race countdown, training
+    /// break, year in running). Jacob, 2026-12-11: fixed items set apart from the ones he
+    /// moves, and fitted into the header.
+    @ViewBuilder
+    private func customHomeFixed(tip: ShownCoachTip) -> some View {
+        let fixed = customHomeCards(tip: tip).filter { $0.isFixed || $0.isOccasional }
+        VStack(spacing: AppSpacing.md) {
+            alertSlot
+            ForEach(fixed, id: \.self) { kind in
+                homeCard(kind, tip: tip.content, small: false)
+                    .contextMenu { customHomeMenu(kind, shown: fixed) }
+                    .transition(customHomeTransition)
+            }
+        }
+        .padding(.horizontal, AppSpacing.xs)
+        .padding(.bottom, AppSpacing.sm)
+        .animation(customHomeMotion, value: fixed)
+        .strideEntrance(dashboardAppeared)
     }
 
     // MARK: AI-written line
@@ -137,20 +162,19 @@ extension DashboardView {
         )
     }
 
-    /// The alert slot, pinned, then the runner's cards in rows: two small cards next to
+    /// The runner's own cards, under the living header, in rows: two small cards next to
     /// each other share one. Each card's long press offers Move up, Move down, its size,
-    /// Remove and Edit Home.
+    /// Remove and Edit Home. The alerts, the day card and the occasional cards are in the
+    /// header (`customHomeFixed`).
     @ViewBuilder
     func customHomeLeading(tip: ShownCoachTip) -> some View {
-        let cards = customHomeCards(tip: tip)
+        let cards = customHomeCards(tip: tip).filter { !$0.isFixed && !$0.isOccasional }
         let layout = customHomeModel.layout
         // Small cards stack full width at accessibility sizes.
         let rows = dynamicTypeSize.isAccessibilitySize ? cards.map { [$0] } : layout.rows(for: cards)
-        alertSlot
-            .strideEntrance(dashboardAppeared)
         VStack(spacing: AppSpacing.lg) {
-            if cards.isEmpty {
-                CustomHomeEmptyCard(hasCards: !layout.cards.isEmpty) {
+            if layout.ordered.isEmpty {
+                CustomHomeEmptyCard(hasCards: false) {
                     showsCustomHomeEditor = true
                 }
                 .transition(.opacity)
@@ -183,18 +207,21 @@ extension DashboardView {
     @ViewBuilder
     private func customHomeMenu(_ kind: HomeCardKind, shown: [HomeCardKind]) -> some View {
         let layout = customHomeModel.layout
-        Button {
-            withAnimation(customHomeMotion) { customHomeModel.move(kind, by: -1, among: shown) }
-        } label: {
-            Label("Move up", systemImage: "arrow.up")
+        // The day card and the occasional cards have fixed places.
+        if !kind.isFixed && !kind.isOccasional {
+            Button {
+                withAnimation(customHomeMotion) { customHomeModel.move(kind, by: -1, among: shown) }
+            } label: {
+                Label("Move up", systemImage: "arrow.up")
+            }
+            .disabled(!layout.canMove(kind, by: -1, among: shown))
+            Button {
+                withAnimation(customHomeMotion) { customHomeModel.move(kind, by: 1, among: shown) }
+            } label: {
+                Label("Move down", systemImage: "arrow.down")
+            }
+            .disabled(!layout.canMove(kind, by: 1, among: shown))
         }
-        .disabled(!layout.canMove(kind, by: -1, among: shown))
-        Button {
-            withAnimation(customHomeMotion) { customHomeModel.move(kind, by: 1, among: shown) }
-        } label: {
-            Label("Move down", systemImage: "arrow.down")
-        }
-        .disabled(!layout.canMove(kind, by: 1, among: shown))
         if kind.canBeSmall {
             let small = layout.isSmall(kind)
             Button {
@@ -207,12 +234,14 @@ extension DashboardView {
                 }
             }
         }
-        Button(role: .destructive) {
-            withAnimation(customHomeMotion) { customHomeModel.remove(kind) }
-        } label: {
-            Label("Remove from Home", systemImage: "minus.circle")
+        if !kind.isFixed {
+            Button(role: .destructive) {
+                withAnimation(customHomeMotion) { customHomeModel.remove(kind) }
+            } label: {
+                Label("Remove from Home", systemImage: "minus.circle")
+            }
+            Divider()
         }
-        Divider()
         Button {
             showsCustomHomeEditor = true
         } label: {

@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Pick a preset or a saved layout (or save this one), drag to reorder, swipe or tap minus
-/// to remove, tap plus to add. Opens at half height so Home shows behind it and the cards
+/// Pick a preset or a saved layout (or save this one), then arrange Home on a small
+/// picture of it (`CustomHomeCanvas`): hold and drag a tile to move it, tap it to resize,
+/// move or remove it, tap a tile under Add a card to add it. Opens at half height so Home shows behind it and the cards
 /// move there as the runner edits.
 struct CustomHomeEditorSheet: View {
     let model: CustomHomeModel
@@ -14,6 +15,8 @@ struct CustomHomeEditorSheet: View {
     @State private var naming: Naming?
     @State private var showsNaming = false
     @State private var name = ""
+    /// The tile selected on the canvas, for the bar under it.
+    @State private var selected: HomeCardKind?
 
     private enum Naming {
         case save
@@ -44,46 +47,43 @@ struct CustomHomeEditorSheet: View {
                     Text("How the line at the top of Home talks. The AI Coach writes it in this voice.")
                 }
                 Section {
-                    if model.layout.cards.isEmpty {
-                        Text("No cards yet. Add one below.")
-                            .font(.dsSubhead)
-                            .foregroundStyle(.textSecondary)
-                    }
-                    ForEach(model.layout.cards, id: \.self) { kind in
-                        row(kind, placed: true)
-                    }
-                    .onMove { source, destination in
-                        withAnimation(motion) { model.move(fromOffsets: source, toOffset: destination) }
-                    }
-                    .onDelete { offsets in
-                        let kinds = offsets.map { model.layout.cards[$0] }
-                        withAnimation(motion) { for kind in kinds { model.remove(kind) } }
+                    CustomHomeCanvas(model: model, available: available, selected: $selected)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                    if let selected, model.layout.ordered.contains(selected) {
+                        CustomHomeSelectionBar(
+                            model: model,
+                            kind: selected,
+                            isAsleep: !available.contains(selected),
+                            selected: $selected
+                        )
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                        .transition(.opacity)
                     }
                 } header: {
                     Text("On your Home")
                 } footer: {
-                    if model.layout.cards.contains(.today) {
-                        Text("Alerts always stay on top.")
-                    } else {
-                        Text("Alerts always stay on top. Today's session is only on Plan now.")
-                    }
+                    Text(
+                        "The header keeps what always has a place: alerts, today and the Sometimes cards. "
+                            + "Tap one of your cards to change its size, move or remove it."
+                    )
                 }
                 if !model.layout.hidden.isEmpty {
                     Section("Add a card") {
-                        ForEach(model.layout.hidden, id: \.self) { kind in
-                            Button {
-                                withAnimation(motion) { model.add(kind) }
-                            } label: {
-                                row(kind, placed: false)
+                        CustomHomeAddGrid(kinds: model.layout.hidden) { kind in
+                            withAnimation(motion) {
+                                model.add(kind)
+                                // An occasional card goes to the header's Sometimes list.
+                                selected = kind.isOccasional ? nil : kind
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(Text("Adds it to the bottom of Home"))
                         }
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                     }
                 }
             }
-            // Always editing: the drag handles and remove buttons are the point of the sheet.
-            .environment(\.editMode, .constant(.active))
+            .animation(motion, value: selected)
             .navigationTitle("Edit Home")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -199,43 +199,6 @@ struct CustomHomeEditorSheet: View {
         switch naming {
         case .save: withAnimation(motion) { _ = model.saveCurrent(as: name) }
         case .rename(let entry): model.rename(entry, to: name)
-        }
-    }
-
-    private func row(_ kind: HomeCardKind, placed: Bool) -> some View {
-        HStack(spacing: AppSpacing.md) {
-            ZStack {
-                RoundedRectangle(cornerRadius: AppRadius.xs)
-                    .fill(Color.brand.opacity(placed ? 0.12 : 0.06))
-                    .frame(width: 32, height: 32)
-                StrideIcon(name: kind.editorIcon, size: 16, color: placed ? .brand : .secondary, strokeWeight: 2)
-            }
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                Text(kind.editorTitle)
-                    .font(.bodyStrong)
-                Text(placed && !available.contains(kind) ? kind.editorWaitsFor : kind.editorSummary)
-                    .font(.dsCaption)
-                    .foregroundStyle(.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            // Room for the size picker, which sits over the row's end.
-            .padding(.trailing, placed && kind.canBeSmall ? 76 : 0)
-            Spacer(minLength: 0)
-            if !placed {
-                StrideIcon(name: .plus, size: 16, color: .brand, strokeWeight: 2.2)
-                    .accessibilityHidden(true)
-            }
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("customHome.row.\(kind.rawValue)")
-        .overlay(alignment: .trailing) {
-            if placed && kind.canBeSmall {
-                CustomHomeSizePicker(isSmall: model.layout.isSmall(kind)) { small in
-                    withAnimation(motion) { model.setSmall(kind, small) }
-                }
-            }
         }
     }
 }
