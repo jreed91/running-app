@@ -898,6 +898,9 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   dawn and dusk are 15% of daylight each and night starts at sunset, when an iPhone on automatic
   appearance turns dark. Without a location: 6:00/20:00. In-place moments stand at 0.46 of the
   width, clear of every scenery's props.
+- **Christmas** (Dec 24–25, `HomeSky.isChristmas`, `sky.christmas`): Santa hat (`RunnerOutfit.Head.santa`,
+  only the hat changes) and every 45 s a sleigh with three reindeer crosses low over the hills
+  (`LivingHeaderScene+Christmas.swift`). Header debug → Season forces it.
 - **Strength days**: `RunnerMoment.strength` (in place, `RunnerStill.squat/lunge/raise`): no running;
   squats, lunges and calf raises on a coral mat on the near hill in a 24 s loop (`drawMat`).
   Strength stays outdoors even when its location is Indoor.

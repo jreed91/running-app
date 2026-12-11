@@ -111,7 +111,7 @@ extension LivingHeaderScene {
             figure = RunnerFigure(
                 ground: CGPoint(x: spot - 2, y: deck),
                 stride: 0,
-                outfit: Self.indoorKit,
+                outfit: sky.christmas ? Self.indoorKit.wearing(.santa) : Self.indoorKit,
                 scale: scale,
                 pose: RunnerPose(still: RunnerStill(moment: .sit, clock: time), moment: .sit)
             )
@@ -119,7 +119,7 @@ extension LivingHeaderScene {
             figure = RunnerFigure(
                 ground: CGPoint(x: spot, y: deck),
                 stride: time == 0 ? 0.15 : (time * cadence).truncatingRemainder(dividingBy: 1),
-                outfit: Self.indoorKit,
+                outfit: sky.christmas ? Self.indoorKit.wearing(.santa) : Self.indoorKit,
                 scale: scale,
                 leanExtra: 0.03,
                 pose: RunnerPose()

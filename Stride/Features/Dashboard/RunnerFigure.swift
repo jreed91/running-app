@@ -362,6 +362,16 @@ struct RunnerFigure {
             context.fill(brim(0.8, -1.7, width: 3.4, height: 1.1), with: .color(.brandGlow))
         case .headband:
             line([nearHead(-2.2, -0.9), nearHead(2.2, -1.1)], 0.9, .brandGlow, in: &context)
+        case .santa:
+            // Christmas: red, a white band, the tip flopping back to a white pom-pom.
+            var hat = Path()
+            hat.move(to: nearHead(-2.4, -0.6))
+            hat.addQuadCurve(to: nearHead(0.2, -4.2), control: nearHead(1.7, -4.2))
+            hat.addQuadCurve(to: nearHead(-3.4, -3.1), control: nearHead(-2.4, -4.3))
+            hat.addLines([nearHead(-1.8, -2), nearHead(2.3, -0.8)])
+            context.fill(hat, with: .color(Color(red: 0.82, green: 0.23, blue: 0.23)))
+            line([nearHead(-2.5, -0.6), nearHead(2.4, -0.8)], 1.3, .white, in: &context)
+            dot(nearHead(-3.5, -3), 0.9, .white, in: &context)
         }
     }
 

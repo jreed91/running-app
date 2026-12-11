@@ -26,6 +26,8 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     var route: String?
     /// Today's run indoors (a treadmill) or out; nil for today's plan.
     var indoor: Bool?
+    /// Christmas forced on or off; nil for the date.
+    var christmas: Bool?
 
     enum DebugDay: String, CaseIterable {
         case speed, tempo, easy, rest, strength, done
@@ -55,6 +57,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
         var moment: String?
         var route: String?
         var indoor: Bool?
+        var christmas: Bool?
     }
 
     init?(rawValue: String) {
@@ -68,6 +71,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
         moment = stored.moment
         route = stored.route
         indoor = stored.indoor
+        christmas = stored.christmas
     }
 
     var rawValue: String {
@@ -79,7 +83,8 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
             day: day,
             moment: moment,
             route: route,
-            indoor: indoor
+            indoor: indoor,
+            christmas: christmas
         )
         let encoder = JSONEncoder()
         // Sorted, so equal settings give equal strings (`==` compares the raw values).
@@ -151,6 +156,11 @@ struct LivingHeaderDebugView: View {
                         (LocalizedStringKey($0.rawValue.capitalized), Optional($0.rawValue))
                     },
                     selection: $debug.day
+                )
+                DebugChips(
+                    title: "Season",
+                    options: [("By the date", nil), ("Any day", false), ("Christmas", true)],
+                    selection: $debug.christmas
                 )
                 DebugChips(
                     title: "Where",
