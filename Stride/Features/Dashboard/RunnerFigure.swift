@@ -108,9 +108,21 @@ struct RunnerFigure {
             shinAngle += ((near ? 0.12 : 0.35) - shinAngle) * pose.sit
             toeAngle += (1.6 - toeAngle) * pose.sit
         }
+        if pose.squat > 0 || pose.lunge > 0 || pose.raise > 0 {
+            strength(&thighAngle, &shinAngle, &toeAngle, near: near)
+        }
         let knee = offset(hip, thighAngle, Self.thigh)
         let ankle = offset(knee, shinAngle, Self.shin)
         return [hip, knee, ankle, offset(ankle, toeAngle, Self.foot)]
+    }
+
+    /// Strength (in place): a squat (both knees forward, heels down), a lunge (near leg forward,
+    /// the far knee down behind on its toes) and a calf raise (onto the toes). The hip height
+    /// follows from the feet staying on the ground (`hip`).
+    private func strength(_ thigh: inout Double, _ shin: inout Double, _ toe: inout Double, near: Bool) {
+        thigh = mix(mix(thigh, near ? 1.3 : 1.2, pose.squat), near ? 1.05 : -0.45, pose.lunge)
+        shin = mix(mix(shin, near ? -0.5 : -0.42, pose.squat), near ? -0.05 : -1.55, pose.lunge)
+        toe = mix(mix(mix(toe, 1.57, pose.squat), near ? 1.57 : 0.35, pose.lunge), 1.05, pose.raise)
     }
 
     /// 0 at a foot strike, 1 at the top of the flight between steps.
@@ -133,7 +145,8 @@ struct RunnerFigure {
     private var up: Double {
         let running = Self.lean + leanExtra + 0.08 * pose.sprint
         let still = pose.reachUp ? -0.04 : 0.04
-        let upright = running + (still - running) * pose.stand
+        // A squat leans well forward over the feet; a lunge stays nearly upright.
+        let upright = running + (still - running) * pose.stand + 0.42 * pose.squat + 0.04 * pose.lunge
         // Sitting leans back on the far hand, breathing.
         return Double.pi - mix(upright, -0.32 + 0.035 * pose.breath, pose.sit)
     }
@@ -161,6 +174,11 @@ struct RunnerFigure {
             }
             target = blend(bent(0.12, 0.3), target, pose.ease)
             joints = blend(joints, target, pose.stand)
+        }
+        if pose.squat > 0 {
+            // Both arms reach forward to balance the squat.
+            let upper = 1.5 - 0.4 * pose.squat + (near ? 0 : 0.08)
+            joints = blend(joints, bent(upper, 1.75 - 0.4 * pose.squat), pose.squat)
         }
         if pose.sit > 0 {
             // The near forearm on the knee, the far hand propped behind; a sip now and then.

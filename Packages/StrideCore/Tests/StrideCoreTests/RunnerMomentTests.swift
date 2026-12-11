@@ -60,8 +60,29 @@ struct RunnerMomentTests {
         #expect(RunnerMoment.Day(workout: .interval, done: false) == .speed)
         #expect(RunnerMoment.Day(workout: .tempo, done: false) == .tempo)
         #expect(RunnerMoment.Day(workout: .rest, done: false) == .rest)
+        #expect(RunnerMoment.Day(workout: .strength, done: false) == .strength)
+        #expect(RunnerMoment.Day(workout: .strength, done: true) == .done)
         #expect(RunnerMoment.Day(workout: nil, done: false) == .easy)
         #expect(RunnerMoment.Day(workout: .interval, done: true) == .done)
+    }
+
+    @Test func strengthDayDoesTheRoutineInPlace() {
+        let moments = (0..<200).map { RunnerMoment.pick(lap: $0, day: .strength, snowy: false) }
+        #expect(moments.allSatisfy { $0 == .strength })
+        #expect(RunnerMoment.strength.inPlace)
+        // Bottom of the first squat, the second lunge, the third calf raise, then a breath.
+        #expect(abs(RunnerStill(moment: .strength, clock: 24 + 1.25).squat - 1) < 1e-9)
+        #expect(abs(RunnerStill(moment: .strength, clock: 24 + 12.5).lunge - 1) < 1e-9)
+        #expect(abs(RunnerStill(moment: .strength, clock: 24 + 20.5).raise - 1) < 1e-9)
+        let breather = RunnerStill(moment: .strength, clock: 24 + 23)
+        #expect(breather.squat == 0 && breather.lunge == 0 && breather.raise == 0)
+        // Every rep starts and ends standing.
+        for edge in [7.5, 17.0, 22.0] {
+            let still = RunnerStill(moment: .strength, clock: 24 + edge - 1e-6)
+            #expect(still.squat + still.lunge + still.raise < 1e-6)
+        }
+        // Still: held halfway into a squat.
+        #expect(RunnerStill(moment: .strength, clock: 0).squat == 0.6)
     }
 
     @Test func inPlaceBreathesSipsAndStretches() {

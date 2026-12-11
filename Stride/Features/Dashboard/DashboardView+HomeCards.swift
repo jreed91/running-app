@@ -16,7 +16,7 @@ extension DashboardView {
     /// The catalog cards that have something to show right now.
     func availableHomeCards(weather: WorkoutWeather?, hasCoachTip: Bool) -> [HomeCardKind] {
         var kinds: [HomeCardKind] = [.today, .startRun, .weekSummary]
-        if nextUpSession != nil, !restDayFoldsInNextUp { kinds.append(.nextUp) }
+        if nextUpSession != nil { kinds.append(.nextUp) }
         if racePlan != nil { kinds.append(.raceCountdown) }
         if hasCoachTip { kinds.append(.coachTip) }
         if let plan = activePlan, TrainingBreakStore.current(forPlan: plan.id) != nil {
@@ -43,7 +43,7 @@ extension DashboardView {
             coachTip: tip.text,
             offered: availableHomeCards(weather: weather, hasCoachTip: tip.isShown),
             readiness: homeReadiness,
-            nextUp: restDayFoldsInNextUp ? nil : nextUpSession
+            nextUp: nextUpSession
         )
     }
 
