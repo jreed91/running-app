@@ -255,12 +255,19 @@ struct DashboardView: View {
             // A large title like Plan, History and Progress. "Home" rather than "Today":
             // the selected day's section below already says "Today".
             .navigationTitle("Home")
-            // The living header's sky runs up behind the title, so the title is white there.
-            .toolbarColorScheme(customHomeActive ? .dark : nil, for: .navigationBar)
+            // On the customizable Home the living header's greeting is the page's headline
+            // and its sky runs up behind the bar, so the bar shows no title (a black "Home"
+            // sat on the sky). The title stays for VoiceOver and the tab's back button.
+            .navigationBarTitleDisplayMode(customHomeActive ? .inline : .large)
             // Settings left the tab bar for this button: rarely visited, so it sits behind
             // the runner's profile rather than taking one of the everyday tabs.
             .toolbar {
                 if customHomeActive {
+                    ToolbarItem(placement: .principal) {
+                        Color.clear
+                            .frame(width: 1, height: 1)
+                            .accessibilityHidden(true)
+                    }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
                             showsCustomHomeEditor = true

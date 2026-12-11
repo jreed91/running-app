@@ -41,3 +41,61 @@ struct HillCurve {
         )
     }
 }
+
+// MARK: - Runner
+
+/// The header's runner, drawn by hand rather than from an icon: a head, a torso leaning into
+/// the run, and arms and legs that swing through a stride (`phase` in radians). About 18pt
+/// tall, round caps and joins, so it reads as a little ink drawing on the hill.
+struct RunnerFigure {
+    /// Where the feet meet the trail.
+    let feet: CGPoint
+    let phase: Double
+
+    private var hip: CGPoint { CGPoint(x: feet.x, y: feet.y - 8) }
+    private var shoulder: CGPoint { CGPoint(x: feet.x + 2.2, y: feet.y - 14) }
+    private var head: CGPoint { CGPoint(x: feet.x + 3.4, y: feet.y - 17.2) }
+
+    /// A limb from `root`, swinging by `swing` radians around straight down, bent at the
+    /// middle joint by `bend`.
+    private func limb(from root: CGPoint, length: CGFloat, swing: Double, bend: Double) -> [CGPoint] {
+        let upper = CGPoint(x: root.x + length * sin(swing), y: root.y + length * cos(swing))
+        let lower = CGPoint(x: upper.x + length * sin(swing + bend), y: upper.y + length * cos(swing + bend))
+        return [root, upper, lower]
+    }
+
+    func draw(in context: inout GraphicsContext, color: Color) {
+        let swing = sin(phase)
+        var body = Path()
+        // Legs: one forward while the other pushes back; the back knee folds more.
+        for side in [1.0, -1.0] {
+            let stride = swing * side
+            body.addLines(limb(from: hip, length: 4.4, swing: -0.75 * stride, bend: -(0.7 + 0.5 * stride)))
+        }
+        // Torso, leaning forward.
+        body.move(to: hip)
+        body.addLine(to: shoulder)
+        // Arms swing against the legs, elbows bent.
+        for side in [1.0, -1.0] {
+            body.addLines(limb(from: shoulder, length: 3.4, swing: 0.8 * swing * side, bend: 1.4))
+        }
+        context.stroke(
+            body,
+            with: .color(color),
+            style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)
+        )
+        let headRect = CGRect(x: head.x - 2.1, y: head.y - 2.1, width: 4.2, height: 4.2)
+        context.fill(Path(ellipseIn: headRect), with: .color(color))
+    }
+
+    /// Rain: a coral cap with a brim.
+    func drawCap(in context: inout GraphicsContext) {
+        var cap = Path()
+        cap.addEllipse(in: CGRect(x: head.x - 2.3, y: head.y - 2.8, width: 4.6, height: 2.8))
+        cap.addRoundedRect(
+            in: CGRect(x: head.x + 1, y: head.y - 1.4, width: 3.2, height: 1.1),
+            cornerSize: CGSize(width: 0.5, height: 0.5)
+        )
+        context.fill(cap, with: .color(.brand))
+    }
+}
