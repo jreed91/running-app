@@ -51,6 +51,9 @@ struct LivingHeaderView<Ground: View>: View {
         !reduceMotion && !lowPower && isVisible && scenePhase == .active
     }
 
+    /// How tall the ground's fade into the page is.
+    private static let fadeHeight: CGFloat = 56
+
     var body: some View {
         VStack(spacing: 0) {
             text
@@ -62,9 +65,10 @@ struct LivingHeaderView<Ground: View>: View {
                         HomeSky.at(timeline.date, condition: condition).groundIsLight ? .light : .dark
                     )
             }
-            .padding(.horizontal, AppSpacing.xs)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
         }
+        // Full width: the scene runs edge to edge and its content keeps Home's margin.
+        .padding(.horizontal, AppSpacing.lg)
         .background {
             // Thirty frames a second while moving; once a minute when still, so the sky
             // still follows the clock.
@@ -75,8 +79,16 @@ struct LivingHeaderView<Ground: View>: View {
                     .overlay { routeLayer(time: time) }
             }
             .accessibilityHidden(true)
+            // No card edge: the ground fades into the page under it (Jacob, 2026-12-11:
+            // "fall into the rest of the screen so it looks full width").
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Self.fadeHeight)
+                }
+            }
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
         .accessibilityIdentifier("customHome.livingHeader")
         .onScrollVisibilityChange(threshold: 0.05) { isVisible = $0 }
         .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in

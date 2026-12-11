@@ -157,7 +157,8 @@ struct DashboardView: View {
                             WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
                         }
                     }
-                    .padding(.horizontal, AppSpacing.lg)
+                    // The living header runs full width and keeps the margin inside.
+                    .padding(.horizontal, customHomeActive ? 0 : AppSpacing.lg)
                     .padding(.top, AppSpacing.sm)
 
                     // Two columns when the page is wide enough (iPhone Duo open, in

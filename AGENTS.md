@@ -873,6 +873,7 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   removed, never moved; awake ones show in catalog order. Both live inside the living header
   under the week strip with the alert slot (`customHomeFixed`); `layout.ordered` is the
   runner's movable cards below it.
+- **Full-width header**: `LivingHeaderView` runs edge to edge (no corner radius, content padded `lg`), and its scene fades to clear over the bottom 56pt into the page.
 - **Ground follows the sky**: `HomeSky.groundIsLight` (sun up) gives pale hills and the light
   appearance to the week strip and fixed cards; night is dark. Home's chart cards and graphs
   count weeks from Monday (`Calendar.mondayFirst`), like "This week" and the week strip.
