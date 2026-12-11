@@ -83,41 +83,84 @@ public struct HomeSky: Equatable, Sendable {
     /// Stars only on a clear night.
     public var showsStars: Bool { phase == .night && condition == .clear }
 
-    /// The sky at `date`.
+    /// The sky at `date`. `sun` is the day's real sunrise and sunset where the runner runs
+    /// (`SunTimes.on`); without a location, 6:00 and 20:00. Night starts at sunset, when an
+    /// iPhone on automatic appearance turns dark (Jacob, 2026-12-11: "My system went dark
+    /// but it's still day time": a fixed 20:00 sunset kept a December sky blue past 16:40).
     public static func at(
         _ date: Date,
         condition: Condition,
         temperatureCelsius: Double? = nil,
+        sun: SunTimes = .fallback,
         calendar: Calendar = .current
     ) -> HomeSky {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         let minutes = (parts.hour ?? 12) * 60 + (parts.minute ?? 0)
         return HomeSky(
-            phase: phase(minutes: minutes),
+            phase: phase(minutes: minutes, sun: sun),
             condition: condition,
-            arc: arc(minutes: minutes),
+            arc: arc(minutes: minutes, sun: sun),
             temperatureCelsius: temperatureCelsius
         )
     }
 
-    static let sunrise = 6 * 60
-    static let sunset = 20 * 60
+    /// Sunrise and sunset, minutes after local midnight.
+    public struct SunTimes: Equatable, Sendable {
+        public var sunrise: Int
+        public var sunset: Int
 
-    static func phase(minutes: Int) -> Phase {
+        public init(sunrise: Int, sunset: Int) {
+            self.sunrise = sunrise
+            self.sunset = sunset
+        }
+
+        public static let fallback = SunTimes(sunrise: 6 * 60, sunset: 20 * 60)
+
+        /// The day's sunrise and sunset at `latitude`, `longitude` (NOAA's solar equations,
+        /// within a few minutes), in `calendar`'s time zone. Nil where the sun doesn't rise or
+        /// set that day (polar), so the caller keeps the fallback.
+        public static func on(
+            _ date: Date,
+            latitude: Double,
+            longitude: Double,
+            calendar: Calendar = .current
+        ) -> SunTimes? {
+            let day = Double(calendar.ordinality(of: .day, in: .year, for: date) ?? 1)
+            let gamma = 2 * Double.pi / 365 * (day - 1)
+            let equation = 229.18 * (0.000075 + 0.001868 * cos(gamma) - 0.032077 * sin(gamma)
+                - 0.014615 * cos(2 * gamma) - 0.040849 * sin(2 * gamma))
+            let declination = 0.006918 - 0.399912 * cos(gamma) + 0.070257 * sin(gamma)
+                - 0.006758 * cos(2 * gamma) + 0.000907 * sin(2 * gamma)
+                - 0.002697 * cos(3 * gamma) + 0.00148 * sin(3 * gamma)
+            let lat = latitude * .pi / 180
+            let cosine = cos(90.833 * .pi / 180) / (cos(lat) * cos(declination)) - tan(lat) * tan(declination)
+            guard cosine > -1, cosine < 1 else { return nil }
+            let hourAngle = acos(cosine) * 180 / .pi
+            let offset = Double(calendar.timeZone.secondsFromGMT(for: date)) / 60
+            let rise = 720 - 4 * (longitude + hourAngle) - equation + offset
+            let set = 720 - 4 * (longitude - hourAngle) - equation + offset
+            return SunTimes(sunrise: Int(rise.rounded()), sunset: Int(set.rounded()))
+        }
+    }
+
+    /// Dawn and dusk each take 15% of the daylight: about 1¼ hours on a summer day, 1⅓ on a
+    /// December one in Iowa.
+    static func phase(minutes: Int, sun: SunTimes = .fallback) -> Phase {
+        let edge = (sun.sunset - sun.sunrise) * 15 / 100
         switch minutes {
-        case sunrise..<9 * 60: return .dawn
-        case 9 * 60..<17 * 60: return .day
-        case 17 * 60..<sunset: return .dusk
+        case sun.sunrise..<(sun.sunrise + edge): return .dawn
+        case (sun.sunrise + edge)..<(sun.sunset - edge): return .day
+        case (sun.sunset - edge)..<sun.sunset: return .dusk
         default: return .night
         }
     }
 
-    static func arc(minutes: Int) -> Double {
-        if minutes >= sunrise, minutes < sunset {
-            return Double(minutes - sunrise) / Double(sunset - sunrise)
+    static func arc(minutes: Int, sun: SunTimes = .fallback) -> Double {
+        if minutes >= sun.sunrise, minutes < sun.sunset {
+            return Double(minutes - sun.sunrise) / Double(sun.sunset - sun.sunrise)
         }
-        let night = 24 * 60 - (sunset - sunrise)
-        let sinceSunset = (minutes - sunset + 24 * 60) % (24 * 60)
+        let night = 24 * 60 - (sun.sunset - sun.sunrise)
+        let sinceSunset = (minutes - sun.sunset + 24 * 60) % (24 * 60)
         return Double(sinceSunset) / Double(night)
     }
 }

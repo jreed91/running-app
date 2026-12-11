@@ -82,6 +82,7 @@ extension DashboardView {
             isWaiting: isWaiting,
             condition: weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear,
             temperatureCelsius: weather?.temperatureCelsius,
+            sunLocation: homeFactsModel.runLocation,
             scenery: homeSceneryChoice.scenery(at: homeFactsModel.runLocation),
             day: RunnerMoment.Day(workout: today?.workoutType, done: customHomeTodayDone(today, now: now)),
             indoor: today?.workoutLocation == .indoor,

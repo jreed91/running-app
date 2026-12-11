@@ -32,6 +32,8 @@ struct LivingHeaderView<Ground: View>: View {
     let condition: HomeSky.Condition
     /// The Weather card's temperature, nil before it lands: dresses the runner.
     var temperatureCelsius: Double?
+    /// Where the runner runs, for the day's real sunrise and sunset (`HomeSky.SunTimes`).
+    var sunLocation: Coordinate?
     /// The land behind the runner (`HomeScenery`).
     var scenery: HomeScenery = .hills
     /// Today's kind of day, for the runner's moments.
@@ -97,7 +99,10 @@ struct LivingHeaderView<Ground: View>: View {
                 let sky = HomeSky.at(
                     date,
                     condition: force?.forcedCondition ?? condition,
-                    temperatureCelsius: force?.temperature ?? temperatureCelsius
+                    temperatureCelsius: force?.temperature ?? temperatureCelsius,
+                    sun: sunLocation.flatMap {
+                        HomeSky.SunTimes.on(date, latitude: $0.latitude, longitude: $0.longitude)
+                    } ?? .fallback
                 )
                 LivingHeaderScene(
                     sky: sky,

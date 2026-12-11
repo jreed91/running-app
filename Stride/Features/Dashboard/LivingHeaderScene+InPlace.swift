@@ -5,8 +5,8 @@ import StrideCore
 
 extension LivingHeaderScene {
     /// A crossing spent on the hill (Jacob: "Run across the screen should not be required"):
-    /// the runner sits, breathing, with a sip now and then, or stands and stretches, a third of
-    /// the way across. A rest day sits all day (Jacob: "Can they not run at all and just sit
+    /// the runner sits, breathing, with a sip now and then, or stands and stretches, near the
+    /// middle. A rest day sits all day (Jacob: "Can they not run at all and just sit
     /// with a subtle animation?"); otherwise the spell fades in and out at its ends.
     func drawInPlace(
         _ moment: RunnerMoment,
@@ -16,7 +16,8 @@ extension LivingHeaderScene {
         in context: inout GraphicsContext
     ) {
         let still = RunnerStill(moment: moment, clock: time)
-        let spot = hill.width * 0.3
+        // Clear of every scenery's props: past the far flag, before the bush (prairie barn: 0.3).
+        let spot = hill.width * 0.46
         let figure = RunnerFigure(
             ground: CGPoint(x: spot, y: hill.y(atX: spot) + 3),
             stride: 0.25,

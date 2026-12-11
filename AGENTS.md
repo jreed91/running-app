@@ -894,6 +894,10 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   only sits (breathing, an occasional sip), never runs. TestFlight "Header debug" (ladybug on Home, or
   Edit Home; `LivingHeaderDebug`, key `debugLivingHeader`) is a short see-through sheet of chip rows
   with Home live behind it; it forces time, weather, temperature, scenery, day, indoors, moment, loop.
+- **Sky follows the real sun** (`HomeSky.SunTimes.on`, NOAA equations, from `HomeFactsModel.runLocation`):
+  dawn and dusk are 15% of daylight each and night starts at sunset, when an iPhone on automatic
+  appearance turns dark. Without a location: 6:00/20:00. In-place moments stand at 0.46 of the
+  width, clear of every scenery's props.
 - **Strength days**: `RunnerMoment.strength` (in place, `RunnerStill.squat/lunge/raise`): no running;
   squats, lunges and calf raises on a coral mat on the near hill in a 24 s loop (`drawMat`).
   Strength stays outdoors even when its location is Indoor.
