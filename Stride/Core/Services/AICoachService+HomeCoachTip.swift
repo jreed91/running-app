@@ -11,7 +11,7 @@ extension AICoachService {
     /// Apple Intelligence, following the runner's AI Coach choice: Private Cloud Compute
     /// unless they chose on-device, and on-device once the daily allowance is used up.
     func writeHomeCoachTip(
-        facts: HomeLayoutFacts,
+        facts: HomeFacts,
         findings: [SmartCoachCard],
         unit: UnitPreference,
         provider: AIProvider

@@ -3,10 +3,9 @@ import Foundation
 // Customizable Home (experiment, TestFlight and Debug builds).
 //
 // The runner arranges Home's cards: picks which ones show, in what order, from the same
-// catalog the AI-arranged Home places (`HomeCardKind`), or starts from a preset. Today's
-// session, its Start button and the alert slot stay pinned above, as on the AI Home. A
-// card the runner placed that has nothing to show right now (no race, no streak) is
-// skipped, not drawn empty.
+// catalog (`HomeCardKind`), or starts from a preset. Today's session, its Start button
+// and the alert slot stay pinned above. A card the runner placed that has nothing to
+// show right now (no race, no streak) is skipped, not drawn empty.
 //
 // Interaction ideas came from how CARROT Weather lets people arrange its sections (named
 // preset layouts, previews before applying, add/remove/reorder); the look is Route Loop's.
@@ -15,27 +14,30 @@ import Foundation
 
 // MARK: - Which Home
 
-/// Which Home a test build shows. The two experiments are exclusive: choosing one turns
-/// the other off, so a tester always knows which Home they are looking at.
+/// Which Home a test build shows: the classic one or the one the runner arranges.
 public enum HomeExperiment: String, CaseIterable, Sendable {
     /// The Home everyone on the App Store sees.
     case classic
-    /// A model arranges the cards each day (`HomeLayout`). Needs the AI Coach on.
-    case aiArranged
     /// The runner arranges the cards (`CustomHomeLayout`).
     case customizable
 
-    /// The experiment switched on in `defaults`. Custom wins if an older build left both on.
     public static func current(in defaults: UserDefaults = .standard) -> HomeExperiment {
-        if defaults.bool(forKey: CustomHomeStore.enabledKey) { return .customizable }
-        if defaults.bool(forKey: HomeLayoutStore.enabledKey) { return .aiArranged }
-        return .classic
+        defaults.bool(forKey: CustomHomeStore.enabledKey) ? .customizable : .classic
     }
 
-    /// Switches to `experiment`, turning the other off.
     public static func select(_ experiment: HomeExperiment, in defaults: UserDefaults = .standard) {
-        defaults.set(experiment == .aiArranged, forKey: HomeLayoutStore.enabledKey)
         defaults.set(experiment == .customizable, forKey: CustomHomeStore.enabledKey)
+    }
+
+    /// The AI-arranged Home experiment's switch, cached layout and last attempt, left in
+    /// testers' defaults when it was removed (2026-12-11).
+    static let retiredAIHomeKeys = ["aiHomeLayoutEnabled", "aiHomeLayout", "aiHomeLayoutAttempt"]
+
+    /// Clears what the removed AI-arranged Home left behind. Cheap; safe to call each launch.
+    public static func removeRetiredAIHome(from defaults: UserDefaults = .standard) {
+        for key in retiredAIHomeKeys where defaults.object(forKey: key) != nil {
+            defaults.removeObject(forKey: key)
+        }
     }
 }
 
@@ -44,11 +46,10 @@ public enum HomeExperiment: String, CaseIterable, Sendable {
 /// The cards the runner put on Home, in their order.
 public struct CustomHomeLayout: Equatable, Sendable, Codable {
 
-    /// Every card the runner can place. The note is the AI Home's own (a model writes it),
-    /// so it isn't offered here.
-    public static let catalog: [HomeCardKind] = HomeCardKind.allCases.filter { $0 != .note }
+    /// Every card the runner can place.
+    public static let catalog: [HomeCardKind] = HomeCardKind.allCases
 
-    /// The cards on Home, top to bottom. Never holds the note or a card twice.
+    /// The cards on Home, top to bottom. Never holds a card twice.
     public private(set) var cards: [HomeCardKind]
 
     public init(cards: [HomeCardKind]) {
@@ -201,7 +202,7 @@ extension CustomHomeLayout {
 // MARK: - Store
 
 /// The runner's layout and the Settings switch, in this device's `UserDefaults`. Device-local
-/// like the AI Home's cache: an experiment, not something to sync through CloudKit.
+/// because it is an experiment, not something to sync through CloudKit.
 public enum CustomHomeStore {
     /// The Settings switch (TestFlight and Debug builds only). Read through `HomeExperiment`.
     public static let enabledKey = "customHomeLayoutEnabled"

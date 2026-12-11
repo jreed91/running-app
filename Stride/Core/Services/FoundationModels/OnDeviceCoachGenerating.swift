@@ -129,14 +129,6 @@ protocol OnDeviceCoachGenerating: Sendable {
         useServerModel: Bool
     ) async throws -> RaceBriefingDraft
 
-    /// Picks, orders and headlines Home's cards and writes its note, unchecked.
-    /// `HomeLayout.validated(_:facts:unit:modelName:calendar:)` decides what is shown.
-    func generateHomeLayout(
-        instructions: String,
-        prompt: String,
-        useServerModel: Bool
-    ) async throws -> HomeLayoutDraft
-
     /// Writes Home's coach tip from the facts and findings in `prompt`, unchecked.
     /// `HomeCoachTip.validated(_:facts:findings:unit:modelName:calendar:)` decides
     /// whether it is safe to show.
@@ -213,15 +205,6 @@ extension OnDeviceCoachGenerating {
         prompt: String,
         useServerModel: Bool
     ) async throws -> HomeCoachTipDraft {
-        throw OnDeviceCoachError.unavailable
-    }
-
-    /// Backends that do not arrange Home leave it on its cached or classic layout.
-    func generateHomeLayout(
-        instructions: String,
-        prompt: String,
-        useServerModel: Bool
-    ) async throws -> HomeLayoutDraft {
         throw OnDeviceCoachError.unavailable
     }
 

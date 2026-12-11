@@ -16,9 +16,9 @@ struct CustomHomeLayoutTests {
     // MARK: Layout
 
     @Test func initDropsTheNoteAndDuplicates() {
-        let layout = CustomHomeLayout(cards: [.note, .weekSummary, .streak, .weekSummary])
+        let layout = CustomHomeLayout(cards: [.weekSummary, .streak, .weekSummary])
         #expect(layout.cards == [.weekSummary, .streak])
-        #expect(!CustomHomeLayout.catalog.contains(.note))
+        #expect(CustomHomeLayout.catalog == HomeCardKind.allCases)
     }
 
     @Test func hiddenIsTheRestOfTheCatalogInCatalogOrder() {
@@ -41,8 +41,6 @@ struct CustomHomeLayoutTests {
         #expect(layout.cards == [.weekSummary, .streak, .coachTip])
         layout.add(.month, at: 99)
         #expect(layout.cards.last == .month)
-        layout.add(.note)
-        #expect(!layout.cards.contains(.note))
     }
 
     @Test func removeTakesTheCardOff() {
@@ -149,17 +147,25 @@ struct CustomHomeLayoutTests {
 
     // MARK: Experiment switch
 
-    @Test func experimentsAreExclusive() {
+    @Test func experimentSwitchesBetweenClassicAndCustomizable() {
         let defaults = freshDefaults()
         #expect(HomeExperiment.current(in: defaults) == .classic)
-        HomeExperiment.select(.aiArranged, in: defaults)
-        #expect(HomeExperiment.current(in: defaults) == .aiArranged)
-        #expect(!defaults.bool(forKey: CustomHomeStore.enabledKey))
         HomeExperiment.select(.customizable, in: defaults)
         #expect(HomeExperiment.current(in: defaults) == .customizable)
-        #expect(!defaults.bool(forKey: HomeLayoutStore.enabledKey))
         HomeExperiment.select(.classic, in: defaults)
         #expect(HomeExperiment.current(in: defaults) == .classic)
+    }
+
+    /// The removed AI-arranged Home's keys are cleared; nothing else is touched.
+    @Test func retiredAIHomeKeysAreRemoved() {
+        let defaults = freshDefaults()
+        defaults.set(true, forKey: "aiHomeLayoutEnabled")
+        defaults.set(Data([1]), forKey: "aiHomeLayout")
+        defaults.set(true, forKey: CustomHomeStore.enabledKey)
+        HomeExperiment.removeRetiredAIHome(from: defaults)
+        #expect(defaults.object(forKey: "aiHomeLayoutEnabled") == nil)
+        #expect(defaults.object(forKey: "aiHomeLayout") == nil)
+        #expect(defaults.bool(forKey: CustomHomeStore.enabledKey))
     }
 
     // MARK: Greeting
@@ -177,7 +183,7 @@ struct CustomHomeLayoutTests {
     }
 
     @Test func greetingPicksTheMostImportantThing() {
-        let streak = HomeLayoutFacts.Streak(days: 5, ranToday: true)
+        let streak = HomeFacts.Streak(days: 5, ranToday: true)
         // Race day beats everything.
         let raceDay = HomeGreeting.make(
             now: at(hour: 7), today: .race, todayDone: false, streak: streak, race: ("City 10K", 0)

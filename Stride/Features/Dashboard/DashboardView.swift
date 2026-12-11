@@ -95,11 +95,9 @@ struct DashboardView: View {
     /// The coach tip the AI Coach wrote for today, cached on this device. See `HomeCoachTip`.
     @State private var homeCoachTipModel = HomeCoachTipModel()
 
-    /// The AI-arranged Home (experiment, TestFlight and Debug): its cached layout and
-    /// refresh, the Settings switch, and the debug sheet. See `HomeLayout`.
-    @State var homeLayoutModel = HomeLayoutModel()
-    @AppStorage(HomeLayoutStore.enabledKey) var aiHomeEnabled = false
-    @State private var showsAIHomeDebug = false
+    /// What Home knows about the runner: the weather card's conditions and the facts the
+    /// coach tip and the extra cards read. See `HomeFactsModel`.
+    @State var homeFactsModel = HomeFactsModel()
 
     /// The customizable Home (experiment, TestFlight and Debug): the runner's own layout,
     /// the Settings switch and the editor. See `CustomHomeLayout`.
@@ -134,10 +132,9 @@ struct DashboardView: View {
     }
 
     var body: some View {
-        // Worked out once per redraw: the AI Home's facts take the runs, the plan, the
-        // race, the coach tip's own facts and a fetch count, and asking for them once per
-        // use made scrolling Home choppy (2026-12-10).
-        let aiHome = aiHomeSnapshot()
+        // Worked out once per redraw: the tip reads the runs, the plan, the race and a
+        // fetch count, and asking for it once per use made scrolling Home choppy (2026-12-10).
+        let tip = shownCoachTip()
         NavigationStack {
             ScrollView {
                 // The week strip scrolls with the page, so the large title collapses
@@ -172,27 +169,7 @@ struct DashboardView: View {
                         }
                         if customHomeActive {
                             // Customizable Home: the alert slot, then the runner's cards.
-                            customHomeLeading(tip: aiHome.tip)
-                        } else if aiHome.showsSkeleton {
-                            // A request for today's layout is running and there is no
-                            // current one to show: placeholders rather than yesterday's
-                            // cards or the classic Home flashing in and out.
-                            alertSlot
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
-                            AIHomeSkeleton()
-                        } else if let aiCards = aiHome.cards {
-                            // AI Home: the alert slot stays pinned under today (a heat
-                            // advisory can't wait for a model's ranking); the model's
-                            // cards follow in its order.
-                            alertSlot
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
-                            ForEach(Array(aiCards.enumerated()), id: \.element.kind) { index, card in
-                                AIHomeSlot(headline: card.headline) { aiHomeCard(card.kind, tip: aiHome.tip.content) }
-                                    .strideEntrance(
-                                        dashboardAppeared,
-                                        delay: AppAnimation.stagger * Double(min(index + 2, 6))
-                                    )
-                            }
+                            customHomeLeading(tip: tip)
                         } else {
                             // December: the year in running, featured right under the day's
                             // own action rather than below the fold (`YearRecapSeason`).
@@ -228,23 +205,6 @@ struct DashboardView: View {
                     } trailing: {
                         if customHomeActive {
                             customHomeTrailing
-                        } else if aiHome.cards != nil || aiHome.showsSkeleton {
-                            if scheduledStartIsShowing {
-                                runButtons
-                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
-                            }
-                            if let layout = homeLayoutModel.layout {
-                                AIHomeFooter(layout: layout, isRefreshing: homeLayoutModel.isRefreshing) {
-                                    showsAIHomeDebug = true
-                                }
-                            } else {
-                                AIHomeStatusFooter(
-                                    isRefreshing: homeLayoutModel.isRefreshing,
-                                    problems: homeLayoutModel.problems
-                                ) {
-                                    showsAIHomeDebug = true
-                                }
-                            }
                         } else {
                             weekSummaryRow
                                 .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 5)
@@ -255,8 +215,8 @@ struct DashboardView: View {
                                 }
                                 .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 5)
                             }
-                            if aiHome.tip.isShown {
-                                coachTipSection(aiHome.tip.content)
+                            if tip.isShown {
+                                coachTipSection(tip.content)
                                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
                             }
                             // Under the day's own Start button they step down to secondary
@@ -264,15 +224,6 @@ struct DashboardView: View {
                             if scheduledStartIsShowing {
                                 runButtons
                                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
-                            }
-                            // AI Home on, no layout yet: say so rather than look switched off.
-                            if aiHomeActive {
-                                AIHomeStatusFooter(
-                                    isRefreshing: homeLayoutModel.isRefreshing,
-                                    problems: homeLayoutModel.problems
-                                ) {
-                                    showsAIHomeDebug = true
-                                }
                             }
                         }
                     }
@@ -283,7 +234,7 @@ struct DashboardView: View {
             }
             .task { dashboardAppeared = true }
             // Pull to refresh: picks up a run that just synced, then asks the AI Coach for
-            // a fresh tip (and the AI Home for a fresh layout) whatever the cache says.
+            // a fresh tip whatever the cache says.
             .refreshable {
                 await pullToRefresh()
             }
@@ -364,15 +315,6 @@ struct DashboardView: View {
                 guard !Task.isCancelled else { return }
                 await refreshAICoachTip(force: false)
             }
-            // Keyed on the runner's situation and the day, so a new run, a plan edit or
-            // a new morning asks again; the cached layout shows meanwhile.
-            .task(id: aiHome.refreshKey) {
-                // Settle first: the coach tip and the weather land a moment after Home
-                // does, and each would otherwise start a request of its own.
-                try? await Task.sleep(for: .seconds(2))
-                guard !Task.isCancelled else { return }
-                await refreshAIHome(force: false)
-            }
             .sheet(isPresented: $showsCustomHomeEditor) {
                 customHomeEditor()
             }
@@ -380,12 +322,9 @@ struct DashboardView: View {
             .task(id: "\(customHomeActive)|\(customHomeModel.layout.cards.contains(.weather))|\(scenePhase)") {
                 await loadCustomHomeWeather()
             }
-            .sheet(isPresented: $showsAIHomeDebug) {
-                AIHomeDebugSheet(model: homeLayoutModel) {
-                    Task { await refreshAIHome(force: true) }
-                }
-                .strideSheet()
-            }
+            // The AI-arranged Home experiment was retired (2026-12-11): clears what it
+            // left in this device's defaults.
+            .task { HomeExperiment.removeRetiredAIHome() }
             .task {
                 // An advisory written last night should be on screen before the forecast
                 // refresh at the scene root has had a chance to run.
@@ -1085,14 +1024,14 @@ struct DashboardView: View {
         appSettings.aiInsightsEnabled && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
     }
 
-    /// What the AI Coach reads: the same facts as the AI Home's (two weeks of runs with
+    /// What the AI Coach reads: Home's facts (two weeks of runs with
     /// the coach page's heart-rate read, this week's plan, the race, the break).
-    private var aiCoachTipFacts: HomeLayoutFacts {
-        HomeLayoutModel.facts(
+    private var aiCoachTipFacts: HomeFacts {
+        HomeFactsModel.facts(
             runs: recentWorkouts,
             plan: activePlan,
             profile: profiles.first,
-            weather: homeLayoutModel.weather,
+            weather: homeFactsModel.weather,
             coachTip: nil,
             offered: [],
             readiness: homeReadiness
@@ -1175,19 +1114,18 @@ struct DashboardView: View {
     }
 
     /// Home's pull to refresh: Health's recent workouts (a Watch run that hasn't landed
-    /// yet), last night's recovery readings, then a new AI tip and AI Home layout.
+    /// yet), last night's recovery readings, then a new AI tip.
     private func pullToRefresh() async {
         guard !UITestingSupport.isEnabled else { return }
         let repo = container.healthKitRepository
         if repo.isAvailable, (try? await repo.requestAuthorization()) != nil {
-            await container.workoutSyncService.syncNow(lookbackDays: HomeLayout.recentRunDays, source: "home")
+            await container.workoutSyncService.syncNow(lookbackDays: HomeFactsPrompt.recentRunDays, source: "home")
         }
         recoveryReadings = await repo.fetchRecoveryReadings(
             endingAt: Date(),
             baselineDays: RecoveryReadiness.baselineDays
         )
         await refreshAICoachTip(force: true)
-        await refreshAIHome(force: true)
     }
 
     /// Asks Apple's model (the runner's AI Coach choice, Private Cloud Compute by

@@ -70,7 +70,7 @@ final class AppSettings {
     }
 
     /// Debug builds, the Simulator and TestFlight: where experiments such as the
-    /// AI-arranged Home are offered before they reach the App Store.
+    /// customizable Home are offered before they reach the App Store.
     static var isTestBuild: Bool {
         #if DEBUG
         true

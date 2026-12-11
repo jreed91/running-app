@@ -207,28 +207,6 @@ struct GeneratedRaceBriefing: Sendable {
 
 @available(iOS 26.0, *)
 @Generable
-struct GeneratedHomeCard: Sendable {
-    @Guide(description: "A card id from the catalog, exactly as written there")
-    let id: String
-    @Guide(description: "A short headline said to the runner on why this card matters today, at most 5 words. No numbers unless copied exactly from the facts")
-    let headline: String
-}
-
-@available(iOS 26.0, *)
-@Generable
-struct GeneratedHomeLayout: Sendable {
-    @Guide(description: "One or two sentences, for the app's developer, on why this choice and order suit the runner today")
-    let reasoning: String
-    @Guide(description: "The cards to show below today's session, most useful first, each id at most once, including \"note\" where your note should go")
-    let cards: [GeneratedHomeCard]
-    @Guide(description: "A short title for your note, at most 6 words")
-    let noteTitle: String
-    @Guide(description: "Your note: one to three short sentences addressed to \"you\". Copy any number exactly as written in the facts, and add no other numbers")
-    let noteBody: String
-}
-
-@available(iOS 26.0, *)
-@Generable
 struct GeneratedHomeCoachTip: Sendable {
     @Guide(description: "The id of the noticed thing this tip is about, copied exactly, or \"own\" for a tip of your own")
     let topic: String
@@ -340,18 +318,6 @@ extension GeneratedCoachTips {
 extension GeneratedWeekReview {
     func toDraft() -> WeekReviewDraft {
         WeekReviewDraft(headline: headline, summary: summary, nextFocus: nextFocus)
-    }
-}
-
-@available(iOS 26.0, *)
-extension GeneratedHomeLayout {
-    func toDraft() -> HomeLayoutDraft {
-        HomeLayoutDraft(
-            reasoning: reasoning,
-            cards: cards.map { HomeLayoutDraft.Card(id: $0.id, headline: $0.headline) },
-            noteTitle: noteTitle,
-            noteBody: noteBody
-        )
     }
 }
 

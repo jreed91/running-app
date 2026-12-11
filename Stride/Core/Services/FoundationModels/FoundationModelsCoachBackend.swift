@@ -311,24 +311,6 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
         return generated.toDraft()
     }
 
-    func generateHomeLayout(
-        instructions: String,
-        prompt: String,
-        useServerModel: Bool
-    ) async throws -> HomeLayoutDraft {
-        let generated = try await generate(
-            instructions: instructions,
-            prompt: prompt,
-            generating: GeneratedHomeLayout.self,
-            useServerModel: useServerModel,
-            // Weighing two weeks of runs, the plan and the weather to choose and order
-            // cards is a judgement like the week review's; Home shows the cached or
-            // classic layout while this runs.
-            reasoning: .moderate
-        )
-        return generated.toDraft()
-    }
-
     func generateHomeCoachTip(
         instructions: String,
         prompt: String,
