@@ -4,8 +4,8 @@ import SwiftUI
 
 /// The painted sky: gradient, sun or moon, stars, weather and hills, in one `Canvas` so
 /// the moving parts are one layer. `time` is 0 when the scene is still. The bottom
-/// `ground` points are the near hill's dark band, where the week strip sits; weather and
-/// stars stay above it.
+/// `ground` points are the page's own background, where the week strip and the fixed cards
+/// sit; weather and stars stay above it.
 struct LivingHeaderScene: View {
     let sky: HomeSky
     let time: TimeInterval
@@ -13,6 +13,7 @@ struct LivingHeaderScene: View {
 
     var body: some View {
         Canvas { context, size in
+            let runner = context.resolveSymbol(id: Self.runnerSymbol)
             let palette = LivingHeaderPalette(phase: sky.phase)
             let rect = CGRect(origin: .zero, size: size)
             context.fill(
@@ -28,7 +29,8 @@ struct LivingHeaderScene: View {
             if sky.showsStars { drawStars(in: &context, size: skySize) }
             drawSunOrMoon(in: &context, size: skySize, palette: palette)
             switch sky.condition {
-            case .clear: break
+            case .clear:
+                if sky.showsSun { drawWisps(in: &context, size: skySize, palette: palette) }
             case .cloudy: drawClouds(in: &context, size: skySize, palette: palette, count: 3)
             case .fog: drawFog(in: &context, size: skySize)
             case .rain:
@@ -38,9 +40,14 @@ struct LivingHeaderScene: View {
                 drawClouds(in: &context, size: skySize, palette: palette, count: 2)
                 drawSnow(in: &context, size: skySize)
             }
-            drawHills(in: &context, size: size, skyHeight: skySize.height, palette: palette)
+            drawHills(in: &context, size: size, skyHeight: skySize.height, palette: palette, runner: runner)
+        } symbols: {
+            StrideIcon(name: .run, size: 13, color: .white, strokeWeight: 2.2)
+                .tag(Self.runnerSymbol)
         }
     }
+
+    private static let runnerSymbol = 0
 
     /// Where the sun or the moon is: a small arc in the trailing column, above today's
     /// loop, so it never crosses the greeting on the leading side (2026-12-11: the moon
@@ -55,14 +62,16 @@ struct LivingHeaderScene: View {
     private func drawSunOrMoon(in context: inout GraphicsContext, size: CGSize, palette: LivingHeaderPalette) {
         let center = bodyPoint(size: size)
         if sky.showsSun {
-            let glow = CGRect(x: center.x - 36, y: center.y - 36, width: 72, height: 72)
+            // The glow breathes slowly, about every twelve seconds.
+            let reach = 36 * (1 + 0.1 * sin(time * 0.5))
+            let glow = CGRect(x: center.x - reach, y: center.y - reach, width: reach * 2, height: reach * 2)
             context.fill(
                 Path(ellipseIn: glow),
                 with: .radialGradient(
-                    Gradient(colors: [palette.sun.opacity(0.45), palette.sun.opacity(0)]),
+                    Gradient(colors: [palette.sun.opacity(0.4 + 0.08 * sin(time * 0.5)), palette.sun.opacity(0)]),
                     center: center,
                     startRadius: 8,
-                    endRadius: 36
+                    endRadius: reach
                 )
             )
             let disc = CGRect(x: center.x - 13, y: center.y - 13, width: 26, height: 26)
@@ -124,6 +133,22 @@ struct LivingHeaderScene: View {
         }
     }
 
+    /// A clear sky still moves: two thin, faint streaks of high cloud drift across slowly.
+    private func drawWisps(in context: inout GraphicsContext, size: CGSize, palette: LivingHeaderPalette) {
+        let span = size.width + 200
+        for index in 0..<2 {
+            let seed = Double(index)
+            let start = Self.fraction(seed * 7.3 + 1) * span
+            let posX = (start + time * (2.5 + seed)).truncatingRemainder(dividingBy: span) - 100
+            let posY = size.height * (0.5 + 0.18 * seed)
+            let wisp = CGRect(x: posX, y: posY, width: 90 - 20 * seed, height: 5)
+            context.fill(
+                Path(roundedRect: wisp, cornerSize: CGSize(width: 2.5, height: 2.5)),
+                with: .color(palette.cloud.opacity(0.45))
+            )
+        }
+    }
+
     private func drawRain(in context: inout GraphicsContext, size: CGSize) {
         var streaks = Path()
         for index in 0..<42 {
@@ -163,45 +188,131 @@ struct LivingHeaderScene: View {
         }
     }
 
-    /// Two hills: dark tones of the sky at night, pale ones while the sun is up. The near
-    /// one is the ground band under the week strip and the header's fixed cards.
+    /// Two hills in tones of the sky (dark at night, pale while the sun is up), then the
+    /// page itself rising over them in a gentle curve: the ground under the week strip and
+    /// the fixed cards is Home's own background, so the scene falls into the rest of the
+    /// screen (Jacob, 2026-12-11).
     private func drawHills(
         in context: inout GraphicsContext,
         size: CGSize,
         skyHeight: CGFloat,
-        palette: LivingHeaderPalette
+        palette: LivingHeaderPalette,
+        runner: GraphicsContext.ResolvedSymbol?
     ) {
         let width = size.width
         let bottom = size.height
-        var far = Path()
-        far.move(to: CGPoint(x: 0, y: skyHeight - 18))
-        far.addCurve(
-            to: CGPoint(x: width, y: skyHeight - 26),
-            control1: CGPoint(x: width * 0.3, y: skyHeight - 44),
-            control2: CGPoint(x: width * 0.6, y: skyHeight - 4)
+        let far = HillCurve(width: width, base: skyHeight, rise: 8, dip: 26, lift: 34)
+        context.fill(far.path(bottom: bottom), with: .color(palette.farHill))
+        drawTrail(in: &context, along: far, runner: runner)
+        let near = HillCurve(width: width, base: skyHeight, rise: -6, dip: -18, lift: 16)
+        context.fill(near.path(bottom: bottom), with: .color(palette.nearHill))
+        // The page: rises from the left, settles flat by the week strip.
+        var page = Path()
+        page.move(to: CGPoint(x: 0, y: skyHeight + 2))
+        page.addCurve(
+            to: CGPoint(x: width, y: skyHeight - 4),
+            control1: CGPoint(x: width * 0.4, y: skyHeight - 16),
+            control2: CGPoint(x: width * 0.7, y: skyHeight + 6)
         )
-        far.addLine(to: CGPoint(x: width, y: bottom))
-        far.addLine(to: CGPoint(x: 0, y: bottom))
-        far.closeSubpath()
-        context.fill(far, with: .color(palette.farHill))
+        page.addLine(to: CGPoint(x: width, y: bottom))
+        page.addLine(to: CGPoint(x: 0, y: bottom))
+        page.closeSubpath()
+        context.fill(page, with: .color(.surfacePrimary))
+    }
 
-        var near = Path()
-        near.move(to: CGPoint(x: 0, y: skyHeight))
-        near.addCurve(
-            to: CGPoint(x: width, y: skyHeight - 6),
-            control1: CGPoint(x: width * 0.35, y: skyHeight + 6),
-            control2: CGPoint(x: width * 0.7, y: skyHeight - 14)
+    /// The running theme: a dashed trail along the far hill's crest, and now and then a
+    /// small runner jogging it left to right (about 25 seconds across, then a pause off
+    /// screen), bobbing in stride. At night the runner wears a headlamp. Still under Reduce
+    /// Motion and Low Power, where `time` is 0 and the runner waits at the trail's start.
+    private func drawTrail(
+        in context: inout GraphicsContext,
+        along hill: HillCurve,
+        runner: GraphicsContext.ResolvedSymbol?
+    ) {
+        var trail = Path()
+        trail.move(to: hill.point(at: 0, raise: 3))
+        for step in 1...24 {
+            trail.addLine(to: hill.point(at: Double(step) / 24, raise: 3))
+        }
+        context.stroke(
+            trail,
+            with: .color(.white.opacity(sky.showsSun ? 0.55 : 0.25)),
+            style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [3, 5])
         )
-        near.addLine(to: CGPoint(x: width, y: bottom))
-        near.addLine(to: CGPoint(x: 0, y: bottom))
-        near.closeSubpath()
-        context.fill(near, with: .color(palette.nearHill))
+        guard let runner else { return }
+        let lap = 40.0
+        let progress = time == 0 ? 0.08 : (time.truncatingRemainder(dividingBy: lap)) / 25
+        guard progress <= 1.04 else { return }
+        let bob = abs(sin(time * 7)) * 1.6
+        var feet = hill.point(at: progress, raise: 3)
+        feet.y -= 8 + bob
+        if !sky.showsSun {
+            // The headlamp: a soft cone ahead of the runner.
+            let lamp = CGRect(x: feet.x + 2, y: feet.y - 10, width: 26, height: 14)
+            context.fill(
+                Path(ellipseIn: lamp),
+                with: .radialGradient(
+                    Gradient(colors: [.white.opacity(0.35), .white.opacity(0)]),
+                    center: CGPoint(x: feet.x + 4, y: feet.y - 3),
+                    startRadius: 0,
+                    endRadius: 18
+                )
+            )
+        }
+        context.draw(runner, at: feet)
+    }
+
+    /// The top of the sky's gradient, to fill above the scene up behind the title bar.
+    static func skyTop(_ sky: HomeSky) -> Color {
+        LivingHeaderPalette(phase: sky.phase).sky[0]
     }
 
     /// A steady pseudo-random 0..<1 for a seed, so stars and drops keep their places.
     private static func fraction(_ seed: Double) -> Double {
         let value = sin(seed) * 43_758.5453
         return value - value.rounded(.down)
+    }
+}
+
+// MARK: - Hills
+
+/// One hill's crest: a cubic curve across the scene, `lift` points above the ground line.
+private struct HillCurve {
+    let width: CGFloat
+    let base: CGFloat
+    let rise: CGFloat
+    let dip: CGFloat
+    let lift: CGFloat
+
+    private var start: CGPoint { CGPoint(x: 0, y: base - lift) }
+    private var end: CGPoint { CGPoint(x: width, y: base - lift - rise) }
+    private var control1: CGPoint { CGPoint(x: width * 0.3, y: base - lift - dip) }
+    private var control2: CGPoint { CGPoint(x: width * 0.65, y: base - lift + dip * 0.6) }
+
+    func path(bottom: CGFloat) -> Path {
+        var path = Path()
+        path.move(to: start)
+        path.addCurve(to: end, control1: control1, control2: control2)
+        path.addLine(to: CGPoint(x: width, y: bottom))
+        path.addLine(to: CGPoint(x: 0, y: bottom))
+        path.closeSubpath()
+        return path
+    }
+
+    /// The crest at `progress` (0 to 1 along the curve), `raise` points above it.
+    func point(at progress: Double, raise: CGFloat = 0) -> CGPoint {
+        let along = min(max(progress, 0), 1)
+        let rest = 1 - along
+        let weights = (
+            rest * rest * rest,
+            3 * rest * rest * along,
+            3 * rest * along * along,
+            along * along * along
+        )
+        return CGPoint(
+            x: weights.0 * start.x + weights.1 * control1.x + weights.2 * control2.x + weights.3 * end.x,
+            y: weights.0 * start.y + weights.1 * control1.y + weights.2 * control2.y + weights.3 * end.y - raise
+        )
     }
 }
 
@@ -236,11 +347,10 @@ private struct LivingHeaderPalette {
             farHill = base.mix(with: .black, by: 0.35)
             nearHill = base.mix(with: .black, by: 0.6)
         } else {
-            // Daylight: pale hills, the near one nearly paper, so the light cards on it
-            // read as one scene (`HomeSky.groundIsLight`).
+            // Daylight: pale hills in the horizon's colour, the nearer one paler.
             let horizon = sky[2]
-            farHill = horizon.mix(with: .white, by: 0.45)
-            nearHill = horizon.mix(with: .white, by: 0.86)
+            farHill = horizon.mix(with: .white, by: 0.3)
+            nearHill = horizon.mix(with: .white, by: 0.6)
         }
     }
 

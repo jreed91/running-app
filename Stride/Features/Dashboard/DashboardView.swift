@@ -157,7 +157,8 @@ struct DashboardView: View {
                             WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
                         }
                     }
-                    .padding(.horizontal, AppSpacing.lg)
+                    // The living header runs full width and keeps the margin inside.
+                    .padding(.horizontal, customHomeActive ? 0 : AppSpacing.lg)
                     .padding(.top, AppSpacing.sm)
 
                     // Two columns when the page is wide enough (iPhone Duo open, in
@@ -254,6 +255,8 @@ struct DashboardView: View {
             // A large title like Plan, History and Progress. "Home" rather than "Today":
             // the selected day's section below already says "Today".
             .navigationTitle("Home")
+            // The living header's sky runs up behind the title, so the title is white there.
+            .toolbarColorScheme(customHomeActive ? .dark : nil, for: .navigationBar)
             // Settings left the tab bar for this button: rarely visited, so it sits behind
             // the runner's profile rather than taking one of the everyday tabs.
             .toolbar {

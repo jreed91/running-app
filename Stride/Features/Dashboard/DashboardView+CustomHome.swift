@@ -114,10 +114,7 @@ extension DashboardView {
                     .transition(customHomeTransition)
             }
         }
-        .padding(.horizontal, AppSpacing.xs)
         .padding(.bottom, AppSpacing.sm)
-        // The cards take the ground's appearance from `LivingHeaderView`: light while the
-        // sun is up, dark at night, never a white card on the dark band.
         .animation(customHomeMotion, value: fixed)
         .strideEntrance(dashboardAppeared)
     }

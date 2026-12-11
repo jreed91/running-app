@@ -51,32 +51,38 @@ struct LivingHeaderView<Ground: View>: View {
         !reduceMotion && !lowPower && isVisible && scenePhase == .active
     }
 
+    /// How far the sky's top colour reaches above the header: past the title bar, the
+    /// status bar and a pull to refresh.
+    private static let skyAbove: CGFloat = 900
+
     var body: some View {
         VStack(spacing: 0) {
             text
-            // The ground's appearance follows the sky, checked each minute.
-            TimelineView(.everyMinute) { timeline in
-                ground
-                    .environment(
-                        \.colorScheme,
-                        HomeSky.at(timeline.date, condition: condition).groundIsLight ? .light : .dark
-                    )
-            }
-            .padding(.horizontal, AppSpacing.xs)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
+            // On the page's own background, in the app's appearance.
+            ground
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
         }
+        // Full width: the scene runs edge to edge and its content keeps Home's margin.
+        .padding(.horizontal, AppSpacing.lg)
         .background {
             // Thirty frames a second while moving; once a minute when still, so the sky
             // still follows the clock.
             TimelineView(.animation(minimumInterval: animates ? 1.0 / 30 : 60)) { timeline in
                 let date = timeline.date
                 let time = animates ? date.timeIntervalSinceReferenceDate : 0
-                LivingHeaderScene(sky: HomeSky.at(date, condition: condition), time: time, ground: groundHeight)
+                let sky = HomeSky.at(date, condition: condition)
+                LivingHeaderScene(sky: sky, time: time, ground: groundHeight)
                     .overlay { routeLayer(time: time) }
+                    // The sky carries on up behind the title bar and the status bar, and
+                    // past the top when the page is pulled down.
+                    .background(alignment: .top) {
+                        LivingHeaderScene.skyTop(sky)
+                            .frame(height: Self.skyAbove)
+                            .offset(y: -Self.skyAbove)
+                    }
             }
             .accessibilityHidden(true)
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
         .accessibilityIdentifier("customHome.livingHeader")
         .onScrollVisibilityChange(threshold: 0.05) { isVisible = $0 }
         .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
