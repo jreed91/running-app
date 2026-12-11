@@ -255,6 +255,8 @@ struct DashboardView: View {
             // A large title like Plan, History and Progress. "Home" rather than "Today":
             // the selected day's section below already says "Today".
             .navigationTitle("Home")
+            // The living header's sky runs up behind the title, so the title is white there.
+            .toolbarColorScheme(customHomeActive ? .dark : nil, for: .navigationBar)
             // Settings left the tab bar for this button: rarely visited, so it sits behind
             // the runner's profile rather than taking one of the everyday tabs.
             .toolbar {

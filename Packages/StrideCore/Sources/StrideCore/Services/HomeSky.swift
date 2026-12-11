@@ -72,11 +72,6 @@ public struct HomeSky: Equatable, Sendable {
     /// The sun is up from 6:00 to 20:00; outside that the moon is.
     public var showsSun: Bool { phase != .night }
 
-    /// While the sun is up the header's ground band is light and what sits on it (the
-    /// week strip, the alerts, the day card) takes the light look; at night both go dark.
-    /// Jacob, 2026-12-11: "if it's light out our header should be light".
-    public var groundIsLight: Bool { phase != .night }
-
     /// Stars only on a clear night.
     public var showsStars: Bool { phase == .night && condition == .clear }
 

@@ -58,13 +58,6 @@ struct HomeVoiceTests {
         }
     }
 
-    @Test func groundIsLightWhileTheSunIsUp() {
-        for phase in HomeSky.Phase.allCases {
-            let sky = HomeSky(phase: phase, condition: .clear, arc: 0.5)
-            #expect(sky.groundIsLight == (phase != .night))
-        }
-    }
-
     @Test func voiceStoreDefaultsToWarm() {
         let name = "HomeVoiceTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name) ?? .standard
