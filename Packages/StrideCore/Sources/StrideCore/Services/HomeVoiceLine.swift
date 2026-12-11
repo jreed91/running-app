@@ -256,6 +256,54 @@ extension HomeVoiceLine {
     }
 }
 
+// MARK: - What the header shows
+
+/// What the living header draws while the AI Coach's words come and go.
+public enum HomeVoiceLineDisplay: Equatable, Sendable {
+    /// The AI Coach's headline and line.
+    case written(HomeVoiceLine)
+    /// A request is on its way: a quiet placeholder rather than the rules' words, which
+    /// would show for a moment and then be replaced (Jacob, 2026-12-11: "I always see the
+    /// fallback text before the AI one loads").
+    case waiting
+    /// The rules' greeting and line: AI off, the request failed or is slow.
+    case rules
+}
+
+extension HomeVoiceLine {
+
+    /// The moment part of a fingerprint (voice, topic, greeting and rules' line), without
+    /// the runner's details.
+    static func moment(of fingerprint: String) -> String {
+        fingerprint.components(separatedBy: "\n--\n").prefix(4).joined(separator: "\n--\n")
+    }
+
+    /// What to draw now.
+    ///
+    /// - A line written for these facts shows.
+    /// - A line written today for the same moment shows while a newer one is written: only
+    ///   details moved (last night's readiness landing after launch, a run's heart-rate
+    ///   read), and its words still fit.
+    /// - Otherwise the placeholder while a request is due or on its way, and the rules'
+    ///   words once it failed, is throttled, or has taken longer than `isSlow` allows.
+    public static func display(
+        cached: HomeVoiceLine?,
+        fingerprint: String,
+        now: Date,
+        isRefreshing: Bool,
+        mayAttempt: Bool,
+        isSlow: Bool,
+        calendar: Calendar = .current
+    ) -> HomeVoiceLineDisplay {
+        if let cached, calendar.isDate(cached.generatedAt, inSameDayAs: now),
+           cached.fingerprint == fingerprint || moment(of: cached.fingerprint) == moment(of: fingerprint) {
+            return .written(cached)
+        }
+        if isSlow { return .rules }
+        return isRefreshing || mayAttempt ? .waiting : .rules
+    }
+}
+
 // MARK: - Store
 
 /// The last checked line and the last attempt, in this device's `UserDefaults`.

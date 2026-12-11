@@ -145,6 +145,41 @@ struct HomeVoiceTests {
         #expect(prompt.contains("headline: Good morning"))
     }
 
+    @Test func theHeaderWaitsRatherThanFlashingTheRulesLine() throws {
+        let line = try #require(check("Six days running now."))
+        let sameMomentNewDetails = line.fingerprint + "\nReadiness: ready"
+        let display = { (fingerprint: String, refreshing: Bool, may: Bool, slow: Bool) in
+            HomeVoiceLine.display(
+                cached: line,
+                fingerprint: fingerprint,
+                now: self.at(hour: 9),
+                isRefreshing: refreshing,
+                mayAttempt: may,
+                isSlow: slow
+            )
+        }
+        #expect(display(line.fingerprint, false, false, false) == .written(line))
+        // Readiness landed after launch: same moment, so the written line stays.
+        #expect(display(sameMomentNewDetails, false, true, false) == .written(line))
+        // A new moment: wait for the new words, unless the request failed or is slow.
+        let evening = HomeGreeting.make(now: at(hour: 19), today: .easy, todayDone: true, streak: nil, race: nil)
+        let other = HomeVoiceLine.fingerprint(facts: facts(), greeting: evening, voice: .warm, unit: .metric)
+        #expect(display(other, false, true, false) == .waiting)
+        #expect(display(other, true, false, false) == .waiting)
+        #expect(display(other, false, false, false) == .rules)
+        #expect(display(other, true, false, true) == .rules)
+        // Yesterday's line never shows.
+        let tomorrow = HomeVoiceLine.display(
+            cached: line,
+            fingerprint: line.fingerprint,
+            now: at(hour: 9).addingTimeInterval(86_400),
+            isRefreshing: false,
+            mayAttempt: true,
+            isSlow: false
+        )
+        #expect(tomorrow == .waiting)
+    }
+
     @Test func aGoodLinePassesTrimmedAndUnquoted() {
         let line = check("  \"Six days running now. That easy 5 km was the right call.\"  ")
         #expect(line?.line == "Six days running now. That easy 5 km was the right call.")

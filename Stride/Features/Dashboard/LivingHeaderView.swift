@@ -26,6 +26,9 @@ struct LivingHeaderView<Ground: View>: View {
     let title: String
     /// The AI Coach's line in the runner's voice, or the rules' line.
     let line: String
+    /// The AI Coach's words are on their way: the headline and line show as a still
+    /// placeholder (no shimmer: nothing loops), then the words cross-fade in.
+    var isWaiting = false
     let condition: HomeSky.Condition
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
@@ -92,21 +95,26 @@ struct LivingHeaderView<Ground: View>: View {
                     .tracking(0.6)
                     .foregroundStyle(.white.opacity(0.75))
             }
-            Text(title)
-                .font(.dsTitle2)
-                .foregroundStyle(.white)
-                .id(title)
-                .transition(.opacity)
-            Text(line)
-                .font(.dsSubhead)
-                .foregroundStyle(.white.opacity(0.88))
-                .fixedSize(horizontal: false, vertical: true)
-                .id(line)
-                .transition(.opacity)
+            Group {
+                Text(title)
+                    .font(.dsTitle2)
+                    .foregroundStyle(.white)
+                    .id(isWaiting ? "waiting-title" : title)
+                    .transition(.opacity)
+                Text(line)
+                    .font(.dsSubhead)
+                    .foregroundStyle(.white.opacity(0.88))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id(isWaiting ? "waiting-line" : line)
+                    .transition(.opacity)
+            }
+            .redacted(reason: isWaiting ? .placeholder : [])
+            .accessibilityHidden(isWaiting)
         }
         // A new headline or line (the AI Coach's arriving over the rules') cross-fades.
         .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: line)
         .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: title)
+        .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: isWaiting)
         // The trailing column is the sky's: the sun or moon, and today's loop.
         .padding(.trailing, 104)
         .padding([.horizontal, .top], AppSpacing.lg)

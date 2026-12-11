@@ -12,11 +12,24 @@ final class HomeVoiceLineModel {
 
     private(set) var line: HomeVoiceLine? = HomeVoiceLineStore.load()
     private(set) var isRefreshing = false
+    /// The request has run past `slowAfter`: the header gives up waiting and shows the
+    /// rules' words; the AI's still cross-fade in if they arrive.
+    private(set) var isSlow = false
 
-    /// The headline and line to draw for `fingerprint` now, or nil for the rules' own.
-    func current(fingerprint: String, now: Date = Date()) -> HomeVoiceLine? {
-        guard !HomeVoiceLine.needsRefresh(line, fingerprint: fingerprint, now: now) else { return nil }
-        return line
+    /// How long the header shows its placeholder before the rules' words.
+    static let slowAfter: Duration = .seconds(8)
+
+    /// What the header draws for `fingerprint` now: the AI's words, the placeholder while
+    /// they are on their way, or the rules'. See `HomeVoiceLine.display`.
+    func display(fingerprint: String, now: Date = Date()) -> HomeVoiceLineDisplay {
+        HomeVoiceLine.display(
+            cached: line,
+            fingerprint: fingerprint,
+            now: now,
+            isRefreshing: isRefreshing,
+            mayAttempt: HomeVoiceLineStore.mayAttempt(fingerprint: fingerprint, now: now),
+            isSlow: isSlow
+        )
     }
 
     /// Asks for a new line when the cached one doesn't fit (or always, with `force`).
@@ -37,7 +50,14 @@ final class HomeVoiceLineModel {
 
         HomeVoiceLineStore.recordAttempt(fingerprint: fingerprint, at: now)
         isRefreshing = true
+        isSlow = false
         defer { isRefreshing = false }
+        let slowTimer = Task { [weak self] in
+            try? await Task.sleep(for: Self.slowAfter)
+            guard !Task.isCancelled, let self, self.isRefreshing else { return }
+            self.isSlow = true
+        }
+        defer { slowTimer.cancel() }
         // Its own task, not the caller's: SwiftUI cancels Home's `.task(id:)` and pull to
         // refresh as Home redraws, which would cancel the model's request with it. Same
         // fix as `HomeCoachTipModel.refresh`.

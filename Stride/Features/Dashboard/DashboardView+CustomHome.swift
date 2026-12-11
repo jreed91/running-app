@@ -70,10 +70,23 @@ extension DashboardView {
         } else {
             route = .none
         }
-        let written = homeVoiceLine(for: greeting)
+        var title = greeting.title
+        var line = greeting.line
+        var isWaiting = false
+        switch homeVoiceLineDisplay(for: greeting) {
+        case .written(let written):
+            title = written.title ?? greeting.title
+            line = written.line
+        case .waiting:
+            // Placeholder bars the size of the rules' words.
+            isWaiting = true
+        case .rules:
+            break
+        }
         return LivingHeaderView(
-            title: written?.title ?? greeting.title,
-            line: written?.line ?? greeting.line,
+            title: title,
+            line: line,
+            isWaiting: isWaiting,
             condition: weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear,
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
@@ -96,10 +109,11 @@ extension DashboardView {
         )
     }
 
-    /// The AI Coach's headline and line when written for this moment, voice and day.
-    private func homeVoiceLine(for greeting: HomeGreeting) -> HomeVoiceLine? {
-        guard homeVoiceLineActive else { return nil }
-        return homeVoiceLineModel.current(fingerprint: homeVoiceLineFingerprint(for: greeting))
+    /// The AI Coach's headline and line, the placeholder while they're on their way, or
+    /// the rules' words. Always the rules' with the AI Coach off.
+    private func homeVoiceLineDisplay(for greeting: HomeGreeting) -> HomeVoiceLineDisplay {
+        guard homeVoiceLineActive else { return .rules }
+        return homeVoiceLineModel.display(fingerprint: homeVoiceLineFingerprint(for: greeting))
     }
 
     /// Changes when the line should be asked for again: the moment, the voice, the
