@@ -1,4 +1,5 @@
 import SwiftUI
+import StrideCore
 
 /// The living header's props, our own and on the running theme (Jacob's CARROT recording,
 /// 2026-12-11, asked for a fuller scene; CARROT's own art isn't copied): three rounded
@@ -10,6 +11,8 @@ struct LivingHeaderProps {
     let night: Bool
     /// Snow lying on the bushes.
     var snowy = false
+    /// Bushes are the rolling hills' own; places with a landmark leave out the flag and marker.
+    var scenery: HomeScenery = .hills
 
     /// Where along the far hill (0 to 1) each bush stands, and its size.
     private static let bushes: [(at: Double, size: CGFloat)] = [(0.1, 7), (0.56, 5), (0.88, 8)]
@@ -38,9 +41,11 @@ struct LivingHeaderProps {
 
     func draw(in context: inout GraphicsContext, farTone: Color, nearTone: Color) {
         let shade = night ? Color.black : Color(red: 0.35, green: 0.29, blue: 0.42)
-        drawBushes(in: &context, tone: farTone.mix(with: shade, by: night ? 0.25 : 0.16))
-        drawFlag(in: &context)
-        drawMarker(in: &context)
+        if scenery == .hills { drawBushes(in: &context, tone: farTone.mix(with: shade, by: night ? 0.25 : 0.16)) }
+        if [.hills, .mountains, .forest].contains(scenery) {
+            drawFlag(in: &context)
+            drawMarker(in: &context)
+        }
         drawTufts(in: &context)
         drawSpecks(in: &context, tone: nearTone.mix(with: shade, by: night ? 0.3 : 0.12))
     }

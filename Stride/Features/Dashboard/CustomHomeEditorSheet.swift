@@ -47,6 +47,11 @@ struct CustomHomeEditorSheet: View {
                     Text("How the line at the top of Home talks. The AI Coach writes it in this voice.")
                 }
                 Section {
+                    HomeSceneryPicker()
+                } footer: {
+                    Text("Automatic draws the land where you last ran outdoors. Worked out on your iPhone.")
+                }
+                Section {
                     CustomHomeCanvas(model: model, available: available, selected: $selected)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)

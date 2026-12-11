@@ -11,6 +11,9 @@ final class HomeFactsModel {
     /// an outdoor run to place them.
     private(set) var weather: WorkoutWeather?
     @ObservationIgnored private var weatherFetchedAt: Date?
+    /// Where the runner usually runs (the weather's spot), for the header's scenery. Stays
+    /// on the phone.
+    private(set) var runLocation: Coordinate?
 
     /// Loads the weather card's conditions. In a task of its own, not as part of Home's
     /// `.task(id:)`: Home re-keys that task as its facts settle, and cancelling it used to
@@ -29,6 +32,7 @@ final class HomeFactsModel {
         weatherFetchedAt = now
         let outdoor = runs.filter { $0.workoutLocation == .outdoor }.prefix(5)
         guard let coordinate = HeatAdvisoryService.usualRunLocation(from: Array(outdoor)) else { return }
+        if runLocation != coordinate { runLocation = coordinate }
         let forecast = await service.hourlyForecast(at: coordinate, on: now)
         let hour = Calendar.current.component(.hour, from: now)
         let fresh = HeatAdvisoryService.closestHour(to: hour, in: forecast)?.conditions

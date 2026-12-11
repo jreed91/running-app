@@ -106,6 +106,7 @@ struct DashboardView: View {
     @AppStorage(CustomHomeStore.enabledKey) var customHomeEnabled = false
     /// How the living header's coach talks (Calm, Warm, Cheeky). See `HomeVoice`.
     @AppStorage(HomeVoiceStore.key) var homeVoice: HomeVoice = .standard
+    @AppStorage(HomeSceneryChoice.key) var homeSceneryChoice: HomeSceneryChoice = .automatic
     /// The living header's line, written by the AI Coach in that voice. See `HomeVoiceLine`.
     @State var homeVoiceLineModel = HomeVoiceLineModel()
     @State var showsCustomHomeEditor = false

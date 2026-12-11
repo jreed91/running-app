@@ -32,6 +32,8 @@ struct LivingHeaderView<Ground: View>: View {
     let condition: HomeSky.Condition
     /// The Weather card's temperature, nil before it lands: dresses the runner.
     var temperatureCelsius: Double?
+    /// The land behind the runner (`HomeScenery`).
+    var scenery: HomeScenery = .hills
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
@@ -84,7 +86,7 @@ struct LivingHeaderView<Ground: View>: View {
                 let date = timeline.date
                 let time = animates ? date.timeIntervalSinceReferenceDate : 0
                 let sky = HomeSky.at(date, condition: condition, temperatureCelsius: temperatureCelsius)
-                LivingHeaderScene(sky: sky, time: time, ground: groundHeight)
+                LivingHeaderScene(sky: sky, time: time, ground: groundHeight, scenery: scenery)
                     .overlay { routeLayer(time: time) }
                     // The sky carries on up behind the title bar and the status bar, and
                     // past the top when the page is pulled down.
