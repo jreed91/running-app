@@ -56,10 +56,26 @@ extension DashboardView {
         return readiness
     }
 
+    /// One catalog card; a data card (`HomeMetric`) opens its full-screen graph.
+    @ViewBuilder
+    func homeCard(_ kind: HomeCardKind, tip: HomeCoachTip.Content?, small: Bool = false) -> some View {
+        if let metric = HomeMetric(card: kind) {
+            NavigationLink {
+                HomeMetricDetailView(metric: metric)
+            } label: {
+                homeCardContent(kind, tip: tip, small: small)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens its graph"))
+        } else {
+            homeCardContent(kind, tip: tip, small: small)
+        }
+    }
+
     /// One catalog card, drawn the way the classic Home draws it; `small` for half width
     /// (`HomeCardKind.canBeSmall` cards only, two to a row).
     @ViewBuilder
-    func homeCard(_ kind: HomeCardKind, tip: HomeCoachTip.Content?, small: Bool = false) -> some View {
+    private func homeCardContent(_ kind: HomeCardKind, tip: HomeCoachTip.Content?, small: Bool) -> some View {
         let unit = appSettings.unitPreference
         switch kind {
         case .today:
