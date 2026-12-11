@@ -132,7 +132,8 @@ struct LivingHeaderView<Ground: View>: View {
         // The trailing column is the sky's: the sun or moon, and today's loop.
         .padding(.trailing, 104)
         .padding([.horizontal, .top], AppSpacing.lg)
-        .padding(.bottom, AppSpacing.md)
+        // Room for the hills and the runner's trail under the words.
+        .padding(.bottom, AppSpacing.xxl * 2)
         .frame(maxWidth: .infinity, minHeight: 148, alignment: .topLeading)
         .sceneTextShadow()
         .accessibilityElement(children: .combine)

@@ -13,7 +13,6 @@ struct LivingHeaderScene: View {
 
     var body: some View {
         Canvas { context, size in
-            let runner = context.resolveSymbol(id: Self.runnerSymbol)
             let palette = LivingHeaderPalette(phase: sky.phase)
             let rect = CGRect(origin: .zero, size: size)
             context.fill(
@@ -40,14 +39,9 @@ struct LivingHeaderScene: View {
                 drawClouds(in: &context, size: skySize, palette: palette, count: 2)
                 drawSnow(in: &context, size: skySize)
             }
-            drawHills(in: &context, size: size, skyHeight: skySize.height, palette: palette, runner: runner)
-        } symbols: {
-            StrideIcon(name: .run, size: 13, color: .white, strokeWeight: 2.2)
-                .tag(Self.runnerSymbol)
+            drawHills(in: &context, size: size, skyHeight: skySize.height, palette: palette)
         }
     }
-
-    private static let runnerSymbol = 0
 
     /// Where the sun or the moon is: a small arc in the trailing column, above today's
     /// loop, so it never crosses the greeting on the leading side (2026-12-11: the moon
@@ -133,19 +127,29 @@ struct LivingHeaderScene: View {
         }
     }
 
-    /// A clear sky still moves: two thin, faint streaks of high cloud drift across slowly.
+    /// A clear sky still moves: two soft, feathered streaks of high cloud drift across
+    /// slowly, high in the sky (a hard-edged bar there read as a scroll bar).
     private func drawWisps(in context: inout GraphicsContext, size: CGSize, palette: LivingHeaderPalette) {
-        let span = size.width + 200
+        let span = size.width + 240
         for index in 0..<2 {
             let seed = Double(index)
             let start = Self.fraction(seed * 7.3 + 1) * span
-            let posX = (start + time * (2.5 + seed)).truncatingRemainder(dividingBy: span) - 100
-            let posY = size.height * (0.5 + 0.18 * seed)
-            let wisp = CGRect(x: posX, y: posY, width: 90 - 20 * seed, height: 5)
-            context.fill(
-                Path(roundedRect: wisp, cornerSize: CGSize(width: 2.5, height: 2.5)),
-                with: .color(palette.cloud.opacity(0.45))
-            )
+            let posX = (start + time * (2.5 + seed)).truncatingRemainder(dividingBy: span) - 120
+            let posY = size.height * (0.12 + 0.1 * seed)
+            let length = 120 - 30 * seed
+            context.drawLayer { layer in
+                layer.addFilter(.blur(radius: 3))
+                for puff in 0..<4 {
+                    let step = Double(puff)
+                    let rect = CGRect(
+                        x: posX + step * length / 5,
+                        y: posY + sin(step * 1.7 + seed) * 2,
+                        width: length / 2.4,
+                        height: 6 - step * 0.6
+                    )
+                    layer.fill(Path(ellipseIn: rect), with: .color(palette.cloud.opacity(0.22)))
+                }
+            }
         }
     }
 
@@ -196,14 +200,13 @@ struct LivingHeaderScene: View {
         in context: inout GraphicsContext,
         size: CGSize,
         skyHeight: CGFloat,
-        palette: LivingHeaderPalette,
-        runner: GraphicsContext.ResolvedSymbol?
+        palette: LivingHeaderPalette
     ) {
         let width = size.width
         let bottom = size.height
         let far = HillCurve(width: width, base: skyHeight, rise: 8, dip: 26, lift: 34)
         context.fill(far.path(bottom: bottom), with: .color(palette.farHill))
-        drawTrail(in: &context, along: far, runner: runner)
+        drawTrail(in: &context, along: far)
         let near = HillCurve(width: width, base: skyHeight, rise: -6, dip: -18, lift: 16)
         context.fill(near.path(bottom: bottom), with: .color(palette.nearHill))
         // The page: rises from the left, settles flat by the week strip.
@@ -225,11 +228,7 @@ struct LivingHeaderScene: View {
     /// screen), bobbing in stride. At night the runner wears a headlamp; in rain, a cap; in
     /// snow they slow down and leave footprints; in fog they fade. Still under Reduce
     /// Motion and Low Power, where `time` is 0 and the runner waits at the trail's start.
-    private func drawTrail(
-        in context: inout GraphicsContext,
-        along hill: HillCurve,
-        runner: GraphicsContext.ResolvedSymbol?
-    ) {
+    private func drawTrail(in context: inout GraphicsContext, along hill: HillCurve) {
         var trail = Path()
         trail.move(to: hill.point(at: 0, raise: 3))
         for step in 1...24 {
@@ -240,27 +239,27 @@ struct LivingHeaderScene: View {
             with: .color(.white.opacity(sky.showsSun ? 0.55 : 0.25)),
             style: StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [3, 5])
         )
-        guard let runner else { return }
         // The weather sets the pace: snow slows the runner to a careful jog.
         let crossing = sky.condition == .snow ? 38.0 : 25.0
         let lap = crossing + 15
         let progress = time == 0 ? 0.08 : (time.truncatingRemainder(dividingBy: lap)) / crossing
         guard progress <= 1.04 else { return }
-        let stride = sky.condition == .snow ? 4.5 : 7.0
-        let bob = abs(sin(time * stride)) * 1.6
+        let cadence = sky.condition == .snow ? 4.5 : 7.0
+        let phase = time * cadence
+        let bob = abs(sin(phase)) * 1.4
         if sky.condition == .snow {
             drawFootprints(in: &context, along: hill, behind: progress)
         }
         var feet = hill.point(at: progress, raise: 3)
-        feet.y -= 8 + bob
+        feet.y -= bob
         if !sky.showsSun {
             // The headlamp: a soft cone ahead of the runner.
-            let lamp = CGRect(x: feet.x + 2, y: feet.y - 10, width: 26, height: 14)
+            let lamp = CGRect(x: feet.x + 4, y: feet.y - 20, width: 28, height: 14)
             context.fill(
                 Path(ellipseIn: lamp),
                 with: .radialGradient(
                     Gradient(colors: [.white.opacity(0.35), .white.opacity(0)]),
-                    center: CGPoint(x: feet.x + 4, y: feet.y - 3),
+                    center: CGPoint(x: feet.x + 5, y: feet.y - 13),
                     startRadius: 0,
                     endRadius: 18
                 )
@@ -269,19 +268,14 @@ struct LivingHeaderScene: View {
         context.drawLayer { layer in
             // Fog: the runner is half lost in it.
             if sky.condition == .fog { layer.opacity = 0.55 }
-            layer.draw(runner, at: feet)
-            if sky.condition == .rain {
-                // A cap with a brim, pulled down against the rain.
-                var cap = Path()
-                cap.addEllipse(in: CGRect(x: feet.x - 2, y: feet.y - 8.5, width: 6, height: 3.5))
-                cap.addRoundedRect(
-                    in: CGRect(x: feet.x + 2.5, y: feet.y - 6.5, width: 4.5, height: 1.4),
-                    cornerSize: CGSize(width: 0.7, height: 0.7)
-                )
-                layer.fill(cap, with: .color(.brand))
-            }
+            let figure = RunnerFigure(feet: feet, phase: phase)
+            figure.draw(in: &layer, color: sky.showsSun ? Self.runnerDay : .white)
+            if sky.condition == .rain { figure.drawCap(in: &layer) }
         }
     }
+
+    /// The runner's colour by day: deep ink against the pale hills.
+    private static let runnerDay = Color(red: 0.16, green: 0.2, blue: 0.3)
 
     /// Snow: a line of footprints behind the runner, the oldest fading first.
     private func drawFootprints(in context: inout GraphicsContext, along hill: HillCurve, behind progress: Double) {

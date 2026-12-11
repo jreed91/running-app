@@ -874,13 +874,13 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   under the week strip with the alert slot (`customHomeFixed`); `layout.ordered` is the
   runner's movable cards below it.
 - **Full-bleed header**: `LivingHeaderView` runs edge to edge, its sky's top colour carries on
-  up behind the title bar (`toolbarColorScheme(.dark)` keeps the title white), and the page
+  up behind the title bar (the bar shows no title there: inline mode with an empty principal item), and the page
   (`surfacePrimary`) rises over two sky-toned hills as the ground, so the week strip and fixed
   cards sit on Home's own background in the app's appearance.
 - **Header life** (`LivingHeaderScene.drawTrail`): a dashed trail on the far hill and a small
-  runner (`StrideIcon` run, a Canvas symbol) jogging it every 40s, headlamp at night, cap in rain,
+  hand-drawn runner (`RunnerFigure`, swinging limbs) jogging it every 40s, headlamp at night, cap in rain,
   slower with footprints in snow, faded in fog; drifting
-  wisps on clear days and a breathing sun glow. All still under Reduce Motion / Low Power.
+  soft blurred wisps high in clear skies and a breathing sun glow. All still under Reduce Motion / Low Power.
 - Home's chart cards and graphs count weeks from Monday (`Calendar.mondayFirst`), like "This week" and the week strip.
 - **Visual editor** (`CustomHomeCanvas`, `CustomHomeCanvasParts`): Edit Home is a small picture
   of Home: a locked header block (alerts, day tile, Sometimes rows), then tiles with sketches
