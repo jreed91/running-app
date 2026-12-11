@@ -82,7 +82,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     }
 
     /// The overrides in force: none outside test builds or while switched off.
-    var active: Self? { isOn && AppSettings.isTestBuild ? self : nil }
+    @MainActor var active: Self? { isOn && AppSettings.isTestBuild ? self : nil }
 
     /// `date` moved to the forced time of day, keeping its seconds so the scene still moves.
     func date(from date: Date, calendar: Calendar = .current) -> Date {
