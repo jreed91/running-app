@@ -1,8 +1,8 @@
-Stride 2.0 is our biggest update yet.
+Stride 2.1 makes Home yours.
 
-• Leave your phone at home: start today's run in Stride on Apple Watch. Time, distance, pace and heart rate zone on your wrist, saved to Apple Health and ticked off in your plan.
-• Intervals on your wrist: your Watch walks you through every rep and recovery with a tap at each step, and speaks your splits through your AirPods or the Watch speaker.
-• Train with friends: start a group, send the link, and see each other's training weeks. Cheer a friend's run, or train for their race too. Your routes, heart rate and times of day stay on your phone.
-• Build your own workouts: intervals, tempo blocks, pyramids or fartlek, or start from a classic. Run one from your iPhone or Watch, swap it onto a plan day, or send it to the Workout app.
+• Make Home yours: tap Edit Home to pick your cards, drag them into your order, and set them side by side or full width. Save a few layouts and switch between them.
+• A sky that knows your day: Home's header follows the time and the weather where you run, from prairie to mountains to coast. Your runner heads out on run days, sits it out on rest days and hits the mat on strength days. Your week sits right in the sky.
+• Your numbers at a glance: weekly distance, run days and easy pace cards. Tap one for a full-screen graph you can drag through.
+• A coach line written for today: Apple Intelligence writes Home's headline and coach tip from your training, in a Calm, Warm or Cheeky voice.
 
-Also new: Watch runs pause when you stop and pick up after a restart, all your plan tools in one grid, your year in running on Home through December, and a faster Progress page.
+Also new: Watch runs and your plan travel through iCloud, so your Watch and iPhone stay in step even apart. Opening a run is much faster, text is clearer in light mode, and the Watch always shows today's run.
