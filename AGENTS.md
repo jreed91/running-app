@@ -877,12 +877,16 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   up behind the title bar (the bar shows no title there: inline mode with an empty principal item), and the page
   (`surfacePrimary`) rises over two sky-toned hills as the ground, so the week strip and fixed
   cards sit on Home's own background in the app's appearance.
-- **Header life** (`LivingHeaderScene.drawRunner`): flat-illustration hills with lit rims (no
-  drawn trail) and an illustrated runner (`RunnerFigure`: real gait, two-tone flat shapes,
-  coral top, shadow) running the far hill every 40s, headlamp at night, slower with footprints
-  in snow, faded in fog. Dressed by `HomeSky.outfit` (`RunnerOutfit` in StrideCore, from the
-  Weather card's temperature and condition). Soft blurred wisps in clear skies and a breathing
-  sun glow. All still under Reduce Motion / Low Power.
+- **Header life** (`LivingHeaderScene.drawRunner`): flat-illustration hills (back, far, near)
+  with lit rims and our own running props (`LivingHeaderProps`: bushes, route flag, trail
+  marker, tufts, specks; never CARROT's art). An illustrated runner (`RunnerFigure`, ~48pt on the
+  near hill) with planted feet: it moves exactly `RunnerFigure.strideLength` per stride, steps
+  land on the hill under the stance foot (`HillCurve.y(atX:)`), it leans into climbs, cadence
+  1.35 strides/s (snow 1.0, shorter stride). Headlamp at night, footprints in snow, faded in fog,
+  dressed by `HomeSky.outfit` (`RunnerOutfit`). All still under Reduce Motion / Low Power.
+- **Bar title on the custom Home**: a small "Home" in the principal slot, white over the sky and
+  `.primary` once the hills scroll under the bar (`onScrollGeometryChange` against the header's
+  reported sky height, `LivingHeaderView.reportingSkyHeight`).
 - Home's chart cards and graphs count weeks from Monday (`Calendar.mondayFirst`), like "This week" and the week strip.
 - **Visual editor** (`CustomHomeCanvas`, `CustomHomeCanvasParts`): Edit Home is a small picture
   of Home: a locked header block (alerts, day tile, Sometimes rows), then tiles with sketches

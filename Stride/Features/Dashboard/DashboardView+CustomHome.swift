@@ -97,6 +97,7 @@ extension DashboardView {
                 customHomeFixed(tip: tip)
             }
         }
+        .reportingSkyHeight { customHomeSkyHeight = $0 }
     }
 
     /// The part of Home the runner doesn't arrange, on the living header's ground under the

@@ -204,13 +204,20 @@ struct LivingHeaderScene: View {
     ) {
         let width = size.width
         let bottom = size.height
+        // A hazier back range, then the far hill with its props, then the near hill the
+        // runner runs on, each with a lit rim (Jacob's CARROT recording, 2026-12-11).
+        let back = HillCurve(width: width, base: skyHeight, rise: -10, dip: 12, lift: 52)
+        context.fill(back.path(bottom: bottom), with: .color(palette.backHill))
+        drawRim(of: back, in: &context, opacity: 0.35)
         let far = HillCurve(width: width, base: skyHeight, rise: 8, dip: 26, lift: 34)
         context.fill(far.path(bottom: bottom), with: .color(palette.farHill))
         drawRim(of: far, in: &context, opacity: 0.55)
-        drawRunner(in: &context, along: far)
         let near = HillCurve(width: width, base: skyHeight, rise: -6, dip: -18, lift: 16)
         context.fill(near.path(bottom: bottom), with: .color(palette.nearHill))
         drawRim(of: near, in: &context, opacity: 0.6)
+        LivingHeaderProps(far: far, near: near, night: !sky.showsSun)
+            .draw(in: &context, farTone: palette.farHill, nearTone: palette.nearHill)
+        drawRunner(in: &context, along: near)
         // The page: rises from the left, settles flat by the week strip.
         var page = Path()
         page.move(to: CGPoint(x: 0, y: skyHeight + 2))
@@ -236,38 +243,54 @@ struct LivingHeaderScene: View {
         )
     }
 
-    /// The running theme: now and then an illustrated runner runs the far hill's rim left to
-    /// right (about 25 seconds across, then a pause off screen). No drawn trail (Jacob: "I
+    /// The running theme: now and then an illustrated runner runs the near hill left to
+    /// right, big enough to read at a glance (about 25 seconds across, then a pause off screen). No drawn trail (Jacob: "I
     /// don't like the dotted line"). At night the runner wears a headlamp; they're dressed
     /// for the weather (`HomeSky.outfit`); in snow they slow down and leave footprints; in
     /// fog they fade. Still under Reduce Motion and Low Power, where `time` is 0 and the
     /// runner stands mid-stride near the start.
     private func drawRunner(in context: inout GraphicsContext, along hill: HillCurve) {
-        // The weather sets the pace: snow slows the runner to a careful jog.
-        let crossing = sky.condition == .snow ? 38.0 : 25.0
-        let lap = crossing + 15
-        let progress = time == 0 ? 0.08 : (time.truncatingRemainder(dividingBy: lap)) / crossing
-        guard progress <= 1.04 else { return }
-        let cadence = sky.condition == .snow ? 0.85 : 1.3
-        let stride = time == 0 ? 0.15 : (time * cadence).truncatingRemainder(dividingBy: 1)
-        if sky.condition == .snow {
-            drawFootprints(in: &context, along: hill, behind: progress)
+        // Planted feet: the runner moves exactly one stride length per stride, so the stance
+        // foot doesn't skate. About 160 steps a minute; snow means a slower cadence and a
+        // shorter, careful stride. The crossing time follows from the two.
+        let scale: CGFloat = 1.9
+        let snow = sky.condition == .snow
+        let cadence = snow ? 1.0 : 1.35
+        let strideLength = RunnerFigure.strideLength(scale: scale) * (snow ? 0.8 : 1)
+        let span = hill.width + 40
+        let crossing = Double(span / strideLength) / cadence
+        let lap = crossing + 14
+        let elapsed = time == 0 ? crossing * 0.32 : time.truncatingRemainder(dividingBy: lap)
+        guard elapsed <= crossing else { return }
+        let runnerX = -20 + span * CGFloat(elapsed / crossing)
+        let stride = time == 0 ? 0.15 : (elapsed * cadence).truncatingRemainder(dividingBy: 1)
+        if snow {
+            drawFootprints(in: &context, along: hill, behind: runnerX)
         }
-        let figure = RunnerFigure(ground: hill.point(at: progress, raise: -1.5), stride: stride, outfit: sky.outfit)
+        // Lean a little into a climb, ease back going down.
+        let slope = (hill.y(atX: runnerX + 6) - hill.y(atX: runnerX - 6)) / 12
+        let stanceX = runnerX + RunnerFigure.stanceOffset(stride: stride, scale: scale)
+        let figure = RunnerFigure(
+            ground: CGPoint(x: runnerX, y: hill.y(atX: stanceX) + 3),
+            stride: stride,
+            outfit: sky.outfit,
+            scale: scale,
+            leanExtra: min(max(-Double(slope) * 0.6, -0.12), 0.15)
+        )
         if !sky.showsSun {
             // The headlamp: a soft beam ahead of the runner.
             let lamp = figure.lamp
             var beam = Path()
             beam.move(to: lamp)
-            beam.addLine(to: CGPoint(x: lamp.x + 36, y: lamp.y - 3))
-            beam.addLine(to: CGPoint(x: lamp.x + 36, y: lamp.y + 12))
+            beam.addLine(to: CGPoint(x: lamp.x + 54, y: lamp.y - 5))
+            beam.addLine(to: CGPoint(x: lamp.x + 54, y: lamp.y + 18))
             beam.closeSubpath()
             context.fill(
                 beam,
                 with: .linearGradient(
                     Gradient(colors: [Color(red: 1, green: 0.93, blue: 0.67).opacity(0.7), .clear]),
                     startPoint: lamp,
-                    endPoint: CGPoint(x: lamp.x + 34, y: lamp.y + 6)
+                    endPoint: CGPoint(x: lamp.x + 52, y: lamp.y + 8)
                 )
             )
         }
@@ -279,15 +302,14 @@ struct LivingHeaderScene: View {
     }
 
     /// Snow: a line of footprints behind the runner, the oldest fading first.
-    private func drawFootprints(in context: inout GraphicsContext, along hill: HillCurve, behind progress: Double) {
+    private func drawFootprints(in context: inout GraphicsContext, along hill: HillCurve, behind runnerX: CGFloat) {
         let steps = 10
         for step in 1...steps {
-            let back = progress - Double(step) * 0.018
-            guard back > 0 else { break }
-            var mark = hill.point(at: back, raise: 2)
-            mark.y += step.isMultiple(of: 2) ? 0.8 : -0.8
+            let markX = runnerX - CGFloat(step) * 12
+            guard markX > 0 else { break }
+            let markY = hill.y(atX: markX) + 2 + (step.isMultiple(of: 2) ? 0.8 : -0.8)
             context.fill(
-                Path(ellipseIn: CGRect(x: mark.x - 1.2, y: mark.y - 0.8, width: 2.4, height: 1.6)),
+                Path(ellipseIn: CGRect(x: markX - 2, y: markY - 1, width: 4, height: 2)),
                 with: .color(.white.opacity(0.7 * (1 - Double(step) / Double(steps + 1))))
             )
         }
@@ -313,6 +335,7 @@ private struct LivingHeaderPalette {
     let sky: [Color]
     let sun: Color
     let cloud: Color
+    let backHill: Color
     let farHill: Color
     let nearHill: Color
 
@@ -333,11 +356,13 @@ private struct LivingHeaderPalette {
         }
         if phase == .night {
             let base = sky[0]
+            backHill = sky[1].mix(with: .black, by: 0.05)
             farHill = base.mix(with: .black, by: 0.35)
             nearHill = base.mix(with: .black, by: 0.6)
         } else {
             // Daylight: pale hills in the horizon's colour, the nearer one paler.
             let horizon = sky[2]
+            backHill = horizon.mix(with: sky[1], by: 0.35).mix(with: .white, by: 0.12)
             farHill = horizon.mix(with: .white, by: 0.3)
             nearHill = horizon.mix(with: .white, by: 0.6)
         }
