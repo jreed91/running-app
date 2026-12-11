@@ -849,7 +849,10 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   greeting and keeps the line). Cached per time of day/moment/voice/situation/day; failures wait
   30 minutes. Pull to refresh syncs Health, readings and weather, ends the spinner, then bumps
   `pullRefreshCount`, whose task asks for the tip and the line from the next redraw (which holds
-  the synced runs). Health warnings stay in the alert slot, always Calm.
+  the synced runs). While a request is due or running the header shows still placeholder
+  bars, not the rules' words (`HomeVoiceLine.display`); a line from today for the same moment
+  stays up meanwhile; the rules' words after a failure, a throttle, or 8 s. Health warnings stay
+  in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
 - **Chart cards** (`HomeChartCards.swift`, numbers in StrideCore `HomeTrends`): Weekly
   distance (8 weeks of bars), Run days (4-week dot grid), Easy pace (weekly easy-run pace
