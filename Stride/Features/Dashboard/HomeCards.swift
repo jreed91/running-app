@@ -10,7 +10,25 @@ struct HomeWeatherCard: View {
     let weather: WorkoutWeather
     let unit: UnitPreference
 
+    var small = false
+
     var body: some View {
+        if small {
+            HomeSmallTile(
+                eyebrow: "Weather now",
+                figure: weather.temperatureString(unit: unit),
+                caption: weather.conditionDescription
+            ) {
+                Image(systemName: weather.conditionSymbol)
+                    .symbolRenderingMode(.multicolor)
+                    .font(.dsTitle3)
+            }
+        } else {
+            full
+        }
+    }
+
+    private var full: some View {
         VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             HStack(spacing: AppSpacing.mdPlus) {
                 // Weather conditions have no StrideIcon; WeatherKit names the symbol.
@@ -91,6 +109,8 @@ struct HomeLastRunCard: View {
 struct HomeReadinessCard: View {
     let readiness: RecoveryReadiness
 
+    var small = false
+
     private var isLow: Bool { Double(readiness.score) < SmartCoachCards.readinessThreshold }
 
     private var verdict: String {
@@ -98,6 +118,16 @@ struct HomeReadinessCard: View {
     }
 
     var body: some View {
+        if small {
+            HomeSmallTile(eyebrow: "Readiness", figure: "\(readiness.score) / 100", caption: verdict) {
+                StrideIcon(name: .heart, size: 18, color: isLow ? .warning : .success, strokeWeight: 2)
+            }
+        } else {
+            full
+        }
+    }
+
+    private var full: some View {
         HStack(spacing: AppSpacing.mdPlus) {
             StrideIcon(name: .heart, size: 20, color: isLow ? .warning : .success, strokeWeight: 2)
                 .frame(width: 40)
@@ -144,7 +174,25 @@ struct HomeReadinessCard: View {
 struct HomeStreakCard: View {
     let streak: HomeFacts.Streak
 
+    var small = false
+
     var body: some View {
+        if small {
+            HomeSmallTile(
+                eyebrow: "Streak",
+                figure: String(localized: "\(streak.days) days"),
+                caption: streak.ranToday
+                    ? String(localized: "Today's done.")
+                    : String(localized: "Run today to keep it.")
+            ) {
+                StrideIcon(name: .flame, size: 18, color: .brand, strokeWeight: 2)
+            }
+        } else {
+            full
+        }
+    }
+
+    private var full: some View {
         HStack(spacing: AppSpacing.mdPlus) {
             StrideIcon(name: .flame, size: 20, color: .brand, strokeWeight: 2)
                 .frame(width: 40)
@@ -174,11 +222,27 @@ struct HomeMonthCard: View {
     let month: HomeFacts.Month
     let unit: UnitPreference
 
+    var small = false
+
     private var runCount: String {
         month.runs == 1 ? String(localized: "1 run") : String(localized: "\(month.runs) runs")
     }
 
     var body: some View {
+        if small {
+            HomeSmallTile(
+                eyebrow: LocalizedStringKey(Date().formatted(.dateTime.month(.wide))),
+                figure: month.meters.distanceString(unit: unit),
+                caption: runCount
+            ) {
+                StrideIcon(name: .calendar, size: 18, color: .brand, strokeWeight: 2)
+            }
+        } else {
+            full
+        }
+    }
+
+    private var full: some View {
         HStack(spacing: AppSpacing.mdPlus) {
             StrideIcon(name: .calendar, size: 20, color: .brand, strokeWeight: 2)
                 .frame(width: 40)
@@ -198,6 +262,44 @@ struct HomeMonthCard: View {
             }
             Spacer(minLength: 0)
         }
+        .padding(AppSpacing.lg)
+        .strideCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Small tile
+
+/// A card at half width, two to a row (`CustomHomeLayout.small`): its icon, eyebrow, one
+/// figure and a short caption, stacked. Both tiles in a row take the taller one's height.
+struct HomeSmallTile<Icon: View>: View {
+    let eyebrow: LocalizedStringKey
+    let figure: String
+    let caption: String
+    @ViewBuilder let icon: () -> Icon
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
+            HStack(spacing: AppSpacing.xs) {
+                icon()
+                    .accessibilityHidden(true)
+                Text(eyebrow)
+                    .strideEyebrow()
+                    .foregroundStyle(.textSecondary)
+                    .lineLimit(1)
+            }
+            Text(verbatim: figure)
+                .font(.dsTitle3)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(verbatim: caption)
+                .font(.dsCaption)
+                .foregroundStyle(.textSecondary)
+                .lineLimit(2)
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(AppSpacing.lg)
         .strideCard()
         .accessibilityElement(children: .combine)

@@ -32,6 +32,7 @@ struct DashboardView: View {
 
     @Environment(AppSettings.self) var appSettings
     @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppContainer.self) var container
     @Environment(\.modelContext) private var context
     @Query var profiles: [UserProfile]
@@ -168,19 +169,20 @@ struct DashboardView: View {
                         // three alert cards before it got to the run. The selected day's
                         // session, with its Start button, is now what Home leads with.
                         // One `stagger` step per section, in reading order, capped at six.
-                        selectedDaySection
-                            .strideEntrance(dashboardAppeared)
-                        // On a day with nothing to start, the free run is the day's
-                        // action, so it sits under today's card rather than below the
-                        // fold under the coach's tip.
-                        if !scheduledStartIsShowing {
-                            runButtons
-                                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
-                        }
                         if customHomeActive {
-                            // Customizable Home: the alert slot, then the runner's cards.
+                            // Customizable Home: the alert slot, then the runner's cards,
+                            // Today and Start a run among them, in the runner's order.
                             customHomeLeading(tip: tip)
                         } else {
+                            selectedDaySection
+                                .strideEntrance(dashboardAppeared)
+                            // On a day with nothing to start, the free run is the day's
+                            // action, so it sits under today's card rather than below the
+                            // fold under the coach's tip.
+                            if !scheduledStartIsShowing {
+                                runButtons
+                                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
+                            }
                             // December: the year in running, featured right under the day's
                             // own action rather than below the fold (`YearRecapSeason`).
                             if YearRecapSeason.isFeaturedSeason(), let recapYear = homeYearRecapYear {
@@ -577,7 +579,7 @@ struct DashboardView: View {
 
     // MARK: - Selected Day Section
 
-    private var selectedDaySection: some View {
+    var selectedDaySection: some View {
         VStack(alignment: .leading, spacing: AppSpacing.smPlus) {
             Text(selectedDayLabel)
                 .strideEyebrow()
@@ -782,7 +784,10 @@ struct DashboardView: View {
 
     /// Today is a rest day with a session coming: one card that says both, rather than a
     /// "Rest day" card and an "Up next" card stacked, with no hero between them.
+    /// Never on the customizable Home, where Up next is a card of its own in the runner's
+    /// order (Jacob, 2026-12-11: "make sure the ordering matches what the user selected").
     var restDayFoldsInNextUp: Bool {
+        guard !customHomeActive else { return false }
         guard Calendar.current.isDateInToday(selectedDate), nextUpSession != nil else { return false }
         switch selectedDayState {
         case .rest, .scheduled: return sessionsForSelectedDate.isEmpty

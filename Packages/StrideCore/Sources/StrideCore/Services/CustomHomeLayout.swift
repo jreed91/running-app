@@ -52,9 +52,15 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
     /// The cards on Home, top to bottom. Never holds a card twice.
     public private(set) var cards: [HomeCardKind]
 
-    public init(cards: [HomeCardKind]) {
+    /// The cards drawn half width (`HomeCardKind.canBeSmall`); the rest are full width.
+    /// Two small cards next to each other share a row (``rows(for:)``).
+    public private(set) var small: Set<HomeCardKind>
+
+    public init(cards: [HomeCardKind], small: Set<HomeCardKind> = []) {
         var seen = Set<HomeCardKind>()
-        self.cards = cards.filter { Self.catalog.contains($0) && seen.insert($0).inserted }
+        let cards = cards.filter { Self.catalog.contains($0) && seen.insert($0).inserted }
+        self.cards = cards
+        self.small = small.filter { $0.canBeSmall && cards.contains($0) }
     }
 
     /// What a first switch-on shows: the classic Home's cards in the classic order, so
@@ -76,6 +82,38 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
         cards.filter { available.contains($0) }
     }
 
+    // MARK: Sizes
+
+    public func isSmall(_ kind: HomeCardKind) -> Bool {
+        small.contains(kind)
+    }
+
+    /// Makes `kind` half width or full width. No change for a card that is always full
+    /// width or isn't on Home.
+    public mutating func setSmall(_ kind: HomeCardKind, _ isSmall: Bool) {
+        guard kind.canBeSmall, cards.contains(kind) else { return }
+        if isSmall { small.insert(kind) } else { small.remove(kind) }
+    }
+
+    /// The cards Home is showing (`shown`), as rows: two small cards next to each other
+    /// share a row; a small card without a small neighbour gets a row of its own, drawn
+    /// full width, so there's never a hole.
+    public func rows(for shown: [HomeCardKind]) -> [[HomeCardKind]] {
+        var rows: [[HomeCardKind]] = []
+        var index = 0
+        while index < shown.count {
+            let card = shown[index]
+            if isSmall(card), index + 1 < shown.count, isSmall(shown[index + 1]) {
+                rows.append([card, shown[index + 1]])
+                index += 2
+            } else {
+                rows.append([card])
+                index += 1
+            }
+        }
+        return rows
+    }
+
     // MARK: Editing
 
     /// Adds `kind` at `index` (the end when nil or past it). No change if it is already
@@ -89,6 +127,7 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
     /// Takes `kind` off Home.
     public mutating func remove(_ kind: HomeCardKind) {
         cards.removeAll { $0 == kind }
+        small.remove(kind)
     }
 
     /// Moves `kind` up (negative) or down (positive) by `offset` places, stopping at the
@@ -150,17 +189,36 @@ public struct CustomHomeLayout: Equatable, Sendable, Codable {
 
     // Raw strings, not `HomeCardKind` values: a layout saved by a newer build with a card
     // this build doesn't know still loads, without that card, instead of failing whole.
-    private enum CodingKeys: String, CodingKey { case cards }
+    // `small` arrived later (2026-12-11): a layout saved before it loads with every card
+    // full width.
+    //
+    // `version` 2 (2026-12-11): Today and Start a run became cards. A layout saved before
+    // gets them added at the top, where they used to be pinned, so nobody's Home moves.
+    private enum CodingKeys: String, CodingKey { case cards, small, version }
+
+    static let currentVersion = 2
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let raw = try container.decode([String].self, forKey: .cards)
-        self.init(cards: raw.compactMap(HomeCardKind.init(rawValue:)))
+        let small = try container.decodeIfPresent([String].self, forKey: .small) ?? []
+        let version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        var cards = raw.compactMap(HomeCardKind.init(rawValue:))
+        if version < 2 {
+            cards.removeAll { $0 == .today || $0 == .startRun }
+            cards.insert(contentsOf: [.today, .startRun], at: 0)
+        }
+        self.init(cards: cards, small: Set(small.compactMap(HomeCardKind.init(rawValue:))))
     }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(Self.currentVersion, forKey: .version)
         try container.encode(cards.map(\.rawValue), forKey: .cards)
+        if !small.isEmpty {
+            // Catalog order, so equal layouts encode the same.
+            try container.encode(Self.catalog.filter(small.contains).map(\.rawValue), forKey: .small)
+        }
     }
 }
 
@@ -182,18 +240,22 @@ extension CustomHomeLayout {
             switch self {
             case .everyday:
                 return CustomHomeLayout(cards: [
-                    .yearRecap, .trainingBreak, .raceCountdown, .nextUp, .weekSummary, .coachTip
+                    .today, .startRun, .yearRecap, .trainingBreak, .raceCountdown, .nextUp, .weekSummary, .coachTip
                 ])
             case .raceBuild:
                 return CustomHomeLayout(cards: [
-                    .raceCountdown, .nextUp, .readiness, .weekSummary, .coachTip, .trainingBreak
+                    .today, .startRun, .raceCountdown, .nextUp, .readiness, .weekSummary, .coachTip, .trainingBreak
                 ])
             case .numbers:
-                return CustomHomeLayout(cards: [
-                    .weekSummary, .weeklyDistance, .runDays, .easyPace, .month, .streak, .trainingBreak
-                ])
+                return CustomHomeLayout(
+                    cards: [
+                        .today, .startRun, .weekSummary, .weeklyDistance, .runDays, .easyPace, .month, .streak,
+                        .trainingBreak
+                    ],
+                    small: [.runDays, .easyPace, .month, .streak]
+                )
             case .justRun:
-                return CustomHomeLayout(cards: [.weather, .nextUp, .trainingBreak])
+                return CustomHomeLayout(cards: [.startRun, .weather, .today, .nextUp, .trainingBreak])
             }
         }
     }

@@ -79,4 +79,9 @@ final class CustomHomeModel {
     func move(fromOffsets source: IndexSet, toOffset destination: Int) {
         update { $0.move(fromOffsets: source, toOffset: destination) }
     }
+
+    /// Half width or full width.
+    func setSmall(_ kind: HomeCardKind, _ isSmall: Bool) {
+        update { $0.setSmall(kind, isSmall) }
+    }
 }

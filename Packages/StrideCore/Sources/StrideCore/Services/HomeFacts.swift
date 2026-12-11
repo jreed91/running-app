@@ -10,6 +10,11 @@ import Foundation
 
 /// The cards Home can show below today's session: the customizable Home's catalog.
 public enum HomeCardKind: String, Codable, CaseIterable, Sendable {
+    /// The selected day's session as the hero, with its Start button (2026-12-11: a card,
+    /// no longer pinned on the customizable Home).
+    case today
+    /// Start a free run, Plan a route and the unplanned strength session.
+    case startRun = "start_run"
     /// "This week": distance against the week's target, links to Plan.
     case weekSummary = "week"
     /// The next planned session after today's.
@@ -38,6 +43,20 @@ public enum HomeCardKind: String, Codable, CaseIterable, Sendable {
     case runDays = "run_days"
     /// Chart: each week's easy-run pace over the last 8 weeks (`HomeTrends.easyPace`).
     case easyPace = "easy_pace"
+}
+
+extension HomeCardKind {
+    /// Whether the card can be drawn half width, two to a row: the single-figure cards.
+    /// The others need the room for their words.
+    public var canBeSmall: Bool {
+        switch self {
+        case .weather, .readiness, .streak, .month, .weeklyDistance, .runDays, .easyPace:
+            return true
+        case .today, .startRun, .weekSummary, .nextUp, .raceCountdown, .coachTip, .trainingBreak, .yearRecap,
+             .lastRun:
+            return false
+        }
+    }
 }
 
 // MARK: - Facts

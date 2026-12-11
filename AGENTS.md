@@ -854,6 +854,11 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   stays up meanwhile; the rules' words after a failure, a throttle, or 8 s. Health warnings stay
   in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
+- **Today, Start a run, sizes** (2026-12-11): `HomeCardKind.today`/`.startRun` are catalog cards
+  (only the alert slot stays pinned); Up next never folds into Today there
+  (`restDayFoldsInNextUp` is false on this Home). `CustomHomeLayout.small` + `rows(for:)` put
+  two small cards (`canBeSmall`) side by side; a lone small card is full width. Layout JSON has
+  `version` 2: older layouts get Today + Start a run prepended on load.
 - **Chart cards** (`HomeChartCards.swift`, numbers in StrideCore `HomeTrends`): Weekly
   distance (8 weeks of bars), Run days (4-week dot grid), Easy pace (weekly easy-run pace
   line, faster is higher). No axes; tap opens Progress. They read Home's newest 60 runs, so
