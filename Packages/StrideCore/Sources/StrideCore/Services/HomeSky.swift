@@ -64,6 +64,8 @@ public struct HomeSky: Equatable, Sendable {
     public let arc: Double
     /// The Weather card's temperature, nil before it lands. Dresses the header's runner.
     public let temperatureCelsius: Double?
+    /// Christmas Eve or Day (`isChristmas`): a Santa hat and a sleigh in the sky.
+    public var christmas = false
 
     public init(phase: Phase, condition: Condition, arc: Double, temperatureCelsius: Double? = nil) {
         self.phase = phase
@@ -74,7 +76,15 @@ public struct HomeSky: Equatable, Sendable {
 
     /// What the header's runner wears for this weather.
     public var outfit: RunnerOutfit {
-        RunnerOutfit(condition: condition, temperatureCelsius: temperatureCelsius, sunUp: phase == .day)
+        let kit = RunnerOutfit(condition: condition, temperatureCelsius: temperatureCelsius, sunUp: phase == .day)
+        return christmas ? kit.wearing(.santa) : kit
+    }
+
+    /// December 24 or 25 in the runner's calendar (Jacob, 2026-12-11: "one more special
+    /// surprise for Christmas").
+    public static func isChristmas(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let parts = calendar.dateComponents([.month, .day], from: date)
+        return parts.month == 12 && (parts.day == 24 || parts.day == 25)
     }
 
     /// The sun is up from 6:00 to 20:00; outside that the moon is.
@@ -92,16 +102,20 @@ public struct HomeSky: Equatable, Sendable {
         condition: Condition,
         temperatureCelsius: Double? = nil,
         sun: SunTimes = .fallback,
+        christmas: Bool? = nil,
         calendar: Calendar = .current
     ) -> HomeSky {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         let minutes = (parts.hour ?? 12) * 60 + (parts.minute ?? 0)
-        return HomeSky(
+        var sky = HomeSky(
             phase: phase(minutes: minutes, sun: sun),
             condition: condition,
             arc: arc(minutes: minutes, sun: sun),
             temperatureCelsius: temperatureCelsius
         )
+        // Nil: from the date. A value forces it (Header debug).
+        sky.christmas = christmas ?? isChristmas(date, calendar: calendar)
+        return sky
     }
 
     /// Sunrise and sunset, minutes after local midnight.

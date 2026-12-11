@@ -105,3 +105,16 @@ struct RunnerStyle {
         )
     }
 }
+
+extension LivingHeaderScene {
+    /// A flat illustration's lit edge along a hill's crest (Jacob pointed at CARROT):
+    /// white by day, a cool blue at night.
+    func drawRim(of hill: HillCurve, in context: inout GraphicsContext, opacity: Double) {
+        let tone: Color = sky.showsSun ? .white : Color(red: 0.59, green: 0.65, blue: 0.9)
+        context.stroke(
+            hill.crest.offsetBy(dx: 0, dy: 1.2),
+            with: .color(tone.opacity(sky.showsSun ? opacity : opacity * 0.5)),
+            style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
+        )
+    }
+}

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import StrideCore
 
@@ -52,5 +53,23 @@ struct RunnerOutfitTests {
     @Test func skyCarriesTheTemperature() {
         let sky = HomeSky(phase: .night, condition: .clear, arc: 0.5, temperatureCelsius: -5)
         #expect(sky.outfit.head == .beanie && !sky.outfit.sunglasses)
+    }
+
+    @Test func christmasIsASantaHatOnEveAndDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Chicago"))
+        func day(_ month: Int, _ day: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 23)))
+        }
+        #expect(!HomeSky.isChristmas(try day(12, 23), calendar: calendar))
+        #expect(HomeSky.isChristmas(try day(12, 24), calendar: calendar))
+        #expect(HomeSky.isChristmas(try day(12, 25), calendar: calendar))
+        #expect(!HomeSky.isChristmas(try day(12, 26), calendar: calendar))
+        var sky = HomeSky(phase: .day, condition: .rain, arc: 0.5, temperatureCelsius: 2)
+        #expect(sky.outfit.head == .cap)
+        sky.christmas = true
+        #expect(sky.outfit.head == .santa)
+        // Only the hat changes: rain still means long sleeves and tights.
+        #expect(sky.outfit.sleeves == .long && sky.outfit.tights)
     }
 }

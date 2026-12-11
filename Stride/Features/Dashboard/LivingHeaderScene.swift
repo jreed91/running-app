@@ -10,8 +10,7 @@ struct LivingHeaderScene: View {
     let sky: HomeSky
     let time: TimeInterval
     let ground: CGFloat
-    /// The land behind the runner, from where they usually run.
-    var scenery: HomeScenery = .hills
+    var scenery: HomeScenery = .hills // the land behind the runner, from where they run
     /// Today's kind of day (which moments are likely), a forced `moment` (debug), and whether
     /// today's run is indoors (a treadmill in a lit gym on the hill, `drawIndoor`).
     var day: RunnerMoment.Day = .easy
@@ -46,6 +45,7 @@ struct LivingHeaderScene: View {
                 drawClouds(in: &context, size: skySize, palette: palette, count: 2)
                 drawSnow(in: &context, size: skySize)
             }
+            if sky.christmas { drawSleigh(in: &context, width: size.width, skyHeight: skySize.height) }
             drawHills(in: &context, size: size, skyHeight: skySize.height, palette: palette)
         }
     }
@@ -251,17 +251,6 @@ struct LivingHeaderScene: View {
         page.addLine(to: CGPoint(x: 0, y: bottom))
         page.closeSubpath()
         context.fill(page, with: .color(.surfacePrimary))
-    }
-
-    /// A flat illustration's lit edge along a hill's crest (Jacob pointed at CARROT):
-    /// white by day, a cool blue at night.
-    private func drawRim(of hill: HillCurve, in context: inout GraphicsContext, opacity: Double) {
-        let tone: Color = sky.showsSun ? .white : Color(red: 0.59, green: 0.65, blue: 0.9)
-        context.stroke(
-            hill.crest.offsetBy(dx: 0, dy: 1.2),
-            with: .color(tone.opacity(sky.showsSun ? opacity : opacity * 0.5)),
-            style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
-        )
     }
 
     /// The runner crosses the near hill (about 25 s, then a pause), dressed for the weather:
