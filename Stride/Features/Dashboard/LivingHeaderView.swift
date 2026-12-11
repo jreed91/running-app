@@ -35,6 +35,9 @@ struct LivingHeaderView<Ground: View>: View {
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
+    /// The sky's height above the ground (the greeting block), so Home can tell when the
+    /// hills have scrolled under the bar and darken its title.
+    var onSkyHeight: ((CGFloat) -> Void)?
     /// The week strip and the fixed cards, drawn on the scene's ground band (light by day,
     /// dark at night).
     @ViewBuilder let ground: Ground
@@ -57,9 +60,17 @@ struct LivingHeaderView<Ground: View>: View {
     /// status bar and a pull to refresh.
     private static var skyAbove: CGFloat { 900 }
 
+    /// Reports the sky's height (see `onSkyHeight`).
+    func reportingSkyHeight(_ action: @escaping (CGFloat) -> Void) -> Self {
+        var copy = self
+        copy.onSkyHeight = action
+        return copy
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             text
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onSkyHeight?($0) }
             // On the page's own background, in the app's appearance.
             ground
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
@@ -134,8 +145,8 @@ struct LivingHeaderView<Ground: View>: View {
         // The trailing column is the sky's: the sun or moon, and today's loop.
         .padding(.trailing, 104)
         .padding([.horizontal, .top], AppSpacing.lg)
-        // Room for the hills and the runner's trail under the words.
-        .padding(.bottom, AppSpacing.xxl * 2)
+        // Room for the hills and the runner (about 48pt tall) under the words.
+        .padding(.bottom, AppSpacing.xxl * 3)
         .frame(maxWidth: .infinity, minHeight: 148, alignment: .topLeading)
         .sceneTextShadow()
         .accessibilityElement(children: .combine)

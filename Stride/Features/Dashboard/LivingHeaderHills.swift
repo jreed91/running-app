@@ -34,6 +34,17 @@ struct HillCurve {
         return path
     }
 
+    /// The crest's height at `target` (an x position): the curve runs left to right, so a short bisection on its
+    /// parameter finds the point above `x`.
+    func y(atX target: CGFloat) -> CGFloat {
+        var low = 0.0, high = 1.0
+        for _ in 0..<16 {
+            let mid = (low + high) / 2
+            if point(at: mid).x < target { low = mid } else { high = mid }
+        }
+        return point(at: (low + high) / 2).y
+    }
+
     /// The crest at `progress` (0 to 1 along the curve), `raise` points above it.
     func point(at progress: Double, raise: CGFloat = 0) -> CGPoint {
         let along = min(max(progress, 0), 1)
@@ -104,11 +115,46 @@ struct RunnerFigure {
     /// Dressed for the weather (`HomeSky.outfit`).
     var outfit = RunnerOutfit(sleeves: .short, tights: false, head: .headband, gloves: false, sunglasses: false)
     var scale: CGFloat = 1.25
+    /// Extra forward lean, radians: a little into a climb, back on a descent.
+    var leanExtra: Double = 0
 
     private static let thigh: CGFloat = 6.4, shin: CGFloat = 6.3, foot: CGFloat = 2.4
     private static let torso: CGFloat = 8, upperArm: CGFloat = 4.2, forearm: CGFloat = 3.9
     private static let headRadius: CGFloat = 2.3
     private static let lean = 0.2
+
+    /// The ankle, relative to the hip, for a leg `cycle` of the way through its stride, at 1×.
+    private static func ankle(cycle: Double) -> CGPoint {
+        let figure = RunnerFigure(ground: .zero, stride: 0, scale: 1)
+        return figure.leg(from: .zero, cycle: cycle)[2]
+    }
+
+    /// How far the body travels in one stride (two steps) with the stance foot planted: the
+    /// distance each stance foot sweeps back under the hip, summed over a cycle (about 25pt
+    /// at 1×). Moving the runner by exactly this per stride stops the feet skating.
+    private static let unitStrideLength: CGFloat = {
+        let samples = 400
+        var length: CGFloat = 0
+        var previous: (near: Bool, x: CGFloat)?
+        for index in 0...samples {
+            let cycle = Double(index) / Double(samples)
+            let near = ankle(cycle: cycle), far = ankle(cycle: cycle + 0.5)
+            let nearStance = near.y >= far.y
+            let footX = nearStance ? near.x : far.x
+            if let previous, previous.near == nearStance { length += max(0, previous.x - footX) }
+            previous = (nearStance, footX)
+        }
+        return length
+    }()
+
+    static func strideLength(scale: CGFloat) -> CGFloat { unitStrideLength * scale }
+
+    /// Where the stance foot is, ahead of (+) or behind (-) the hip, so the step lands on the
+    /// hill under the foot rather than under the hip.
+    static func stanceOffset(stride: Double, scale: CGFloat) -> CGFloat {
+        let near = ankle(cycle: stride), far = ankle(cycle: stride + 0.5)
+        return (near.y >= far.y ? near.x : far.x) * scale
+    }
 
     /// One side's limb: its joints, its colours, and whether it catches the light.
     private struct Side {
@@ -155,7 +201,7 @@ struct RunnerFigure {
         return CGPoint(x: ground.x, y: ground.y - lowest - 1.2 * scale * flight)
     }
 
-    private var up: Double { Double.pi - Self.lean }
+    private var up: Double { Double.pi - Self.lean - leanExtra }
     private var shoulder: CGPoint { offset(hip, up, Self.torso) }
     private var head: CGPoint { offset(offset(shoulder, up - 0.1, 1.2), up - 0.15, Self.headRadius * 0.9) }
 

@@ -109,6 +109,11 @@ struct DashboardView: View {
     /// The living header's line, written by the AI Coach in that voice. See `HomeVoiceLine`.
     @State var homeVoiceLineModel = HomeVoiceLineModel()
     @State var showsCustomHomeEditor = false
+    /// The living header's sky height, and whether the sky is still behind the bar: the bar's
+    /// small "Home" title is white over the sky and turns ink once the page slides under it
+    /// (Jacob, after CARROT: "I also like how the scrolling works").
+    @State var customHomeSkyHeight: CGFloat = 180
+    @State private var skyBehindBar = true
     /// Counts pulls to refresh. The AI Coach's tip and line are asked for again on the
     /// next redraw after each pull rather than inside it: see `pullToRefresh`.
     @State private var pullRefreshCount = 0
@@ -251,22 +256,35 @@ struct DashboardView: View {
             .refreshable {
                 await pullToRefresh()
             }
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                // The hills take the bottom ~56pt of the sky; once they reach the bar, it's page.
+                geometry.contentOffset.y + geometry.contentInsets.top < customHomeSkyHeight - 56
+            } action: { _, behind in
+                skyBehindBar = behind
+            }
             .background(Color.surfacePrimary)
             // A large title like Plan, History and Progress. "Home" rather than "Today":
             // the selected day's section below already says "Today".
             .navigationTitle("Home")
-            // On the customizable Home the living header's greeting is the page's headline
-            // and its sky runs up behind the bar, so the bar shows no title (a black "Home"
-            // sat on the sky). The title stays for VoiceOver and the tab's back button.
+            // On the customizable Home the living header's greeting is the page's headline and
+            // its sky runs up behind the bar, so the bar keeps a small inline title of its own
+            // (the system's large black "Home" sat on the sky).
             .navigationBarTitleDisplayMode(customHomeActive ? .inline : .large)
             // Settings left the tab bar for this button: rarely visited, so it sits behind
             // the runner's profile rather than taking one of the everyday tabs.
             .toolbar {
                 if customHomeActive {
                     ToolbarItem(placement: .principal) {
-                        Color.clear
-                            .frame(width: 1, height: 1)
-                            .accessibilityHidden(true)
+                        // White over the sky, ink once the page is under the bar.
+                        Group {
+                            if skyBehindBar {
+                                Text("Home").foregroundStyle(.white).sceneTextShadow()
+                            } else {
+                                Text("Home").foregroundStyle(.primary)
+                            }
+                        }
+                        .font(.headline)
+                        .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: skyBehindBar)
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
