@@ -267,7 +267,7 @@ struct LivingHeaderScene: View {
     /// The runner crosses the near hill (about 25 s, then a pause), dressed for the weather:
     /// headlamp at night, footprints in snow, faded in fog, a moment each crossing; still at `time` 0.
     private func drawRunner(in context: inout GraphicsContext, along hill: HillCurve) {
-        if indoor && day != .rest { return drawIndoor(on: hill, in: &context) }
+        if indoor && day != .rest && day != .strength { return drawIndoor(on: hill, in: &context) }
         let scale: CGFloat = 1.9
         let snow = sky.condition == .snow
         let cadence = snow ? 1.0 : 1.35
@@ -277,7 +277,7 @@ struct LivingHeaderScene: View {
         let lap = crossing + 20
         let elapsed = time == 0 ? crossing * 0.32 : time.truncatingRemainder(dividingBy: lap)
         let picked = moment ?? .pick(lap: Int(time / lap), day: day, snowy: snow)
-        let chosen: RunnerMoment = time == 0 && day != .rest ? .run : picked
+        let chosen: RunnerMoment = time == 0 && day != .rest && day != .strength ? .run : picked
         if chosen.inPlace { return drawInPlace(chosen, elapsed: elapsed, lap: lap, on: hill, in: &context) }
         let motion = RunnerMotion(moment: chosen, elapsed: elapsed, crossing: crossing)
         guard motion.travel <= crossing else { return }

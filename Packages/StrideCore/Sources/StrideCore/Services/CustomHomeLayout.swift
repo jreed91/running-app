@@ -12,30 +12,17 @@ import Foundation
 //
 // Pure: the store is `UserDefaults`, the views are in the app.
 
-// MARK: - Which Home
+// MARK: - Retired settings
 
-/// Which Home a test build shows: the classic one or the one the runner arranges.
-public enum HomeExperiment: String, CaseIterable, Sendable {
-    /// The Home everyone on the App Store sees.
-    case classic
-    /// The runner arranges the cards (`CustomHomeLayout`).
-    case customizable
+/// Home settings that no longer exist, left in this device's defaults: the AI-arranged Home
+/// experiment (removed 2026-12-11) and the classic/customizable switch (removed 2026-12-11,
+/// when the customizable Home became everyone's Home).
+public enum HomeRetiredSettings {
+    static let keys = ["aiHomeLayoutEnabled", "aiHomeLayout", "aiHomeLayoutAttempt", "customHomeLayoutEnabled"]
 
-    public static func current(in defaults: UserDefaults = .standard) -> HomeExperiment {
-        defaults.bool(forKey: CustomHomeStore.enabledKey) ? .customizable : .classic
-    }
-
-    public static func select(_ experiment: HomeExperiment, in defaults: UserDefaults = .standard) {
-        defaults.set(experiment == .customizable, forKey: CustomHomeStore.enabledKey)
-    }
-
-    /// The AI-arranged Home experiment's switch, cached layout and last attempt, left in
-    /// testers' defaults when it was removed (2026-12-11).
-    static let retiredAIHomeKeys = ["aiHomeLayoutEnabled", "aiHomeLayout", "aiHomeLayoutAttempt"]
-
-    /// Clears what the removed AI-arranged Home left behind. Cheap; safe to call each launch.
-    public static func removeRetiredAIHome(from defaults: UserDefaults = .standard) {
-        for key in retiredAIHomeKeys where defaults.object(forKey: key) != nil {
+    /// Clears them. Cheap; safe to call each launch.
+    public static func remove(from defaults: UserDefaults = .standard) {
+        for key in keys where defaults.object(forKey: key) != nil {
             defaults.removeObject(forKey: key)
         }
     }
@@ -315,11 +302,9 @@ extension CustomHomeLayout {
 
 // MARK: - Store
 
-/// The runner's layout and the Settings switch, in this device's `UserDefaults`. Device-local
+/// The runner's layout, in this device's `UserDefaults`. Device-local
 /// because it is an experiment, not something to sync through CloudKit.
 public enum CustomHomeStore {
-    /// The Settings switch (TestFlight and Debug builds only). Read through `HomeExperiment`.
-    public static let enabledKey = "customHomeLayoutEnabled"
     static let layoutKey = "customHomeLayout"
 
     /// The saved layout, or the starter one before the runner has changed anything.

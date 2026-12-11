@@ -229,6 +229,26 @@ struct HomeVoiceTests {
 
     // MARK: Sky
 
+    /// Des Moines on 2026-12-11: sunrise about 7:28, sunset about 16:42 (NOAA).
+    @Test func sunTimesFollowTheDayAndPlace() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Chicago"))
+        let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 12)))
+        let sun = try #require(HomeSky.SunTimes.on(date, latitude: 41.59, longitude: -93.62, calendar: calendar))
+        #expect(abs(sun.sunrise - (7 * 60 + 28)) <= 5)
+        #expect(abs(sun.sunset - (16 * 60 + 42)) <= 5)
+        // 16:38 is dusk, 16:50 is night: the sky turns when the phone's appearance does.
+        func sky(_ hour: Int, _ minute: Int) throws -> HomeSky {
+            let time = try #require(calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date))
+            return HomeSky.at(time, condition: .clear, sun: sun, calendar: calendar)
+        }
+        #expect(try sky(16, 38).phase == .dusk)
+        #expect(try sky(16, 50).phase == .night)
+        #expect(try sky(12, 0).phase == .day)
+        // No sunset in the Arctic winter: keep the fallback.
+        #expect(HomeSky.SunTimes.on(date, latitude: 78, longitude: 15, calendar: calendar) == nil)
+    }
+
     @Test func skyFollowsTheClock() {
         #expect(HomeSky.at(at(hour: 7), condition: .clear).phase == .dawn)
         #expect(HomeSky.at(at(hour: 12), condition: .clear).phase == .day)

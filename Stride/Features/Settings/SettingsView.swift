@@ -76,11 +76,6 @@ struct SettingsView: View {
                     duringRunCard
                     musicRoutesGearCard
                     aiCoachCard
-                    // The Home experiment (customizable): TestFlight and
-                    // Debug builds only, outside `#if DEBUG` because TestFlight is Release.
-                    if AppSettings.isTestBuild {
-                        settingsSection("Home layout") { HomeExperimentPicker() }
-                    }
                     dataSyncCard
                     aboutCard
                     dangerCard
