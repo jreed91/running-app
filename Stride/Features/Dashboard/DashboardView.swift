@@ -47,7 +47,7 @@ struct DashboardView: View {
     /// An unplanned strength session was cut off mid-way (app closed, crash) and can be
     /// picked up again. Read on appear and when the session screen closes.
     @State private var canResumeUnplannedStrength = false
-    @State private var selectedDate = Date()
+    @State var selectedDate = Date()
     /// Timestamp of the last time the rearrange-workouts prompt was flagged
     /// (dismissed or acted on). Used to limit the prompt to once per week.
     @AppStorage(MissedWorkoutDetector.promptFlaggedDateKey) private var missedWorkoutPromptFlaggedInterval: Double = 0
@@ -105,6 +105,8 @@ struct DashboardView: View {
     @AppStorage(CustomHomeStore.enabledKey) var customHomeEnabled = false
     /// How the living header's coach talks (Calm, Warm, Cheeky). See `HomeVoice`.
     @AppStorage(HomeVoiceStore.key) var homeVoice: HomeVoice = .standard
+    /// The living header's line, written by the AI Coach in that voice. See `HomeVoiceLine`.
+    @State var homeVoiceLineModel = HomeVoiceLineModel()
     @State var showsCustomHomeEditor = false
 
     var activePlan: TrainingPlan? { activePlans.first }
@@ -142,20 +144,23 @@ struct DashboardView: View {
                 // The week strip scrolls with the page, so the large title collapses
                 // over it like every other tab's content.
                 VStack(spacing: 0) {
-                    WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
-                        .padding(.horizontal, AppSpacing.lg)
-                        .padding(.top, AppSpacing.sm)
+                    // The customizable Home opens on the living header instead, with the
+                    // same strip on its ground (one hero rather than two stacked cards).
+                    Group {
+                        if customHomeActive {
+                            customHomeHeader
+                        } else {
+                            WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
+                        }
+                    }
+                    .padding(.horizontal, AppSpacing.lg)
+                    .padding(.top, AppSpacing.sm)
 
                     // Two columns when the page is wide enough (iPhone Duo open, in
                     // landscape): what's on (today, alerts, the race, what's next) on the
                     // leading side; how the week is going and the ways to start on the
                     // trailing side. One column is the same order as always.
                     StrideColumns(spacing: AppSpacing.lg) {
-                        // Customizable Home: the living header, sky and coach lines.
-                        if customHomeActive {
-                            customHomeHeader
-                                .strideEntrance(dashboardAppeared)
-                        }
                         // Today first: the screen used to open on a week readout and up to
                         // three alert cards before it got to the run. The selected day's
                         // session, with its Start button, is now what Home leads with.
@@ -310,6 +315,12 @@ struct DashboardView: View {
             }
             // Keyed on the runner's situation, the findings and the day, so a new run, a
             // plan edit or a new morning asks the AI Coach for a new tip.
+            // The living header's AI line: a new moment, voice, run or day asks again.
+            .task(id: homeVoiceLineRefreshKey) {
+                try? await Task.sleep(for: .seconds(1.5))
+                guard !Task.isCancelled else { return }
+                await refreshHomeVoiceLine(force: false)
+            }
             .task(id: aiCoachTipRefreshKey) {
                 // Settle first: last night's readiness lands a moment after Home does and
                 // would otherwise start a second request.
@@ -1028,7 +1039,7 @@ struct DashboardView: View {
 
     /// What the AI Coach reads: Home's facts (two weeks of runs with
     /// the coach page's heart-rate read, this week's plan, the race, the break).
-    private var aiCoachTipFacts: HomeFacts {
+    var aiCoachTipFacts: HomeFacts {
         HomeFactsModel.facts(
             runs: recentWorkouts,
             plan: activePlan,
@@ -1128,6 +1139,7 @@ struct DashboardView: View {
             baselineDays: RecoveryReadiness.baselineDays
         )
         await refreshAICoachTip(force: true)
+        await refreshHomeVoiceLine(force: true)
     }
 
     /// Asks Apple's model (the runner's AI Coach choice, Private Cloud Compute by

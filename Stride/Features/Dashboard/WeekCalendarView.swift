@@ -6,16 +6,24 @@ import SwiftData
 struct WeekCalendarView: View {
     let activePlan: TrainingPlan?
     @Binding var selectedDate: Date
+    /// Drawn on the living header's ground band (customizable Home) rather than in a card
+    /// of its own: no card, and the dark appearance's colours, since the ground is dark in
+    /// every sky. See `LivingHeaderView`.
+    let onScene: Bool
 
     @State private var weekStart: Date
 
     @Environment(AppContainer.self) private var container
     @Environment(\.modelContext) private var context
+    /// The page's own appearance, read outside the strip's dark override, so the month
+    /// sheet opened from the strip on the header still follows the phone.
+    @Environment(\.colorScheme) private var pageScheme
 
     private let cal = Calendar.current
 
-    init(activePlan: TrainingPlan?, selectedDate: Binding<Date>) {
+    init(activePlan: TrainingPlan?, selectedDate: Binding<Date>, onScene: Bool = false) {
         self.activePlan = activePlan
+        self.onScene = onScene
         self._selectedDate = selectedDate
         self._weekStart = State(initialValue: selectedDate.wrappedValue.startOfWeek)
     }
@@ -26,8 +34,9 @@ struct WeekCalendarView: View {
             dayStrip
         }
         // The design system's DayCell strip sits in a card, like every other block on
-        // Home; on the bare page ground it read as loose text above the first card.
-        .strideCard()
+        // Home; on the bare page ground it read as loose text above the first card. On the
+        // living header the scene's ground is its card.
+        .modifier(WeekStripSurface(onScene: onScene))
         .onChange(of: selectedDate) { _, newDate in
             let target = newDate.startOfWeek
             guard !cal.isDate(target, inSameDayAs: weekStart) else { return }
@@ -61,6 +70,7 @@ struct WeekCalendarView: View {
             .sheet(isPresented: $isMonthCalendarPresented) {
                 MonthCalendarView(activePlan: activePlan, selectedDate: $selectedDate)
                     .strideSheet()
+                    .environment(\.colorScheme, pageScheme)
             }
             Spacer()
             if let label = planWeekLabel {
@@ -403,5 +413,19 @@ private struct DayCell: View {
         // about 2.8:1, so the number stays `.primary` (bold) like any other day.
         if isToday { return .onFill }
         return .primary
+    }
+}
+
+/// The strip's surface: its own card on the classic Home; on the living header's dark
+/// ground, no card and the dark appearance's colours.
+private struct WeekStripSurface: ViewModifier {
+    let onScene: Bool
+
+    func body(content: Content) -> some View {
+        if onScene {
+            content.environment(\.colorScheme, .dark)
+        } else {
+            content.strideCard()
+        }
     }
 }

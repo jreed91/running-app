@@ -329,6 +329,23 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
         return generated.toDraft()
     }
 
+    func generateHomeVoiceLine(
+        instructions: String,
+        prompt: String,
+        useServerModel: Bool
+    ) async throws -> String {
+        let generated = try await generate(
+            instructions: instructions,
+            prompt: prompt,
+            generating: GeneratedHomeVoiceLine.self,
+            useServerModel: useServerModel,
+            // One line in a set voice about a moment the rules already chose: a rewording,
+            // like the tip rewrites.
+            reasoning: .light
+        )
+        return generated.line
+    }
+
     // MARK: - Session / model resolution
 
     /// Runs `work` against a session on the Private Cloud Compute model when the runner

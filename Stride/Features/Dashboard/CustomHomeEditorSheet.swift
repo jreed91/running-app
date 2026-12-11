@@ -41,7 +41,7 @@ struct CustomHomeEditorSheet: View {
                 } header: {
                     Text("Coach voice")
                 } footer: {
-                    Text("How the greeting at the top of Home talks. Tap it there for another line.")
+                    Text("How the line at the top of Home talks. The AI Coach writes it in this voice.")
                 }
                 Section {
                     if model.layout.cards.isEmpty {

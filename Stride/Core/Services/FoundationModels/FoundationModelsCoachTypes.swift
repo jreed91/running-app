@@ -216,6 +216,13 @@ struct GeneratedHomeCoachTip: Sendable {
     let message: String
 }
 
+@available(iOS 26.0, *)
+@Generable
+struct GeneratedHomeVoiceLine: Sendable {
+    @Guide(description: "One or two short sentences addressed to \"you\", under 110 characters, in the voice asked for. No exclamation marks or emoji. Copy any number exactly as written in the facts, and add no other numbers")
+    let line: String
+}
+
 // MARK: - Mapping to the existing structured value types
 
 @available(iOS 26.0, *)

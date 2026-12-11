@@ -33,28 +33,37 @@ extension DashboardView {
         reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 18))
     }
 
-    /// The living header: the sky of the moment over "Good morning" and the coach's lines
-    /// about the day, in the runner's voice, from the app's own numbers. See `LivingHeaderView`.
+    /// The rules' greeting for now, in the runner's voice: the header's fallback line and
+    /// the AI Coach's brief. See `HomeGreeting`.
+    var customHomeGreeting: HomeGreeting {
+        let now = Date()
+        let today = workoutOnDay(now)
+        return HomeGreeting.make(
+            now: now,
+            today: today?.workoutType,
+            todayDone: customHomeTodayDone(today, now: now),
+            streak: HomeFactsModel.streak(runs: recentWorkouts, now: now),
+            race: racePlan.flatMap { plan in plan.phase.daysOut.map { (name: plan.raceName, daysOut: $0) } },
+            voice: homeVoice
+        )
+    }
+
+    private func customHomeTodayDone(_ today: ScheduledWorkout?, now: Date) -> Bool {
+        let ranToday = recentWorkouts.first.map { Calendar.current.isDate($0.date, inSameDayAs: now) } ?? false
+        return (today?.isCompleted ?? false) || ranToday
+    }
+
+    /// The living header: the sky of the moment over the greeting, the coach's line in the
+    /// runner's voice (the AI Coach's when it has one for now, else the rules'), and the
+    /// week strip on the scene's ground. See `LivingHeaderView`.
     var customHomeHeader: some View {
         let now = Date()
         let today = workoutOnDay(now)
-        let ranToday = recentWorkouts.first.map { Calendar.current.isDate($0.date, inSameDayAs: now) } ?? false
-        let todayDone = (today?.isCompleted ?? false) || ranToday
-        let race = racePlan.flatMap { plan in plan.phase.daysOut.map { (name: plan.raceName, daysOut: $0) } }
+        let greeting = customHomeGreeting
         let weather = homeFactsModel.weather
-        let condition = weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear
         let unit = appSettings.unitPreference
-        let greeting = HomeGreeting.make(
-            now: now,
-            today: today?.workoutType,
-            todayDone: todayDone,
-            streak: HomeFactsModel.streak(runs: recentWorkouts, now: now),
-            race: race,
-            weather: weather.map { (condition: condition, temperature: $0.temperatureString(unit: unit)) },
-            voice: homeVoice
-        )
         let route: LivingHeaderRoute
-        if todayDone {
+        if customHomeTodayDone(today, now: now) {
             route = .done
         } else if let type = today?.workoutType, type != .rest {
             route = .planned
@@ -62,10 +71,54 @@ extension DashboardView {
             route = .none
         }
         return LivingHeaderView(
-            greeting: greeting,
-            condition: condition,
+            title: greeting.title,
+            line: homeVoiceLineText(for: greeting) ?? greeting.line,
+            condition: weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear,
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
+        ) {
+            WeekCalendarView(activePlan: activePlan, selectedDate: $selectedDate, onScene: true)
+        }
+    }
+
+    // MARK: AI-written line
+
+    /// On with the customizable Home and the AI Coach; never in tests.
+    var homeVoiceLineActive: Bool {
+        customHomeActive && appSettings.aiInsightsEnabled
+            && !UITestingSupport.isEnabled && !UITestingSupport.isHostingUnitTests
+    }
+
+    private func homeVoiceLineFingerprint(for greeting: HomeGreeting) -> String {
+        HomeVoiceLine.fingerprint(
+            facts: aiCoachTipFacts, greeting: greeting, voice: homeVoice, unit: appSettings.unitPreference
+        )
+    }
+
+    /// The AI Coach's line when it was written for this moment, voice and day.
+    private func homeVoiceLineText(for greeting: HomeGreeting) -> String? {
+        guard homeVoiceLineActive else { return nil }
+        return homeVoiceLineModel.current(fingerprint: homeVoiceLineFingerprint(for: greeting))
+    }
+
+    /// Changes when the line should be asked for again: the moment, the voice, the
+    /// runner's situation or the day. Empty while off.
+    var homeVoiceLineRefreshKey: String {
+        guard homeVoiceLineActive else { return "" }
+        let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
+        return "\(day)|" + homeVoiceLineFingerprint(for: customHomeGreeting)
+    }
+
+    func refreshHomeVoiceLine(force: Bool) async {
+        guard homeVoiceLineActive else { return }
+        await homeVoiceLineModel.refresh(
+            force: force,
+            service: container.aiCoachService,
+            provider: appSettings.aiProvider,
+            unit: appSettings.unitPreference,
+            voice: homeVoice,
+            facts: aiCoachTipFacts,
+            greeting: customHomeGreeting
         )
     }
 
