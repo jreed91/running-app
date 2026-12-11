@@ -137,38 +137,44 @@ extension DashboardView {
         )
     }
 
-    /// The alert slot, pinned, then the runner's cards. Each card's long press offers
-    /// Move up, Move down, Remove and Edit Home.
+    /// The alert slot, pinned, then the runner's cards in rows: two small cards next to
+    /// each other share one. Each card's long press offers Move up, Move down, its size,
+    /// Remove and Edit Home.
     @ViewBuilder
     func customHomeLeading(tip: ShownCoachTip) -> some View {
         let cards = customHomeCards(tip: tip)
+        let layout = customHomeModel.layout
+        // Small cards stack full width at accessibility sizes.
+        let rows = dynamicTypeSize.isAccessibilitySize ? cards.map { [$0] } : layout.rows(for: cards)
         alertSlot
-            .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger)
+            .strideEntrance(dashboardAppeared)
         VStack(spacing: AppSpacing.lg) {
             if cards.isEmpty {
-                CustomHomeEmptyCard(hasCards: !customHomeModel.layout.cards.isEmpty) {
+                CustomHomeEmptyCard(hasCards: !layout.cards.isEmpty) {
                     showsCustomHomeEditor = true
                 }
                 .transition(.opacity)
             }
-            ForEach(Array(cards.enumerated()), id: \.element) { index, kind in
-                homeCard(kind, tip: tip.content)
-                    .contextMenu { customHomeMenu(kind, shown: cards) }
-                    .transition(customHomeTransition)
-                    .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * Double(min(index + 2, 6)))
+            ForEach(Array(rows.enumerated()), id: \.element) { index, row in
+                HStack(alignment: .top, spacing: AppSpacing.lg) {
+                    ForEach(row, id: \.self) { kind in
+                        homeCard(kind, tip: tip.content, small: row.count > 1)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .contextMenu { customHomeMenu(kind, shown: cards) }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .transition(customHomeTransition)
+                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * Double(min(index + 1, 6)))
             }
         }
-        .animation(customHomeMotion, value: cards)
+        .animation(customHomeMotion, value: rows)
         .sensoryFeedback(.selection, trigger: customHomeModel.layout)
     }
 
-    /// Under the cards: the run buttons when today's Start is above, then the footer.
+    /// Under the cards: the footer. The run buttons are a card now (`startRun`).
     @ViewBuilder
     var customHomeTrailing: some View {
-        if scheduledStartIsShowing {
-            runButtons
-                .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * 6)
-        }
         CustomHomeFooter {
             showsCustomHomeEditor = true
         }
@@ -189,6 +195,18 @@ extension DashboardView {
             Label("Move down", systemImage: "arrow.down")
         }
         .disabled(!layout.canMove(kind, by: 1, among: shown))
+        if kind.canBeSmall {
+            let small = layout.isSmall(kind)
+            Button {
+                withAnimation(customHomeMotion) { customHomeModel.setSmall(kind, !small) }
+            } label: {
+                if small {
+                    Label("Make full width", systemImage: "rectangle")
+                } else {
+                    Label("Make small", systemImage: "square.split.2x1")
+                }
+            }
+        }
         Button(role: .destructive) {
             withAnimation(customHomeMotion) { customHomeModel.remove(kind) }
         } label: {

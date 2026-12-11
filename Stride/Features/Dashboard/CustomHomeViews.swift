@@ -14,6 +14,8 @@ extension HomeCardKind {
     /// The card's name in the editor.
     var editorTitle: LocalizedStringKey {
         switch self {
+        case .today: return "Today"
+        case .startRun: return "Start a run"
         case .weekSummary: return "This week"
         case .nextUp: return "Up next"
         case .raceCountdown: return "Race countdown"
@@ -34,6 +36,8 @@ extension HomeCardKind {
     /// One line on what it shows.
     var editorSummary: LocalizedStringKey {
         switch self {
+        case .today: return "Today's session and its Start button"
+        case .startRun: return "Free run, plan a route, strength"
         case .weekSummary: return "Distance against the week's target"
         case .nextUp: return "The session after today's"
         case .raceCountdown: return "Days to your goal race"
@@ -55,6 +59,8 @@ extension HomeCardKind {
     /// doesn't look broken.
     var editorWaitsFor: LocalizedStringKey {
         switch self {
+        case .today: return "Always shows"
+        case .startRun: return "Always shows"
         case .weekSummary: return "Shows once a plan is running"
         case .nextUp: return "Shows when a session is coming up"
         case .raceCountdown: return "Shows in the weeks before a race"
@@ -74,6 +80,8 @@ extension HomeCardKind {
 
     var editorIcon: StrideIconName {
         switch self {
+        case .today: return .calendar
+        case .startRun: return .run
         case .weekSummary: return .chart
         case .nextUp: return .play
         case .raceCountdown: return .flag

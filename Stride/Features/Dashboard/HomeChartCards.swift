@@ -15,6 +15,8 @@ struct HomeChartCard<Chart: View>: View {
     let caption: String
     /// What the chart shows, for VoiceOver.
     let summary: String
+    /// Half width, two to a row: the chart goes under the figure and the caption drops.
+    var small = false
     @ViewBuilder let chart: () -> Chart
 
     @Environment(AppContainer.self) private var container
@@ -38,7 +40,22 @@ struct HomeChartCard<Chart: View>: View {
 
     @ViewBuilder
     private var layout: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+        if small {
+            VStack(alignment: .leading, spacing: AppSpacing.xs) {
+                Text(eyebrow)
+                    .strideEyebrow()
+                    .foregroundStyle(.textSecondary)
+                    .lineLimit(1)
+                Text(verbatim: figure)
+                    .font(.dsTitle3)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                chart().frame(height: 48)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: AppSpacing.md) {
                 words
                 chart().frame(height: 56)
@@ -92,6 +109,7 @@ private struct ChartDrawIn: ViewModifier {
 struct HomeWeeklyDistanceCard: View {
     let weekly: HomeTrends.WeeklyDistance
     let unit: UnitPreference
+    var small = false
 
     @State private var drawn = false
 
@@ -104,7 +122,8 @@ struct HomeWeeklyDistanceCard: View {
             summary: String(localized: """
                 Weekly distance for \(weekly.weeks.count) weeks, highest \
                 \(weekly.highestMeters.distanceString(unit: unit)).
-                """)
+                """),
+            small: small
         ) {
             Chart {
                 ForEach(weekly.weeks) { week in
@@ -132,6 +151,7 @@ struct HomeWeeklyDistanceCard: View {
 
 struct HomeRunDaysCard: View {
     let days: HomeTrends.RunDays
+    var small = false
 
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -145,7 +165,8 @@ struct HomeRunDaysCard: View {
             ),
             summary: String(
                 localized: "A dot for each day of the last \(days.weeks.count) weeks, filled on days with a run."
-            )
+            ),
+            small: small
         ) {
             Grid(horizontalSpacing: AppSpacing.xs, verticalSpacing: AppSpacing.xs) {
                 ForEach(Array(days.weeks.enumerated()), id: \.offset) { row, week in
@@ -189,6 +210,7 @@ struct HomeRunDaysCard: View {
 struct HomeEasyPaceCard: View {
     let pace: HomeTrends.EasyPace
     let unit: UnitPreference
+    var small = false
 
     @State private var drawn = false
 
@@ -213,7 +235,8 @@ struct HomeEasyPaceCard: View {
             eyebrow: "Easy pace",
             figure: pace.latest.paceString(unit: unit),
             caption: caption,
-            summary: String(localized: "Easy-run pace each week for \(pace.weeks) weeks. Faster is higher.")
+            summary: String(localized: "Easy-run pace each week for \(pace.weeks) weeks. Faster is higher."),
+            small: small
         ) {
             Chart {
                 ForEach(pace.points) { point in

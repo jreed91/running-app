@@ -15,7 +15,7 @@ extension DashboardView {
 
     /// The catalog cards that have something to show right now.
     func availableHomeCards(weather: WorkoutWeather?, hasCoachTip: Bool) -> [HomeCardKind] {
-        var kinds: [HomeCardKind] = [.weekSummary]
+        var kinds: [HomeCardKind] = [.today, .startRun, .weekSummary]
         if nextUpSession != nil, !restDayFoldsInNextUp { kinds.append(.nextUp) }
         if racePlan != nil { kinds.append(.raceCountdown) }
         if hasCoachTip { kinds.append(.coachTip) }
@@ -56,11 +56,16 @@ extension DashboardView {
         return readiness
     }
 
-    /// One catalog card, drawn the way the classic Home draws it.
+    /// One catalog card, drawn the way the classic Home draws it; `small` for half width
+    /// (`HomeCardKind.canBeSmall` cards only, two to a row).
     @ViewBuilder
-    func homeCard(_ kind: HomeCardKind, tip: HomeCoachTip.Content?) -> some View {
+    func homeCard(_ kind: HomeCardKind, tip: HomeCoachTip.Content?, small: Bool = false) -> some View {
         let unit = appSettings.unitPreference
         switch kind {
+        case .today:
+            selectedDaySection
+        case .startRun:
+            runButtons
         case .weekSummary:
             weekSummaryRow
         case .nextUp:
@@ -85,23 +90,27 @@ extension DashboardView {
                 }
             }
         case .weather:
-            if let weather = homeFactsModel.weather { HomeWeatherCard(weather: weather, unit: unit) }
+            if let weather = homeFactsModel.weather { HomeWeatherCard(weather: weather, unit: unit, small: small) }
         case .lastRun:
             if let run = lastRecentRun { HomeLastRunCard(run: run, unit: unit) }
         case .readiness:
-            if let readiness = homeReadiness { HomeReadinessCard(readiness: readiness) }
+            if let readiness = homeReadiness { HomeReadinessCard(readiness: readiness, small: small) }
         case .streak:
-            if let streak = HomeFactsModel.streak(runs: recentWorkouts) { HomeStreakCard(streak: streak) }
+            if let streak = HomeFactsModel.streak(runs: recentWorkouts) { HomeStreakCard(streak: streak, small: small) }
         case .month:
-            if let month = HomeFactsModel.month(runs: recentWorkouts) { HomeMonthCard(month: month, unit: unit) }
+            if let month = HomeFactsModel.month(runs: recentWorkouts) {
+                HomeMonthCard(month: month, unit: unit, small: small)
+            }
         case .weeklyDistance:
             if let weekly = HomeFactsModel.weeklyDistance(runs: recentWorkouts) {
-                HomeWeeklyDistanceCard(weekly: weekly, unit: unit)
+                HomeWeeklyDistanceCard(weekly: weekly, unit: unit, small: small)
             }
         case .runDays:
-            if let days = HomeFactsModel.runDays(runs: recentWorkouts) { HomeRunDaysCard(days: days) }
+            if let days = HomeFactsModel.runDays(runs: recentWorkouts) { HomeRunDaysCard(days: days, small: small) }
         case .easyPace:
-            if let pace = HomeFactsModel.easyPace(runs: recentWorkouts) { HomeEasyPaceCard(pace: pace, unit: unit) }
+            if let pace = HomeFactsModel.easyPace(runs: recentWorkouts) {
+                HomeEasyPaceCard(pace: pace, unit: unit, small: small)
+            }
         }
     }
 }

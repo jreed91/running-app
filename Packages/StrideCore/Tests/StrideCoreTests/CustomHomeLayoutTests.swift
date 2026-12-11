@@ -25,7 +25,7 @@ struct CustomHomeLayoutTests {
         let layout = CustomHomeLayout(cards: [.streak, .weekSummary])
         #expect(layout.hidden.count == CustomHomeLayout.catalog.count - 2)
         #expect(!layout.hidden.contains(.streak))
-        #expect(layout.hidden.first == .nextUp)
+        #expect(layout.hidden.first == .today)
     }
 
     @Test func cardsToShowKeepsTheRunnersOrderAndSkipsEmptyCards() {
@@ -119,10 +119,11 @@ struct CustomHomeLayoutTests {
         #expect(edited.matchingPreset == nil)
     }
 
-    /// The starter keeps the classic Home's order: recap, break, race, next up, week, tip.
+    /// The starter keeps the classic Home's order: today, the run buttons, recap, break,
+    /// race, next up, week, tip.
     @Test func starterIsTheClassicOrder() {
         #expect(CustomHomeLayout.starter.cards == [
-            .yearRecap, .trainingBreak, .raceCountdown, .nextUp, .weekSummary, .coachTip
+            .today, .startRun, .yearRecap, .trainingBreak, .raceCountdown, .nextUp, .weekSummary, .coachTip
         ])
     }
 
@@ -140,9 +141,62 @@ struct CustomHomeLayoutTests {
 
     /// A newer build's card this build doesn't know is dropped, not the whole layout.
     @Test func unknownCardsAreDroppedOnLoad() throws {
-        let json = Data(#"{"cards":["streak","hologram","week"]}"#.utf8)
+        let json = Data(#"{"version":2,"cards":["streak","hologram","week"]}"#.utf8)
         let layout = try JSONDecoder().decode(CustomHomeLayout.self, from: json)
         #expect(layout.cards == [.streak, .weekSummary])
+    }
+
+    /// Before Today and Start a run were cards they were pinned on top: an old layout gets
+    /// them there, so nothing moves on update.
+    @Test func oldLayoutsGetTodayAndStartRunOnTop() throws {
+        let json = Data(#"{"cards":["streak","week"]}"#.utf8)
+        let layout = try JSONDecoder().decode(CustomHomeLayout.self, from: json)
+        #expect(layout.cards == [.today, .startRun, .streak, .weekSummary])
+        // Saved again, it stays as the runner arranges it.
+        var moved = layout
+        moved.move(.today, by: 3)
+        let again = try JSONDecoder().decode(CustomHomeLayout.self, from: JSONEncoder().encode(moved))
+        #expect(again == moved)
+    }
+
+    @Test func presetsLeadWithTodayOrTheRunButtons() {
+        for preset in CustomHomeLayout.Preset.allCases {
+            #expect(preset.layout.cards.prefix(3).contains(.today))
+            #expect(preset.layout.cards.contains(.startRun))
+        }
+    }
+
+    // MARK: Sizes
+
+    @Test func onlySingleFigureCardsCanBeSmall() {
+        var layout = CustomHomeLayout(cards: [.today, .streak, .month], small: [.today, .streak])
+        #expect(layout.small == [.streak])
+        layout.setSmall(.today, true)
+        #expect(!layout.isSmall(.today))
+        layout.setSmall(.weather, true)
+        #expect(!layout.isSmall(.weather))
+        layout.setSmall(.month, true)
+        #expect(layout.isSmall(.month))
+        layout.remove(.month)
+        #expect(!layout.isSmall(.month))
+    }
+
+    @Test func smallNeighboursShareARowAndALoneOneIsFullWidth() {
+        let layout = CustomHomeLayout(
+            cards: [.today, .streak, .month, .runDays, .weeklyDistance, .easyPace],
+            small: [.streak, .month, .runDays, .easyPace]
+        )
+        let rows = layout.rows(for: layout.cards)
+        #expect(rows == [[.today], [.streak, .month], [.runDays], [.weeklyDistance], [.easyPace]])
+        // Rows follow what's shown: with the month card hidden today, streak and run days pair.
+        #expect(layout.rows(for: [.today, .streak, .runDays]) == [[.today], [.streak, .runDays]])
+    }
+
+    @Test func sizesSurviveSaving() throws {
+        let layout = CustomHomeLayout.Preset.numbers.layout
+        let again = try JSONDecoder().decode(CustomHomeLayout.self, from: JSONEncoder().encode(layout))
+        #expect(again == layout)
+        #expect(again.isSmall(.runDays))
     }
 
     // MARK: Experiment switch

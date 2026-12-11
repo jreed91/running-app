@@ -62,7 +62,11 @@ struct CustomHomeEditorSheet: View {
                 } header: {
                     Text("On your Home")
                 } footer: {
-                    Text("Today's session, its Start button and alerts always stay on top.")
+                    if model.layout.cards.contains(.today) {
+                        Text("Alerts always stay on top.")
+                    } else {
+                        Text("Alerts always stay on top. Today's session is only on Plan now.")
+                    }
                 }
                 if !model.layout.hidden.isEmpty {
                     Section("Add a card") {
@@ -215,6 +219,8 @@ struct CustomHomeEditorSheet: View {
                     .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Room for the size picker, which sits over the row's end.
+            .padding(.trailing, placed && kind.canBeSmall ? 76 : 0)
             Spacer(minLength: 0)
             if !placed {
                 StrideIcon(name: .plus, size: 16, color: .brand, strokeWeight: 2.2)
@@ -224,5 +230,49 @@ struct CustomHomeEditorSheet: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("customHome.row.\(kind.rawValue)")
+        .overlay(alignment: .trailing) {
+            if placed && kind.canBeSmall {
+                CustomHomeSizePicker(isSmall: model.layout.isSmall(kind)) { small in
+                    withAnimation(motion) { model.setSmall(kind, small) }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Size
+
+/// Wide or small, for a card that can sit two to a row. Two small glyph buttons rather
+/// than a segmented control: it sits at the end of a list row in edit mode.
+struct CustomHomeSizePicker: View {
+    let isSmall: Bool
+    let onChange: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: AppSpacing.xxs) {
+            option(small: false, symbol: "rectangle", label: "Full width")
+            option(small: true, symbol: "square.split.2x1", label: "Half width")
+        }
+        .padding(AppSpacing.xxs)
+        .background(Capsule().fill(.surfaceTertiary))
+    }
+
+    private func option(small: Bool, symbol: String, label: LocalizedStringKey) -> some View {
+        let selected = small == isSmall
+        return Button {
+            onChange(small)
+        } label: {
+            Image(systemName: symbol)
+                .font(.dsCaption.weight(.semibold))
+                .foregroundStyle(selected ? Color.onFill : Color.secondary)
+                .frame(width: 32, height: 26)
+                .background {
+                    if selected { Capsule().fill(.route) }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: isSmall)
     }
 }
