@@ -826,6 +826,10 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
 - **Editing**: "Edit Home" in Home's toolbar and footer opens `CustomHomeEditorSheet` at
   half height so Home's cards move behind it; a long press on a card offers Move up,
   Move down, Remove, Edit Home.
+- **Saved layouts** (`SavedHomeLayouts`, device-local `SavedHomeLayoutsStore`): "Save as…"
+  in Edit Home's *Start from* row keeps the current cards under a name (up to six, one per
+  name, case-insensitive). A tap applies one; a long press updates, renames or deletes it.
+  Applying copies the cards: later edits to Home don't change the saved layout.
 - **Living header** (`LivingHeaderView`): a painted sky (time of day, WeatherKit conditions,
   hills) with today's route (dashed before the run, drawn once in the route gradient after
   it, the start pin riding it) under the greeting. Rules are StrideCore's `HomeSky` and

@@ -11,6 +11,8 @@ import Observation
 final class CustomHomeModel {
 
     private(set) var layout: CustomHomeLayout = CustomHomeStore.load()
+    /// Layouts the runner kept under a name, offered after the presets in Edit Home.
+    private(set) var saved: SavedHomeLayouts = SavedHomeLayoutsStore.load()
     /// The card added last, so the editor and Home can mark it for a moment.
     private(set) var lastAdded: HomeCardKind?
 
@@ -27,6 +29,38 @@ final class CustomHomeModel {
 
     func apply(_ preset: CustomHomeLayout.Preset) {
         update { $0 = preset.layout }
+    }
+
+    func apply(_ entry: SavedHomeLayout) {
+        update { $0 = entry.layout }
+    }
+
+    /// Keeps Home's current cards under `name`; false when the name is empty or all
+    /// `SavedHomeLayouts.limit` places are taken by other names.
+    @discardableResult
+    func saveCurrent(as name: String) -> Bool {
+        changeSaved { $0.save(layout, as: name) != nil }
+    }
+
+    func updateSaved(_ entry: SavedHomeLayout) {
+        changeSaved { $0.update(entry.id, to: layout); return true }
+    }
+
+    @discardableResult
+    func rename(_ entry: SavedHomeLayout, to name: String) -> Bool {
+        changeSaved { $0.rename(entry.id, to: name) }
+    }
+
+    func delete(_ entry: SavedHomeLayout) {
+        changeSaved { $0.delete(entry.id); return true }
+    }
+
+    private func changeSaved(_ change: (inout SavedHomeLayouts) -> Bool) -> Bool {
+        var edited = saved
+        guard change(&edited) else { return false }
+        saved = edited
+        SavedHomeLayoutsStore.save(edited)
+        return true
     }
 
     func add(_ kind: HomeCardKind) {
