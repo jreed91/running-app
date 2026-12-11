@@ -47,9 +47,6 @@ struct SettingsView: View {
     @State private var pccStatus: ServerModelStatus?
     /// The What's New sheet opened from the TestFlight card. Outside `#if DEBUG` like `pccStatus`.
     @State private var whatsNewPreview: Release?
-    /// The AI-arranged Home experiment (`HomeLayout`): device-local, outside `#if DEBUG`
-    /// because TestFlight (a Release build) shows it too.
-    @AppStorage(HomeLayoutStore.enabledKey) private var aiHomeEnabled = false
     @State private var whatsNewResetDone = false
     #if DEBUG
     @State private var seedWeeks = 8
@@ -79,6 +76,11 @@ struct SettingsView: View {
                     duringRunCard
                     musicRoutesGearCard
                     aiCoachCard
+                    // The Home experiments (AI-arranged, customizable): TestFlight and
+                    // Debug builds only, outside `#if DEBUG` because TestFlight is Release.
+                    if AppSettings.isTestBuild {
+                        settingsSection("Home layout") { HomeExperimentPicker() }
+                    }
                     dataSyncCard
                     aboutCard
                     dangerCard
@@ -516,14 +518,6 @@ struct SettingsView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Where coaching runs")
                 .padding(AppSpacing.lg)
-                // The AI-arranged Home experiment: TestFlight and Debug builds only.
-                if AppSettings.isTestBuild {
-                    rowDivider
-                    settingsRow(icon: .sparkles, iconColor: .brand, title: "AI-arranged Home") {
-                        Toggle("AI-arranged Home", isOn: $aiHomeEnabled).labelsHidden().tint(.brand)
-                    }
-                    .accessibilityIdentifier("settings.aiHome")
-                }
                 if appSettings.aiProvider == .applePrivateCloud,
                    let status = pccStatus,
                    status.quotaMessage != nil || status.canRequestLimitIncrease {

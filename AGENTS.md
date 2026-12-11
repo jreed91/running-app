@@ -811,8 +811,9 @@ Reference: [Adding server-side intelligence with Private Cloud Compute](https://
 
 ### AI-arranged Home (experiment)
 
-TestFlight and Debug builds only, behind Settings → AI Coach → "AI-arranged Home"
-(device-local `HomeLayoutStore.enabledKey`, off by default, needs the AI Coach on).
+TestFlight and Debug builds only, behind Settings → Home layout → "AI" (device-local
+`HomeLayoutStore.enabledKey`, off by default, needs the AI Coach on). Exclusive with the
+customizable Home below: `HomeExperiment.select` turns one off when the other goes on.
 
 - **A fixed catalog, not free UI.** `HomeCardKind` lists the cards a model may place
   below today's session; the model picks, orders and headlines them and writes one note
@@ -831,6 +832,26 @@ TestFlight and Debug builds only, behind Settings → AI Coach → "AI-arranged 
   same facts within `HomeLayout.retryInterval`. No layout yet means the classic Home.
 - **Model.** Apple Intelligence (PCC, on-device on quota): `AICoachService.writeHomeLayout`.
   The footer under the cards opens `AIHomeDebugSheet`: model, time, reasoning, cards, note and the prompt as sent.
+
+### Customizable Home (experiment)
+
+TestFlight and Debug builds only, behind Settings → Home layout → "Yours"
+(`CustomHomeStore.enabledKey`). The runner arranges the same `HomeCardKind` catalog the
+AI Home places (not the note, which a model writes), drawn by the same `aiHomeCard`.
+
+- **Pure layout in StrideCore** (`CustomHomeLayout`): order, add/remove, reorder (Home's
+  Move up/down step over cards that are skipped today), four presets, a starter that is
+  the classic Home's order. Saved device-local by `CustomHomeStore`; a card a newer build
+  added is dropped on load, not the layout.
+- **Pinned like the AI Home**: today's session, its Start button and the alert slot stay
+  on top. A placed card with nothing to show today is skipped (the editor says when it shows).
+- **Editing**: "Edit Home" in Home's toolbar and footer opens `CustomHomeEditorSheet` at
+  half height so Home's cards move behind it; a long press on a card offers Move up,
+  Move down, Remove, Edit Home.
+- **Greeting**: `HomeGreeting` (StrideCore, tested) writes the line over the custom Home
+  from the app's own numbers (race day, today's run done, today's session, race week, streak).
+- Motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
+  cross-fades, nothing loops.
 
 ## Widget Data Flow
 
