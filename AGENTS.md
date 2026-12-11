@@ -886,6 +886,10 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   dressed by `HomeSky.outfit` (`RunnerOutfit`). Weather on the ground (`LivingHeaderGround`):
   rain puddles with drop rings and footstrike splashes, snow caps on the hills and bushes, all
   derived from `time` (no Canvas state). All still under Reduce Motion / Low Power.
+- **Header scenery** (`LivingHeaderScenery`, StrideCore `HomeScenery`): the back layer, far hill
+  shape, tint and props follow where the runner usually runs (`HomeFactsModel.runLocation`, the
+  weather's spot, classified on device by lat/lon/altitude boxes): hills, prairie, mountains,
+  desert, coast, forest. Near hill stays the same. Override: Edit Home → Scenery (`homeScenery`).
 - **Bar title on the custom Home**: a small "Home" in the principal slot, white over the sky and
   `.primary` once the hills scroll under the bar (`onScrollGeometryChange` against the header's
   reported sky height, `LivingHeaderView.reportingSkyHeight`).

@@ -156,6 +156,35 @@ struct HomeVoicePicker: View {
     }
 }
 
+// MARK: - Scenery
+
+/// The land behind the header's runner: Automatic follows where the runner usually runs
+/// (`HomeScenery`), the rest pin one. In the Edit Home sheet; stored on this device.
+struct HomeSceneryPicker: View {
+    @AppStorage(HomeSceneryChoice.key) private var choice: HomeSceneryChoice = .automatic
+
+    var body: some View {
+        Picker("Scenery", selection: $choice) {
+            ForEach(HomeSceneryChoice.allCases, id: \.self) { option in
+                Text(Self.title(for: option)).tag(option)
+            }
+        }
+        .accessibilityIdentifier("customHome.scenery")
+    }
+
+    static func title(for choice: HomeSceneryChoice) -> LocalizedStringKey {
+        switch choice {
+        case .automatic: return "Automatic"
+        case .hills: return "Rolling hills"
+        case .prairie: return "Prairie"
+        case .mountains: return "Mountains"
+        case .desert: return "Desert"
+        case .coast: return "Coast"
+        case .forest: return "Forest"
+        }
+    }
+}
+
 // MARK: - Footer and empty state
 
 /// "Arranged by you · Edit" under the cards, so the runner can see why Home looks the way it does.

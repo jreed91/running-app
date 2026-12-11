@@ -10,6 +10,8 @@ struct LivingHeaderScene: View {
     let sky: HomeSky
     let time: TimeInterval
     let ground: CGFloat
+    /// The land behind the runner, from where they usually run.
+    var scenery: HomeScenery = .hills
 
     var body: some View {
         Canvas { context, size in
@@ -208,20 +210,27 @@ struct LivingHeaderScene: View {
         // runner runs on, each with a lit rim (Jacob's CARROT recording, 2026-12-11).
         let ground = LivingHeaderGround(time: time, night: !sky.showsSun)
         let snowy = sky.condition == .snow
-        let back = HillCurve(width: width, base: skyHeight, rise: -10, dip: 12, lift: 52)
-        context.fill(back.path(bottom: bottom), with: .color(palette.backHill))
-        drawRim(of: back, in: &context, opacity: 0.35)
-        if snowy { ground.drawSnowCap(on: back, depth: 3, in: &context) }
-        let far = HillCurve(width: width, base: skyHeight, rise: 8, dip: 26, lift: 34)
-        context.fill(far.path(bottom: bottom), with: .color(palette.farHill))
+        let land = LivingHeaderScenery(kind: scenery, width: width, base: skyHeight, time: time, night: !sky.showsSun)
+        let farTone = land.tint(palette.farHill)
+        let nearTone = land.tint(palette.nearHill)
+        if let back = land.backHill {
+            context.fill(back.path(bottom: bottom), with: .color(palette.backHill))
+            drawRim(of: back, in: &context, opacity: 0.35)
+            if snowy { ground.drawSnowCap(on: back, depth: 3, in: &context) }
+        } else {
+            land.drawBack(in: &context, tone: land.tint(palette.backHill), skyMid: palette.sky[1], bottom: bottom)
+        }
+        let far = land.far
+        context.fill(far.path(bottom: bottom), with: .color(farTone))
         drawRim(of: far, in: &context, opacity: 0.55)
         if snowy { ground.drawSnowCap(on: far, depth: 5, in: &context) }
+        land.drawProps(on: far, tone: farTone, in: &context)
         let near = HillCurve(width: width, base: skyHeight, rise: -6, dip: -18, lift: 16)
-        context.fill(near.path(bottom: bottom), with: .color(palette.nearHill))
+        context.fill(near.path(bottom: bottom), with: .color(nearTone))
         drawRim(of: near, in: &context, opacity: 0.6)
         if snowy { ground.drawSnowCap(on: near, depth: 6, in: &context) }
-        LivingHeaderProps(far: far, near: near, night: !sky.showsSun, snowy: snowy)
-            .draw(in: &context, farTone: palette.farHill, nearTone: palette.nearHill)
+        LivingHeaderProps(far: far, near: near, night: !sky.showsSun, snowy: snowy, scenery: scenery)
+            .draw(in: &context, farTone: farTone, nearTone: nearTone)
         if sky.condition == .rain { ground.drawPuddles(on: near, sky: palette.sky[1], in: &context) }
         drawRunner(in: &context, along: near)
         // The page: rises from the left, settles flat by the week strip.
@@ -383,11 +392,5 @@ private struct LivingHeaderPalette {
         }
     }
 
-    private static func hex(_ value: UInt32) -> Color {
-        Color(
-            red: Double((value >> 16) & 0xff) / 255,
-            green: Double((value >> 8) & 0xff) / 255,
-            blue: Double(value & 0xff) / 255
-        )
-    }
+    private static func hex(_ value: UInt32) -> Color { LivingHeaderScenery.hex(value) }
 }
