@@ -12,10 +12,12 @@ public enum RunnerMoment: String, CaseIterable, Sendable {
     /// In place, the whole crossing (Jacob: "Run across the screen should not be required"):
     /// sitting on the hill, or standing stretches one after another.
     case sit, stretch
+    /// A strength day (Jacob: "Strength training?"): squats, lunges and calf raises on a mat.
+    case strength
 
     /// The kind of day, for which moments are likely.
     public enum Day: Sendable {
-        case speed, tempo, easy, rest, done
+        case speed, tempo, easy, rest, strength, done
 
         /// The day for today's session: nil (nothing planned) counts as easy.
         public init(workout: WorkoutType?, done: Bool) {
@@ -27,6 +29,7 @@ public enum RunnerMoment: String, CaseIterable, Sendable {
             case .interval, .race: self = .speed
             case .tempo: self = .tempo
             case .rest: self = .rest
+            case .strength: self = .strength
             default: self = .easy
             }
         }
@@ -40,6 +43,7 @@ public enum RunnerMoment: String, CaseIterable, Sendable {
             // A rest day doesn't run at all (Jacob: "Can they not run at all and just sit with a
             // subtle animation?").
             case .rest: [.sit]
+            case .strength: [.strength]
             case .done: [.sit, .sit, .stretch, .quadStretch, .reachUp, .wave]
             }
         }
@@ -59,7 +63,7 @@ public enum RunnerMoment: String, CaseIterable, Sendable {
     public var stops: Bool { self == .quadStretch || self == .reachUp }
 
     /// Whether the crossing is spent in one place rather than running across.
-    public var inPlace: Bool { self == .sit || self == .stretch }
+    public var inPlace: Bool { self == .sit || self == .stretch || self == .strength }
 }
 
 // MARK: - Motion
@@ -110,7 +114,7 @@ public struct RunnerMotion: Equatable, Sendable {
             return bump.value
         }
         switch moment {
-        case .run, .sit, .stretch: break
+        case .run, .sit, .stretch, .strength: break
         case .strideOut: sprint = apply(start: 0.3 * crossing, ramp: 1.2, hold: 2.4, cadence: 0.25)
         case .kicks: kick = apply(start: 0.3 * crossing, ramp: 0.8, hold: 3, cadence: -0.12)
         case .watch: watch = apply(start: 0.4 * crossing, ramp: 0.45, hold: 1.4, cadence: 0)
@@ -139,9 +143,16 @@ public struct RunnerStill: Equatable, Sendable {
     /// How far into the stretch, 0 standing easy to 1 fully stretched.
     public var ease: Double = 1
     public var reachUp = false
+    /// Strength: how deep into a squat, a lunge or a calf raise, each 0 to 1.
+    public var squat: Double = 0
+    public var lunge: Double = 0
+    public var raise: Double = 0
 
     public init(moment: RunnerMoment, clock: Double) {
-        guard clock > 0 else { return }
+        guard clock > 0 else {
+            if moment == .strength { squat = 0.6 }
+            return
+        }
         breath = sin(clock * 1.3)
         let cycle = clock.truncatingRemainder(dividingBy: 22)
         switch moment {
@@ -150,7 +161,21 @@ public struct RunnerStill: Equatable, Sendable {
             reachUp = cycle >= 11
             let within = cycle.truncatingRemainder(dividingBy: 11)
             ease = RunnerMotion.bump(at: within, start: 1, ramp: 0.9, hold: 7.2).value
+        case .strength: setRoutine(at: clock.truncatingRemainder(dividingBy: 24))
         default: break
+        }
+    }
+
+    /// Three squats, three lunges, four calf raises, a breath: 24 seconds. Each rep eases down
+    /// and back up (a cosine), so every rep starts and ends standing.
+    private mutating func setRoutine(at cycle: Double) {
+        func rep(_ time: Double, every length: Double) -> Double { (1 - cos(2 * .pi * time / length)) / 2 }
+        if cycle < 7.5 {
+            squat = rep(cycle, every: 2.5)
+        } else if cycle >= 8, cycle < 17 {
+            lunge = rep(cycle - 8, every: 3)
+        } else if cycle >= 18, cycle < 22 {
+            raise = rep(cycle - 18, every: 1)
         }
     }
 

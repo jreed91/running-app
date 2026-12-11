@@ -24,12 +24,25 @@ extension LivingHeaderScene {
             scale: 1.9,
             pose: RunnerPose(still: still, moment: moment)
         )
-        let stays = day == .rest || time == 0
+        if moment == .strength { drawMat(at: CGPoint(x: spot, y: hill.y(atX: spot) + 3), in: &context) }
+        let stays = day == .rest || day == .strength || time == 0
         let fade = RunnerStill.opacity(elapsed: elapsed, lap: lap, stays: stays)
         context.drawLayer { layer in
             layer.opacity = fade * (sky.condition == .fog ? 0.55 : 1)
             figure.draw(in: &layer, style: sky.showsSun ? .day : .night)
         }
+    }
+}
+
+extension LivingHeaderScene {
+    /// The strength day's mat: a coral pad on the hill under the runner.
+    func drawMat(at ground: CGPoint, in context: inout GraphicsContext) {
+        let night = !sky.showsSun
+        let edge = night ? Color(red: 0.54, green: 0.29, blue: 0.39) : Color(red: 0.94, green: 0.49, blue: 0.42)
+        let top = night ? Color(red: 0.64, green: 0.36, blue: 0.47) : Color(red: 0.96, green: 0.6, blue: 0.53)
+        let pad = CGRect(x: ground.x - 15, y: ground.y - 1.6, width: 34, height: 3.2)
+        context.fill(Path(ellipseIn: pad.offsetBy(dx: 0, dy: 0.2).insetBy(dx: 0, dy: -0.6)), with: .color(edge))
+        context.fill(Path(ellipseIn: pad), with: .color(top))
     }
 }
 
@@ -50,6 +63,10 @@ struct RunnerPose {
     var breath: Double = 0
     /// How far into a standing stretch: 1 for the moving moments' stretches.
     var ease: Double = 1
+    /// Strength: squat, lunge and calf raise depths (`RunnerStill`).
+    var squat: Double = 0
+    var lunge: Double = 0
+    var raise: Double = 0
 
     init() {}
 
@@ -69,6 +86,14 @@ struct RunnerPose {
         if moment == .sit {
             sit = 1
             sip = still.sip
+        } else if moment == .strength {
+            // Standing with arms easy (no stretch), the routine on top.
+            stand = 1
+            ease = 0
+            reachUp = true
+            squat = still.squat
+            lunge = still.lunge
+            raise = still.raise
         } else {
             stand = 1
             ease = still.ease

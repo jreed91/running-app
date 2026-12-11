@@ -894,6 +894,9 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   only sits (breathing, an occasional sip), never runs. TestFlight "Header debug" (ladybug on Home, or
   Edit Home; `LivingHeaderDebug`, key `debugLivingHeader`) is a short see-through sheet of chip rows
   with Home live behind it; it forces time, weather, temperature, scenery, day, indoors, moment, loop.
+- **Strength days**: `RunnerMoment.strength` (in place, `RunnerStill.squat/lunge/raise`): no running;
+  squats, lunges and calf raises on a coral mat on the near hill in a 24 s loop (`drawMat`).
+  Strength stays outdoors even when its location is Indoor.
 - **Indoor runs** (`LivingHeaderScene+Indoor.swift`): when today's scheduled workout is Indoor
   (`workoutLocation`), the weather stays outside and the runner is on a treadmill in a lit gym
   on the near hill, seen through its window. The belt moves one stride length per stride, so feet

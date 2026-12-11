@@ -28,7 +28,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     var indoor: Bool?
 
     enum DebugDay: String, CaseIterable {
-        case speed, tempo, easy, rest, done
+        case speed, tempo, easy, rest, strength, done
 
         var day: RunnerMoment.Day {
             switch self {
@@ -36,6 +36,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
             case .tempo: .tempo
             case .easy: .easy
             case .rest: .rest
+            case .strength: .strength
             case .done: .done
             }
         }
@@ -189,6 +190,7 @@ struct LivingHeaderDebugView: View {
         case .reachUp: "Reach up"
         case .sit: "Sit (in place)"
         case .stretch: "Stretch (in place)"
+        case .strength: "Strength (in place)"
         }
     }
 }
