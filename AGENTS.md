@@ -878,7 +878,8 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   (`surfacePrimary`) rises over two sky-toned hills as the ground, so the week strip and fixed
   cards sit on Home's own background in the app's appearance.
 - **Header life** (`LivingHeaderScene.drawTrail`): a dashed trail on the far hill and a small
-  runner (`StrideIcon` run, a Canvas symbol) jogging it every 40s, headlamp at night; drifting
+  runner (`StrideIcon` run, a Canvas symbol) jogging it every 40s, headlamp at night, cap in rain,
+  slower with footprints in snow, faded in fog; drifting
   wisps on clear days and a breathing sun glow. All still under Reduce Motion / Low Power.
 - Home's chart cards and graphs count weeks from Monday (`Calendar.mondayFirst`), like "This week" and the week strip.
 - **Visual editor** (`CustomHomeCanvas`, `CustomHomeCanvasParts`): Edit Home is a small picture
