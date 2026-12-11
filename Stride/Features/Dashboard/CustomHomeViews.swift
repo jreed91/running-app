@@ -2,8 +2,7 @@ import SwiftUI
 
 // Pieces of the customizable Home (experiment): the greeting at the top, the footer and
 // empty state, and the editor sheet where the runner picks a preset, reorders, adds and
-// removes cards. Home's cards themselves are the ones the AI Home draws
-// (`DashboardView.aiHomeCard`). See `CustomHomeLayout`.
+// removes cards. Home's cards themselves are drawn by `DashboardView.homeCard`. See `CustomHomeLayout`.
 //
 // Interaction ideas from CARROT Weather's layout editor (named presets with a preview,
 // add / remove / reorder, changes visible straight away); the look and motion are Route
@@ -26,7 +25,6 @@ extension HomeCardKind {
         case .readiness: return "Readiness"
         case .streak: return "Streak"
         case .month: return "This month"
-        case .note: return "Coach note"
         }
     }
 
@@ -44,7 +42,6 @@ extension HomeCardKind {
         case .readiness: return "This morning's HRV, resting HR and sleep"
         case .streak: return "Days in a row with a run"
         case .month: return "This month against last month"
-        case .note: return "A note the AI Coach writes"
         }
     }
 
@@ -63,7 +60,6 @@ extension HomeCardKind {
         case .readiness: return "Shows with last night's Health data"
         case .streak: return "Shows from 2 days in a row"
         case .month: return "Shows after a run this month"
-        case .note: return "Shows on the AI Home"
         }
     }
 
@@ -80,7 +76,6 @@ extension HomeCardKind {
         case .readiness: return .heart
         case .streak: return .flame
         case .month: return .calendar
-        case .note: return .sparkles
         }
     }
 }
@@ -150,7 +145,7 @@ struct CustomHomeGreetingView: View {
 
 // MARK: - Footer and empty state
 
-/// "Arranged by you · Edit" under the cards, like the AI Home's footer.
+/// "Arranged by you · Edit" under the cards, so the runner can see why Home looks the way it does.
 struct CustomHomeFooter: View {
     let onEdit: () -> Void
 

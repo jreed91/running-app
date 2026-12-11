@@ -5,7 +5,7 @@ import SwiftData
 
 /// The customizable Home (experiment, TestFlight and Debug): the runner's cards in the
 /// runner's order under today's session, the greeting above it, and the editor. The cards
-/// are the AI Home's catalog, drawn by `aiHomeCard`. See `CustomHomeLayout`.
+/// are `HomeCardKind`'s catalog, drawn by `homeCard`. See `CustomHomeLayout`.
 extension DashboardView {
 
     /// On when the runner chose it in Settings, in a build that offers it. Needs no AI.
@@ -18,7 +18,7 @@ extension DashboardView {
     /// The runner's cards that have something to show now, in their order.
     func customHomeCards(tip: ShownCoachTip) -> [HomeCardKind] {
         customHomeModel.layout.cardsToShow(
-            available: availableHomeCards(weather: homeLayoutModel.weather, hasCoachTip: tip.isShown)
+            available: availableHomeCards(weather: homeFactsModel.weather, hasCoachTip: tip.isShown)
         )
     }
 
@@ -43,7 +43,7 @@ extension DashboardView {
             now: now,
             today: today?.workoutType,
             todayDone: (today?.isCompleted ?? false) || ranToday,
-            streak: HomeLayoutModel.streak(runs: recentWorkouts, now: now),
+            streak: HomeFactsModel.streak(runs: recentWorkouts, now: now),
             race: race
         )
     }
@@ -63,7 +63,7 @@ extension DashboardView {
                 .transition(.opacity)
             }
             ForEach(Array(cards.enumerated()), id: \.element) { index, kind in
-                aiHomeCard(kind, tip: tip.content)
+                homeCard(kind, tip: tip.content)
                     .contextMenu { customHomeMenu(kind, shown: cards) }
                     .transition(customHomeTransition)
                     .strideEntrance(dashboardAppeared, delay: AppAnimation.stagger * Double(min(index + 2, 6)))
@@ -119,7 +119,7 @@ extension DashboardView {
         CustomHomeEditorSheet(
             model: customHomeModel,
             available: availableHomeCards(
-                weather: homeLayoutModel.weather,
+                weather: homeFactsModel.weather,
                 hasCoachTip: shownCoachTip().isShown
             )
         )
@@ -129,9 +129,9 @@ extension DashboardView {
     }
 
     /// The weather card's conditions, when the runner placed it. At most once an hour
-    /// (`HomeLayoutModel`), and again on each return to the app after that.
+    /// (`HomeFactsModel`), and again on each return to the app after that.
     func loadCustomHomeWeather() async {
         guard customHomeActive, customHomeModel.layout.cards.contains(.weather) else { return }
-        await homeLayoutModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts)
+        await homeFactsModel.loadWeatherIfNeeded(container: container, runs: recentWorkouts)
     }
 }

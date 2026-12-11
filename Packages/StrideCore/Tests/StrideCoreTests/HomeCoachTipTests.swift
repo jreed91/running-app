@@ -15,8 +15,8 @@ struct HomeCoachTipTests {
         calendar.date(byAdding: .day, value: offset, to: now) ?? now
     }
 
-    private func facts(runs: [HomeLayoutFacts.Run]? = nil, now override: Date? = nil) -> HomeLayoutFacts {
-        HomeLayoutFacts(
+    private func facts(runs: [HomeFacts.Run]? = nil, now override: Date? = nil) -> HomeFacts {
+        HomeFacts(
             now: override ?? now,
             runs: runs ?? [
                 .init(
@@ -198,7 +198,7 @@ struct HomeCoachTipTests {
         #expect(!HomeCoachTipStore.mayAttempt(fingerprint: "a", now: now.addingTimeInterval(60), in: defaults))
         #expect(HomeCoachTipStore.mayAttempt(fingerprint: "b", now: now.addingTimeInterval(60), in: defaults))
         #expect(HomeCoachTipStore.mayAttempt(
-            fingerprint: "a", now: now.addingTimeInterval(HomeLayout.retryInterval), in: defaults
+            fingerprint: "a", now: now.addingTimeInterval(HomeFactsPrompt.retryInterval), in: defaults
         ))
         HomeCoachTipStore.clear(in: defaults)
         #expect(HomeCoachTipStore.load(from: defaults) == nil)

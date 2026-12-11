@@ -26,13 +26,13 @@ public struct HomeGreeting: Equatable, Sendable {
     /// - Parameters:
     ///   - today: today's planned session type, nil without one.
     ///   - todayDone: today's session (or a run, without a plan) is done.
-    ///   - streak: days in a row with a run, from `HomeLayoutModel.streak`.
+    ///   - streak: days in a row with a run, from `HomeFactsModel.streak`.
     ///   - race: the goal race's name and days until it, when one is set.
     public static func make(
         now: Date,
         today: WorkoutType?,
         todayDone: Bool,
-        streak: HomeLayoutFacts.Streak?,
+        streak: HomeFacts.Streak?,
         race: (name: String, daysOut: Int)?,
         calendar: Calendar = .current
     ) -> HomeGreeting {

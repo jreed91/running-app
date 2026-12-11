@@ -809,41 +809,19 @@ build still runs — `availability` reports unavailable and every request goes o
 
 Reference: [Adding server-side intelligence with Private Cloud Compute](https://developer.apple.com/documentation/foundationmodels/adding-server-side-intelligence-with-private-cloud-compute).
 
-### AI-arranged Home (experiment)
-
-TestFlight and Debug builds only, behind Settings → Home layout → "AI" (device-local
-`HomeLayoutStore.enabledKey`, off by default, needs the AI Coach on). Exclusive with the
-customizable Home below: `HomeExperiment.select` turns one off when the other goes on.
-
-- **A fixed catalog, not free UI.** `HomeCardKind` lists the cards a model may place
-  below today's session; the model picks, orders and headlines them and writes one note
-  (`HomeCardKind.note`). Today's session, its Start button and the alert slot stay pinned.
-  Every number a catalog card shows comes from the app. A new card is a new case, a
-  `promptDescription`, an `availableHomeCards` check and an `aiHomeCard` branch in
-  `DashboardView`.
-- **Checked like the coach.** `HomeLayout.validated` drops unknown or repeated cards, a
-  headline carrying a number the prompt doesn't (the card stays), and the whole note on
-  one bad number. A draft with no usable cards keeps the previous layout.
-- **Summaries only.** The prompt holds 14 days of runs, this week's sessions, the race,
-  the weather and the coach tip. The usual run location goes to WeatherKit, never to a model.
-- **Cached and refreshed.** The last layout shows at once (`HomeLayoutStore`, device-local);
-  a new one is asked for when `HomeLayout.fingerprint` (runs, plan, race, break, offered
-  cards; not the weather) changes or the day turns. A failed request is not retried for the
-  same facts within `HomeLayout.retryInterval`. No layout yet means the classic Home.
-- **Model.** Apple Intelligence (PCC, on-device on quota): `AICoachService.writeHomeLayout`.
-  The footer under the cards opens `AIHomeDebugSheet`: model, time, reasoning, cards, note and the prompt as sent.
-
 ### Customizable Home (experiment)
 
 TestFlight and Debug builds only, behind Settings → Home layout → "Yours"
-(`CustomHomeStore.enabledKey`). The runner arranges the same `HomeCardKind` catalog the
-AI Home places (not the note, which a model writes), drawn by the same `aiHomeCard`.
+(`CustomHomeStore.enabledKey`). The runner arranges the `HomeCardKind` catalog, each card
+drawn by `DashboardView.homeCard`. A new card is a new case, an `availableHomeCards` check
+and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed on
+2026-12-11; `HomeExperiment.removeRetiredAIHome` clears its old defaults keys.)
 
 - **Pure layout in StrideCore** (`CustomHomeLayout`): order, add/remove, reorder (Home's
   Move up/down step over cards that are skipped today), four presets, a starter that is
   the classic Home's order. Saved device-local by `CustomHomeStore`; a card a newer build
   added is dropped on load, not the layout.
-- **Pinned like the AI Home**: today's session, its Start button and the alert slot stay
+- **Pinned**: today's session, its Start button and the alert slot stay
   on top. A placed card with nothing to show today is skipped (the editor says when it shows).
 - **Editing**: "Edit Home" in Home's toolbar and footer opens `CustomHomeEditorSheet` at
   half height so Home's cards move behind it; a long press on a card offers Move up,

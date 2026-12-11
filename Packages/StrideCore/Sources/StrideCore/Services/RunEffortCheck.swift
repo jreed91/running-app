@@ -1,8 +1,8 @@
 import Foundation
 
 /// Whether an easy or long run's heart rate says it was run too hard: the one effort read
-/// every coach feature takes from the same rule, so the run's coach page and the AI Home
-/// note can't call the same run "too hard" and "easy done right".
+/// every coach feature takes from the same rule, so the run's coach page and Home's
+/// coach tip can't call the same run "too hard" and "easy done right".
 ///
 /// The rule the run read already used for its focus item: an easy or long run with at
 /// least ``hardShareThreshold`` of its recorded time in Z4–Z5. Zones from a max heart rate

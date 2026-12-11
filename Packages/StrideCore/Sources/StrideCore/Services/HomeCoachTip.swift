@@ -120,14 +120,14 @@ extension HomeCoachTip {
 
     /// The facts and the findings as the model reads them.
     public static func prompt(
-        facts: HomeLayoutFacts,
+        facts: HomeFacts,
         findings cards: [SmartCoachCard],
         unit: UnitPreference,
         calendar: Calendar = .current
     ) -> String {
-        var sections = [HomeLayout.stateLines(for: facts, unit: unit, calendar: calendar)]
+        var sections = [HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar)]
         if let weather = facts.weather {
-            sections.append(HomeLayout.weatherLine(weather, unit: unit))
+            sections.append(HomeFactsPrompt.weatherLine(weather, unit: unit))
         }
         let noticed = findings(cards)
         if noticed.isEmpty {
@@ -146,13 +146,13 @@ extension HomeCoachTip {
     /// runner's situation. A run, a plan edit, a race change or a finding changing its
     /// text changes it; the temperature does not.
     public static func fingerprint(
-        facts: HomeLayoutFacts,
+        facts: HomeFacts,
         findings cards: [SmartCoachCard],
         unit: UnitPreference,
         calendar: Calendar = .current
     ) -> String {
         let noticed = findings(cards).map { "\($0.kind.rawValue)\n\($0.title)\n\($0.message)" }
-        return ([HomeLayout.stateLines(for: facts, unit: unit, calendar: calendar)] + noticed)
+        return ([HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar)] + noticed)
             .joined(separator: "\n--\n")
     }
 
@@ -165,7 +165,7 @@ extension HomeCoachTip {
     /// or a fuelling finding's amount went missing.
     public static func validated(
         _ draft: HomeCoachTipDraft,
-        facts: HomeLayoutFacts,
+        facts: HomeFacts,
         findings cards: [SmartCoachCard],
         unit: UnitPreference,
         modelName: String,
@@ -181,14 +181,14 @@ extension HomeCoachTip {
         guard !title.isEmpty, title.count <= maximumTitleLength,
               !message.isEmpty, message.count <= maximumMessageLength else { return nil }
 
-        var situation = HomeLayout.stateLines(for: facts, unit: unit, calendar: calendar)
+        var situation = HomeFactsPrompt.stateLines(for: facts, unit: unit, calendar: calendar)
         if let weather = facts.weather {
-            situation += "\n" + HomeLayout.weatherLine(weather, unit: unit)
+            situation += "\n" + HomeFactsPrompt.weatherLine(weather, unit: unit)
         }
-        var allowed = HomeLayout.normalizedNumbers(in: situation)
-        let written = HomeLayout.normalizedNumbers(in: title + "\n" + message)
+        var allowed = HomeFactsPrompt.normalizedNumbers(in: situation)
+        let written = HomeFactsPrompt.normalizedNumbers(in: title + "\n" + message)
         if let finding {
-            let own = HomeLayout.normalizedNumbers(in: finding.title + "\n" + finding.message)
+            let own = HomeFactsPrompt.normalizedNumbers(in: finding.title + "\n" + finding.message)
             allowed.formUnion(own)
             // Fuelling advice keeps every amount the rules worked out.
             if finding.category == .nutrition, !own.isSubset(of: written) { return nil }
@@ -239,8 +239,7 @@ extension HomeCoachTip {
 
 // MARK: - Store
 
-/// The last checked tip and the last attempt, in this device's `UserDefaults`, like the
-/// AI Home's layout: it is about this device's moment, not something to sync.
+/// The last checked tip and the last attempt, in this device's `UserDefaults`: it is about this device's moment, not something to sync.
 public enum HomeCoachTipStore {
     static let tipKey = "aiHomeCoachTip"
     static let attemptKey = "aiHomeCoachTipAttempt"
@@ -266,12 +265,12 @@ public enum HomeCoachTipStore {
         defaults.set(data, forKey: attemptKey)
     }
 
-    /// False within ``HomeLayout/retryInterval`` of an attempt for the same facts.
+    /// False within ``HomeFactsPrompt/retryInterval`` of an attempt for the same facts.
     public static func mayAttempt(fingerprint: String, now: Date, in defaults: UserDefaults = .standard) -> Bool {
         guard let data = defaults.data(forKey: attemptKey),
               let attempt = try? JSONDecoder().decode(Attempt.self, from: data),
               attempt.fingerprint == fingerprint else { return true }
-        return now.timeIntervalSince(attempt.date) >= HomeLayout.retryInterval
+        return now.timeIntervalSince(attempt.date) >= HomeFactsPrompt.retryInterval
     }
 
     public static func clear(in defaults: UserDefaults = .standard) {

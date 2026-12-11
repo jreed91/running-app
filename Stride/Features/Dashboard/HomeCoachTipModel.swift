@@ -20,7 +20,7 @@ final class HomeCoachTipModel {
         service: AICoachService,
         provider: AIProvider,
         unit: UnitPreference,
-        facts: HomeLayoutFacts,
+        facts: HomeFacts,
         findings: [SmartCoachCard]
     ) async {
         guard !isRefreshing else { return }
@@ -34,7 +34,7 @@ final class HomeCoachTipModel {
         defer { isRefreshing = false }
         // Its own task, not the caller's: pull to refresh and Home's `.task(id:)` are
         // both cancelled as Home redraws mid-request, which cancelled the model's request
-        // with it ("CancellationError", 2026-12-10). See `HomeLayoutModel.refresh`.
+        // with it ("CancellationError", 2026-12-10). Same fix as `HomeFactsModel.loadWeatherIfNeeded`.
         let result = await Task {
             await service.writeHomeCoachTip(facts: facts, findings: findings, unit: unit, provider: provider)
         }.value

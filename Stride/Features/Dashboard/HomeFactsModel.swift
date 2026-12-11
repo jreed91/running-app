@@ -1,77 +1,27 @@
 import Foundation
 import Observation
 
-/// Home's AI-arranged layout (experiment): the cached layout, the weather for its weather
-/// card, and the refresh that asks a model for a new one. See `HomeLayout` for the rules.
-///
-/// The cached layout shows at once; a refresh runs when Home appears and the runner's
-/// situation changed (a run, a plan edit, a card appearing) or the day turned. A failed
-/// refresh leaves the cached layout, or the classic Home on a first launch.
+/// What Home knows about the runner: the weather for its weather card, the facts the Home
+/// coach tip reads (`HomeFacts`), and the streak and month its cards show.
 @Observable
 @MainActor
-final class HomeLayoutModel {
+final class HomeFactsModel {
 
-    private(set) var layout: HomeLayout? = HomeLayoutStore.load()
-    private(set) var isRefreshing = false
     /// Conditions near now where the runner usually runs; nil until fetched or without
     /// an outdoor run to place them.
     private(set) var weather: WorkoutWeather?
-    /// Why the last request produced no layout, one line per model tried; empty after a
-    /// success. Shown under the cards and in the debug sheet.
-    private(set) var problems: [String] = []
-    /// When the last request finished, successful or not.
-    private(set) var lastAttemptAt: Date?
     @ObservationIgnored private var weatherFetchedAt: Date?
 
-    /// Asks for a new layout when the cached one is stale (or always, with `force`).
-    func refresh(
-        force: Bool,
-        container: AppContainer,
-        unit: UnitPreference,
-        runs: [RunWorkout],
-        makeFacts: (WorkoutWeather?) -> HomeLayoutFacts
-    ) async {
-        guard !isRefreshing else { return }
-        // The weather and the request run in tasks of their own, not as part of Home's
-        // `.task(id:)`. Home re-keys that task as its facts settle (the weather landing
-        // changes the offered cards), and cancelling it used to cancel the model's
-        // request: "CancellationError", no layout for the day, and yesterday's headlines
-        // left on screen (2026-12-10).
-        let service = container.weatherService
-        await Task { await self.loadWeather(runs: runs, service: service) }.value
-        let facts = makeFacts(weather)
-        let now = facts.now
-        let fingerprint = HomeLayout.fingerprint(of: facts, unit: unit)
-        guard force || (HomeLayout.needsRefresh(layout, fingerprint: fingerprint, now: now)
-            && HomeLayoutStore.mayAttempt(fingerprint: fingerprint, now: now)) else { return }
-
-        HomeLayoutStore.recordAttempt(fingerprint: fingerprint, at: now)
-        isRefreshing = true
-        defer { isRefreshing = false }
-        let coach = container.aiCoachService
-        let attempt = await Task { await coach.writeHomeLayout(for: facts, unit: unit) }.value
-        lastAttemptAt = Date()
-        for problem in attempt.problems {
-            AppLogger.log("Home layout: \(problem)", label: "ai-home", level: .error)
-        }
-        guard let fresh = attempt.layout else {
-            problems = attempt.problems.isEmpty ? ["No model answered"] : attempt.problems
-            return
-        }
-        problems = []
-        HomeLayoutStore.save(fresh)
-        layout = fresh
-    }
-
-    /// The weather card without a layout request: the customizable Home places it too.
-    /// In a task of its own for the same reason as `refresh`.
+    /// Loads the weather card's conditions. In a task of its own, not as part of Home's
+    /// `.task(id:)`: Home re-keys that task as its facts settle, and cancelling it used to
+    /// cancel the request (2026-12-10).
     func loadWeatherIfNeeded(container: AppContainer, runs: [RunWorkout]) async {
         let service = container.weatherService
         await Task { await self.loadWeather(runs: runs, service: service) }.value
     }
 
     /// Reads the weather at most once an hour, from the usual run location's forecast.
-    /// The location goes to WeatherKit only, never to the layout's prompt.
+    /// The location goes to WeatherKit only, never to a model's prompt.
     private func loadWeather(runs: [RunWorkout], service: WeatherService) async {
         let now = Date()
         if let fetched = weatherFetchedAt, now.timeIntervalSince(fetched) < 3_600 { return }
@@ -110,19 +60,19 @@ final class HomeLayoutModel {
     }
 
     /// Days in a row with a run, from two or up; nil below that.
-    static func streak(runs: [RunWorkout], now: Date = Date(), calendar: Calendar = .current) -> HomeLayoutFacts.Streak? {
+    static func streak(runs: [RunWorkout], now: Date = Date(), calendar: Calendar = .current) -> HomeFacts.Streak? {
         let summary = StreakGoalService.streak(for: runs, now: now, calendar: calendar)
         guard summary.current >= 2 else { return nil }
-        return HomeLayoutFacts.Streak(days: summary.current, ranToday: summary.isActiveToday)
+        return HomeFacts.Streak(days: summary.current, ranToday: summary.isActiveToday)
     }
 
     /// This month so far. Home holds its newest runs only, so last month is compared only
     /// when they reach back to its start (or Home holds fewer runs than it asks for).
-    static func month(runs: [RunWorkout], now: Date = Date(), calendar: Calendar = .current) -> HomeLayoutFacts.Month? {
+    static func month(runs: [RunWorkout], now: Date = Date(), calendar: Calendar = .current) -> HomeFacts.Month? {
         let running = runs.runsOnly
         let holdsEverything = runs.count < DashboardView.recentRunsFetchLimit
         let coversFrom: Date = holdsEverything ? .distantPast : (running.map(\.date).min() ?? now)
-        return HomeLayoutFacts.Month.from(
+        return HomeFacts.Month.from(
             runs: running.map { (date: $0.date, meters: $0.distanceMeters) },
             coversFrom: coversFrom,
             now: now,
@@ -143,14 +93,14 @@ final class HomeLayoutModel {
         nextUp: ScheduledWorkout? = nil,
         now: Date = Date(),
         calendar: Calendar = .current
-    ) -> HomeLayoutFacts {
+    ) -> HomeFacts {
         let since = calendar.date(
-            byAdding: .day, value: -HomeLayout.recentRunDays, to: calendar.startOfDay(for: now)
+            byAdding: .day, value: -HomeFactsPrompt.recentRunDays, to: calendar.startOfDay(for: now)
         ) ?? now
         let maxHR = profile?.effectiveMaxHeartRate.map(Double.init)
         let maxHRIsEstimated = (profile?.maxHeartRateBPM ?? 0) <= 0
         let recent = runs.runsOnly.filter { $0.date >= since && $0.date <= now }.map {
-            HomeLayoutFacts.Run(
+            HomeFacts.Run(
                 date: $0.date,
                 type: $0.intendedWorkoutType,
                 meters: $0.distanceMeters,
@@ -160,7 +110,7 @@ final class HomeLayoutModel {
             )
         }
         let week = (plan?.currentWeek?.workouts ?? []).map {
-            HomeLayoutFacts.Session(
+            HomeFacts.Session(
                 date: $0.scheduledDate,
                 type: $0.workoutType,
                 meters: $0.targetDistanceMeters,
@@ -168,14 +118,14 @@ final class HomeLayoutModel {
             )
         }
         let race = RaceDayPlan.resolve(profile: profile, plan: plan, runs: runs, now: now, calendar: calendar)
-            .map { resolved -> HomeLayoutFacts.Race in
+            .map { resolved -> HomeFacts.Race in
                 let daysOut: Int
                 if case .finished(let daysSince) = resolved.phase {
                     daysOut = -daysSince
                 } else {
                     daysOut = resolved.phase.daysOut ?? 0
                 }
-                return HomeLayoutFacts.Race(
+                return HomeFacts.Race(
                     name: resolved.raceName,
                     meters: resolved.distanceMeters,
                     daysOut: daysOut,
@@ -185,7 +135,7 @@ final class HomeLayoutModel {
         let breakNote = plan
             .flatMap { TrainingBreakStore.current(forPlan: $0.id, now: now, calendar: calendar) }?
             .coachNote(on: now, calendar: calendar)
-        return HomeLayoutFacts(
+        return HomeFacts(
             now: now,
             runs: recent,
             week: week,
@@ -198,7 +148,7 @@ final class HomeLayoutModel {
             streak: streak(runs: runs, now: now, calendar: calendar),
             month: month(runs: runs, now: now, calendar: calendar),
             nextUp: nextUp.map {
-                HomeLayoutFacts.Session(
+                HomeFacts.Session(
                     date: $0.scheduledDate,
                     type: $0.workoutType,
                     meters: $0.targetDistanceMeters,

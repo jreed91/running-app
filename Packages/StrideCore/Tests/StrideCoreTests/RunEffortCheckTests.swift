@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import StrideCore
 
-/// The one heart-rate effort rule the run's coach page and the AI Home note share.
+/// The one heart-rate effort rule the run's coach page and Home's coach tip share.
 struct RunEffortCheckTests {
 
     /// Zones for a run with `hard` seconds in Z4 and `easy` seconds in Z2.
