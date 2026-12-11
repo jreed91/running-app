@@ -883,7 +883,9 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   near hill) with planted feet: it moves exactly `RunnerFigure.strideLength` per stride, steps
   land on the hill under the stance foot (`HillCurve.y(atX:)`), it leans into climbs, cadence
   1.35 strides/s (snow 1.0, shorter stride). Headlamp at night, footprints in snow, faded in fog,
-  dressed by `HomeSky.outfit` (`RunnerOutfit`). All still under Reduce Motion / Low Power.
+  dressed by `HomeSky.outfit` (`RunnerOutfit`). Weather on the ground (`LivingHeaderGround`):
+  rain puddles with drop rings and footstrike splashes, snow caps on the hills and bushes, all
+  derived from `time` (no Canvas state). All still under Reduce Motion / Low Power.
 - **Bar title on the custom Home**: a small "Home" in the principal slot, white over the sky and
   `.primary` once the hills scroll under the bar (`onScrollGeometryChange` against the header's
   reported sky height, `LivingHeaderView.reportingSkyHeight`).

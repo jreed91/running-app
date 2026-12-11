@@ -206,17 +206,23 @@ struct LivingHeaderScene: View {
         let bottom = size.height
         // A hazier back range, then the far hill with its props, then the near hill the
         // runner runs on, each with a lit rim (Jacob's CARROT recording, 2026-12-11).
+        let ground = LivingHeaderGround(time: time, night: !sky.showsSun)
+        let snowy = sky.condition == .snow
         let back = HillCurve(width: width, base: skyHeight, rise: -10, dip: 12, lift: 52)
         context.fill(back.path(bottom: bottom), with: .color(palette.backHill))
         drawRim(of: back, in: &context, opacity: 0.35)
+        if snowy { ground.drawSnowCap(on: back, depth: 3, in: &context) }
         let far = HillCurve(width: width, base: skyHeight, rise: 8, dip: 26, lift: 34)
         context.fill(far.path(bottom: bottom), with: .color(palette.farHill))
         drawRim(of: far, in: &context, opacity: 0.55)
+        if snowy { ground.drawSnowCap(on: far, depth: 5, in: &context) }
         let near = HillCurve(width: width, base: skyHeight, rise: -6, dip: -18, lift: 16)
         context.fill(near.path(bottom: bottom), with: .color(palette.nearHill))
         drawRim(of: near, in: &context, opacity: 0.6)
-        LivingHeaderProps(far: far, near: near, night: !sky.showsSun)
+        if snowy { ground.drawSnowCap(on: near, depth: 6, in: &context) }
+        LivingHeaderProps(far: far, near: near, night: !sky.showsSun, snowy: snowy)
             .draw(in: &context, farTone: palette.farHill, nearTone: palette.nearHill)
+        if sky.condition == .rain { ground.drawPuddles(on: near, sky: palette.sky[1], in: &context) }
         drawRunner(in: &context, along: near)
         // The page: rises from the left, settles flat by the week strip.
         var page = Path()
@@ -292,6 +298,15 @@ struct LivingHeaderScene: View {
                     startPoint: lamp,
                     endPoint: CGPoint(x: lamp.x + 52, y: lamp.y + 8)
                 )
+            )
+        }
+        if sky.condition == .rain, time > 0 {
+            LivingHeaderGround(time: time, night: !sky.showsSun).drawSplash(
+                runnerAt: runnerX,
+                elapsed: elapsed,
+                gait: (cadence, strideLength),
+                on: hill,
+                in: &context
             )
         }
         context.drawLayer { layer in
