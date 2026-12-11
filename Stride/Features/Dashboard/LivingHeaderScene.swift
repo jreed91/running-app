@@ -60,15 +60,12 @@ struct LivingHeaderScene: View {
         if sky.showsSun {
             // The glow breathes slowly, about every twelve seconds.
             let reach = 36 * (1 + 0.1 * sin(time * 0.5))
-            let glow = CGRect(x: center.x - reach, y: center.y - reach, width: reach * 2, height: reach * 2)
+            let glow = palette.sun.opacity(0.4 + 0.08 * sin(time * 0.5))
+            // Fills the whole sky, clear past the glow: in a small shape it showed a square edge.
+            let fade = Gradient(colors: [glow, glow.opacity(0.45), glow.opacity(0)])
             context.fill(
-                Path(ellipseIn: glow),
-                with: .radialGradient(
-                    Gradient(colors: [palette.sun.opacity(0.4 + 0.08 * sin(time * 0.5)), palette.sun.opacity(0)]),
-                    center: center,
-                    startRadius: 8,
-                    endRadius: reach
-                )
+                Path(CGRect(origin: .zero, size: size)),
+                with: .radialGradient(fade, center: center, startRadius: 0, endRadius: reach * 1.3)
             )
             let disc = CGRect(x: center.x - 13, y: center.y - 13, width: 26, height: 26)
             context.fill(Path(ellipseIn: disc), with: .color(palette.sun))
