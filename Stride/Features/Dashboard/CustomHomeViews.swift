@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Pieces of the customizable Home (experiment): the greeting at the top, the footer and
+// Pieces of the customizable Home (experiment): the coach voice picker, the footer and
 // empty state, and the editor sheet where the runner picks a preset, reorders, adds and
 // removes cards. Home's cards themselves are drawn by `DashboardView.homeCard`. See `CustomHomeLayout`.
 //
@@ -100,45 +100,38 @@ extension CustomHomeLayout.Preset {
     }
 }
 
-// MARK: - Greeting
+// MARK: - Coach voice
 
-/// "Good morning" and one remark about the day (`HomeGreeting`). The remark cross-fades
-/// when it changes: a run lands, the clock turns past noon.
-struct CustomHomeGreetingView: View {
-    let greeting: HomeGreeting
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// Calm, Warm or Cheeky: how the living header's coach talks (`HomeVoice`). In the Edit
+/// Home sheet and in Settings → Home layout; stored on this device.
+struct HomeVoicePicker: View {
+    @AppStorage(HomeVoiceStore.key) private var voice: HomeVoice = .standard
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: AppSpacing.sm) {
-            VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-                Text(greeting.title)
-                    .font(.dsTitle3)
-                Text(greeting.line)
-                    .font(.dsSubhead)
-                    .foregroundStyle(.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .contentTransition(.opacity)
-                    .id(greeting.line)
-                    .transition(AnyTransition.opacity)
-            }
-            Spacer(minLength: 0)
-            StrideIcon(name: icon, size: 18, color: .brand, strokeWeight: 2)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, AppSpacing.xs)
-        .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: greeting)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("customHome.greeting")
+        StrideSegmentedControl(
+            selection: $voice,
+            options: HomeVoice.allCases,
+            title: { Text(Self.title(for: $0)) },
+            subtitle: { Text(Self.subtitle(for: $0)) }
+        )
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Coach voice")
+        .accessibilityIdentifier("customHome.voice")
     }
 
-    private var icon: StrideIconName {
-        switch greeting.topic {
-        case .raceDay, .race: return .flag
-        case .done: return .check
-        case .today: return .run
-        case .streak: return .flame
-        case .idle: return .home
+    static func title(for voice: HomeVoice) -> LocalizedStringKey {
+        switch voice {
+        case .calm: return "Calm"
+        case .warm: return "Warm"
+        case .cheeky: return "Cheeky"
+        }
+    }
+
+    static func subtitle(for voice: HomeVoice) -> LocalizedStringKey {
+        switch voice {
+        case .calm: return "Just the facts"
+        case .warm: return "Encouraging"
+        case .cheeky: return "Dry humour"
         }
     }
 }
@@ -211,6 +204,15 @@ struct CustomHomeEditorSheet: View {
                         .listRowBackground(Color.clear)
                 } header: {
                     Text("Start from")
+                }
+                Section {
+                    HomeVoicePicker()
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } header: {
+                    Text("Coach voice")
+                } footer: {
+                    Text("How the greeting at the top of Home talks. Tap it there for another line.")
                 }
                 Section {
                     if model.layout.cards.isEmpty {

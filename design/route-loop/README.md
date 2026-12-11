@@ -105,6 +105,12 @@ Motion in Stride says one thing: *you are moving along a route*. Things draw in 
 line, land like the start pin, or rise into place. Nothing loops for decoration, nothing
 spins, and nothing moves under Reduce Motion except a short cross-fade.
 
+One written exception: **Home's living header** (customizable Home, `LivingHeaderView`). Its
+sky's clouds, rain, snow and stars and the start pin riding today's route move continuously,
+slowly, like a weather app's scene, and nowhere else does. Reduce Motion, Low Power Mode,
+Home being off screen and the app in the background stop it. See the design system's
+HomeLayout component.
+
 ### Tokens (`AppAnimation`, `Stride/Shared/Theme/AppAnimations.swift`)
 
 | Token | Curve | Use |

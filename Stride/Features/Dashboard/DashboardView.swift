@@ -103,6 +103,8 @@ struct DashboardView: View {
     /// the Settings switch and the editor. See `CustomHomeLayout`.
     @State var customHomeModel = CustomHomeModel()
     @AppStorage(CustomHomeStore.enabledKey) var customHomeEnabled = false
+    /// How the living header's coach talks (Calm, Warm, Cheeky). See `HomeVoice`.
+    @AppStorage(HomeVoiceStore.key) var homeVoice: HomeVoice = .standard
     @State var showsCustomHomeEditor = false
 
     var activePlan: TrainingPlan? { activePlans.first }
@@ -149,9 +151,9 @@ struct DashboardView: View {
                     // leading side; how the week is going and the ways to start on the
                     // trailing side. One column is the same order as always.
                     StrideColumns(spacing: AppSpacing.lg) {
-                        // Customizable Home: a greeting with a remark about the day.
+                        // Customizable Home: the living header, sky and coach lines.
                         if customHomeActive {
-                            CustomHomeGreetingView(greeting: customHomeGreeting)
+                            customHomeHeader
                                 .strideEntrance(dashboardAppeared)
                         }
                         // Today first: the screen used to open on a week readout and up to
@@ -318,8 +320,8 @@ struct DashboardView: View {
             .sheet(isPresented: $showsCustomHomeEditor) {
                 customHomeEditor()
             }
-            // The customizable Home's weather card, when placed; again on each return.
-            .task(id: "\(customHomeActive)|\(customHomeModel.layout.cards.contains(.weather))|\(scenePhase)") {
+            // The customizable Home's sky and weather card; again on each return.
+            .task(id: "\(customHomeActive)|\(scenePhase)") {
                 await loadCustomHomeWeather()
             }
             // The AI-arranged Home experiment was retired (2026-12-11): clears what it
