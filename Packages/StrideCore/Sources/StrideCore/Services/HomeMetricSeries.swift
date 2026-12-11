@@ -150,7 +150,7 @@ public struct HomeMetricSeries: Sendable, Equatable {
         range: HomeMetricRange,
         runs: [HomeTrends.Run],
         now: Date,
-        calendar: Calendar = .current
+        calendar: Calendar = .mondayFirst
     ) -> HomeMetricSeries {
         let past = runs.filter { $0.date <= now }
         guard let firstRun = past.map(\.date).min() else {

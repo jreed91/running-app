@@ -71,7 +71,7 @@ public enum HomeTrends {
         coversFrom: Date,
         now: Date,
         count: Int = 8,
-        calendar: Calendar = .current
+        calendar: Calendar = .mondayFirst
     ) -> WeeklyDistance? {
         let starts = weekStarts(endingWith: now, count: count, coversFrom: coversFrom, calendar: calendar)
         guard let thisWeek = starts.last else { return nil }
@@ -130,7 +130,7 @@ public enum HomeTrends {
         coversFrom: Date,
         now: Date,
         weekCount: Int = 4,
-        calendar: Calendar = .current
+        calendar: Calendar = .mondayFirst
     ) -> RunDays? {
         let starts = weekStarts(endingWith: now, count: weekCount, coversFrom: .distantPast, calendar: calendar)
         guard starts.count == weekCount, let first = starts.first, coversFrom <= first else { return nil }
@@ -192,7 +192,7 @@ public enum HomeTrends {
         coversFrom: Date,
         now: Date,
         count: Int = 8,
-        calendar: Calendar = .current
+        calendar: Calendar = .mondayFirst
     ) -> EasyPace? {
         let starts = weekStarts(endingWith: now, count: count, coversFrom: coversFrom, calendar: calendar)
         guard let firstStart = starts.first else { return nil }

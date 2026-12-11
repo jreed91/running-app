@@ -873,6 +873,9 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   removed, never moved; awake ones show in catalog order. Both live inside the living header
   under the week strip with the alert slot (`customHomeFixed`); `layout.ordered` is the
   runner's movable cards below it.
+- **Ground follows the sky**: `HomeSky.groundIsLight` (sun up) gives pale hills and the light
+  appearance to the week strip and fixed cards; night is dark. Home's chart cards and graphs
+  count weeks from Monday (`Calendar.mondayFirst`), like "This week" and the week strip.
 - **Visual editor** (`CustomHomeCanvas`, `CustomHomeCanvasParts`): Edit Home is a small picture
   of Home: a locked header block (alerts, day tile, Sometimes rows), then tiles with sketches
   in Home's rows (`CustomHomeLayout.editorRows(available:)`). Drag a tile onto another to move

@@ -40,6 +40,25 @@ import Testing
         #expect(weekly.averageMeters > 0)
     }
 
+    /// Weeks start on Monday, like the week strip and "This week", whatever the region's
+    /// calendar says: a Sunday run belongs to the week before.
+    @Test func defaultWeeksStartOnMonday() throws {
+        var sundayFirst = Calendar(identifier: .gregorian)
+        sundayFirst.firstWeekday = 1
+        let friday = sundayFirst.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 12)) ?? Date()
+        let sunday = sundayFirst.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 8)) ?? Date()
+        let monday = sundayFirst.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 8)) ?? Date()
+        var runs = [sunday, monday].map { HomeTrends.Run(date: $0, meters: 4_000, seconds: 1_400, isEasy: true) }
+        runs += (1...4).map {
+            HomeTrends.Run(
+                date: monday.addingTimeInterval(Double(-7 * $0) * 86_400), meters: 5_000, seconds: 1_700, isEasy: true
+            )
+        }
+        let weekly = try #require(HomeTrends.weeklyDistance(runs: runs, coversFrom: .distantPast, now: friday))
+        #expect(weekly.thisWeekMeters == 4_000)
+        #expect(Calendar.mondayFirst.firstWeekday == 2)
+    }
+
     @Test func weeksBeforeTheRunsReachAreLeftOut() throws {
         let runs = (0..<20).map { run($0) }
         let weekly = try #require(HomeTrends.weeklyDistance(
