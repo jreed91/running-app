@@ -886,6 +886,11 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   dressed by `HomeSky.outfit` (`RunnerOutfit`). Weather on the ground (`LivingHeaderGround`):
   rain puddles with drop rings and footstrike splashes, snow caps on the hills and bushes, all
   derived from `time` (no Canvas state). All still under Reduce Motion / Low Power.
+- **Runner moments** (StrideCore `RunnerMoment`/`RunnerMotion`, `RunnerPose` in `RunnerFigure.swift`): each
+  crossing picks stride-out, butt kicks, watch check, wave, quad stretch or reach up, weighted by
+  today's workout (`RunnerMoment.Day`). Speed changes go only through cadence; `travel` (its exact
+  integral) moves body and stride, so feet stay planted. TestFlight "Header debug" in Edit Home
+  (`LivingHeaderDebug`, key `debugLivingHeader`) forces time, weather, temperature, day, moment, loop.
 - **Header scenery** (`LivingHeaderScenery`, StrideCore `HomeScenery`): the back layer, far hill
   shape, tint and props follow where the runner usually runs (`HomeFactsModel.runLocation`, the
   weather's spot, classified on device by lat/lon/altitude boxes): hills, prairie, mountains,

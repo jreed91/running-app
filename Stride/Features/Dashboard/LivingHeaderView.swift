@@ -34,6 +34,8 @@ struct LivingHeaderView<Ground: View>: View {
     var temperatureCelsius: Double?
     /// The land behind the runner (`HomeScenery`).
     var scenery: HomeScenery = .hills
+    /// Today's kind of day, for the runner's moments.
+    var day: RunnerMoment.Day = .easy
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
@@ -52,6 +54,8 @@ struct LivingHeaderView<Ground: View>: View {
     @State private var drawn: CGFloat = 0
     /// The ground band's height: the week strip's, measured.
     @State private var groundHeight: CGFloat = 96
+    /// TestFlight's header debug menu (`LivingHeaderDebug`).
+    @AppStorage(LivingHeaderDebug.key) private var debug = LivingHeaderDebug()
 
     /// The scene moves only while someone can see it and it costs nothing they'd miss.
     private var animates: Bool {
@@ -83,10 +87,22 @@ struct LivingHeaderView<Ground: View>: View {
             // Thirty frames a second while moving; once a minute when still, so the sky
             // still follows the clock.
             TimelineView(.animation(minimumInterval: animates ? 1.0 / 30 : 60)) { timeline in
-                let date = timeline.date
-                let time = animates ? date.timeIntervalSinceReferenceDate : 0
-                let sky = HomeSky.at(date, condition: condition, temperatureCelsius: temperatureCelsius)
-                LivingHeaderScene(sky: sky, time: time, ground: groundHeight, scenery: scenery)
+                let force = debug.active
+                let date = force?.date(from: timeline.date) ?? timeline.date
+                let time = animates ? timeline.date.timeIntervalSinceReferenceDate : 0
+                let sky = HomeSky.at(
+                    date,
+                    condition: force?.forcedCondition ?? condition,
+                    temperatureCelsius: force?.temperature ?? temperatureCelsius
+                )
+                LivingHeaderScene(
+                    sky: sky,
+                    time: time,
+                    ground: groundHeight,
+                    scenery: scenery,
+                    day: force?.forcedDay ?? day,
+                    moment: force?.forcedMoment
+                )
                     .overlay { routeLayer(time: time) }
                     // The sky carries on up behind the title bar and the status bar, and
                     // past the top when the page is pulled down.
@@ -177,7 +193,7 @@ struct LivingHeaderView<Ground: View>: View {
             )
             let loop = RouteLoopShape().path(in: rect)
             ZStack(alignment: .topLeading) {
-                switch route {
+                switch debug.active?.forcedRoute ?? route {
                 case .none:
                     StartPin(diameter: 14)
                         .position(x: rect.midX, y: rect.maxY - AppSpacing.md)
@@ -188,6 +204,7 @@ struct LivingHeaderView<Ground: View>: View {
                     )
                     StartPin(diameter: 14).position(pinPoint(on: loop, progress: 0))
                 case .done:
+                    let drawn = debug.active?.forcedRoute == .done ? 1 : drawn
                     loop.trimmedPath(from: 0, to: drawn)
                         .stroke(.route, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
                     let ride = drawn < 1 ? 0 : (time / 45).truncatingRemainder(dividingBy: 1)

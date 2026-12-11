@@ -12,6 +12,9 @@ struct LivingHeaderScene: View {
     let ground: CGFloat
     /// The land behind the runner, from where they usually run.
     var scenery: HomeScenery = .hills
+    /// Today's kind of day, for which runner moments are likely; `moment` forces one (debug).
+    var day: RunnerMoment.Day = .easy
+    var moment: RunnerMoment?
 
     var body: some View {
         Canvas { context, size in
@@ -259,27 +262,25 @@ struct LivingHeaderScene: View {
         )
     }
 
-    /// The running theme: now and then an illustrated runner runs the near hill left to
-    /// right, big enough to read at a glance (about 25 seconds across, then a pause off screen). No drawn trail (Jacob: "I
-    /// don't like the dotted line"). At night the runner wears a headlamp; they're dressed
-    /// for the weather (`HomeSky.outfit`); in snow they slow down and leave footprints; in
-    /// fog they fade. Still under Reduce Motion and Low Power, where `time` is 0 and the
-    /// runner stands mid-stride near the start.
+    /// The running theme: an illustrated runner crosses the near hill (about 25 seconds, then
+    /// a pause), dressed for the weather, with a headlamp at night, footprints in snow, faded
+    /// in fog, and a moment each crossing. Still under Reduce Motion and Low Power (`time` 0).
     private func drawRunner(in context: inout GraphicsContext, along hill: HillCurve) {
-        // Planted feet: the runner moves exactly one stride length per stride, so the stance
-        // foot doesn't skate. About 160 steps a minute; snow means a slower cadence and a
-        // shorter, careful stride. The crossing time follows from the two.
+        // Planted feet: one stride length per stride. Snow: slower cadence, shorter stride.
         let scale: CGFloat = 1.9
         let snow = sky.condition == .snow
         let cadence = snow ? 1.0 : 1.35
         let strideLength = RunnerFigure.strideLength(scale: scale) * (snow ? 0.8 : 1)
         let span = hill.width + 40
         let crossing = Double(span / strideLength) / cadence
-        let lap = crossing + 14
+        // Each crossing has a moment (`RunnerMoment`); `travel` moves body and stride alike.
+        let lap = crossing + 20
         let elapsed = time == 0 ? crossing * 0.32 : time.truncatingRemainder(dividingBy: lap)
-        guard elapsed <= crossing else { return }
-        let runnerX = -20 + span * CGFloat(elapsed / crossing)
-        let stride = time == 0 ? 0.15 : (elapsed * cadence).truncatingRemainder(dividingBy: 1)
+        let chosen: RunnerMoment = time == 0 ? .run : (moment ?? .pick(lap: Int(time / lap), day: day, snowy: snow))
+        let motion = RunnerMotion(moment: chosen, elapsed: elapsed, crossing: crossing)
+        guard motion.travel <= crossing else { return }
+        let runnerX = -20 + span * CGFloat(motion.travel / crossing)
+        let stride = time == 0 ? 0.15 : (motion.travel * cadence).truncatingRemainder(dividingBy: 1)
         if snow {
             drawFootprints(in: &context, along: hill, behind: runnerX)
         }
@@ -291,7 +292,8 @@ struct LivingHeaderScene: View {
             stride: stride,
             outfit: sky.outfit,
             scale: scale,
-            leanExtra: min(max(-Double(slope) * 0.6, -0.12), 0.15)
+            leanExtra: min(max(-Double(slope) * 0.6, -0.12), 0.15),
+            pose: RunnerPose(motion, moment: chosen, clock: time)
         )
         if !sky.showsSun {
             // The headlamp: a soft beam ahead of the runner.
@@ -313,7 +315,7 @@ struct LivingHeaderScene: View {
         if sky.condition == .rain, time > 0 {
             LivingHeaderGround(time: time, night: !sky.showsSun).drawSplash(
                 runnerAt: runnerX,
-                elapsed: elapsed,
+                elapsed: motion.travel,
                 gait: (cadence, strideLength),
                 on: hill,
                 in: &context

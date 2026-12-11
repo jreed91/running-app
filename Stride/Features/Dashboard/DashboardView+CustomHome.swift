@@ -90,6 +90,7 @@ extension DashboardView {
             condition: weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear,
             temperatureCelsius: weather?.temperatureCelsius,
             scenery: homeSceneryChoice.scenery(at: homeFactsModel.runLocation),
+            day: RunnerMoment.Day(workout: today?.workoutType, done: customHomeTodayDone(today, now: now)),
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
         ) {

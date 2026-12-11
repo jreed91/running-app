@@ -1,0 +1,121 @@
+import Foundation
+
+// MARK: - Runner moments
+
+/// What the living header's runner does on one run across the scene (HomeLayout "Runner
+/// moments", Jacob 2026-12-11: "more random animations for the runner, like sprinting or
+/// stretching. Make them subtle but all the physics are accurate", "correlated with the
+/// workout for the day"). Each crossing picks one, seeded by which crossing it is, so the
+/// scene stays a pure function of time.
+public enum RunnerMoment: String, CaseIterable, Sendable {
+    case run, strideOut, kicks, watch, wave, quadStretch, reachUp
+
+    /// The kind of day, for which moments are likely.
+    public enum Day: Sendable {
+        case speed, tempo, easy, rest, done
+
+        /// The day for today's session: nil (nothing planned) counts as easy.
+        public init(workout: WorkoutType?, done: Bool) {
+            if done {
+                self = .done
+                return
+            }
+            switch workout {
+            case .interval, .race: self = .speed
+            case .tempo: self = .tempo
+            case .rest: self = .rest
+            default: self = .easy
+            }
+        }
+
+        /// A moment repeated in the list is likelier.
+        var moments: [RunnerMoment] {
+            switch self {
+            case .speed: [.strideOut, .strideOut, .kicks, .kicks, .watch, .run]
+            case .tempo: [.strideOut, .watch, .watch, .kicks, .run, .wave]
+            case .easy: [.run, .run, .wave, .watch, .reachUp, .strideOut]
+            case .rest: [.quadStretch, .reachUp, .quadStretch, .reachUp, .wave, .run]
+            case .done: [.quadStretch, .reachUp, .wave, .run, .watch, .quadStretch]
+            }
+        }
+    }
+
+    /// The moment for crossing number `lap`. Snow means a careful run: no surges or drills.
+    public static func pick(lap: Int, day: Day, snowy: Bool) -> RunnerMoment {
+        let seed = sin(Double(lap) * 12.9898 + 4.1) * 43_758.5453
+        let fraction = abs(seed - seed.rounded(.towardZero))
+        let list = day.moments
+        let moment = list[min(Int(fraction * Double(list.count)), list.count - 1)]
+        if snowy, moment == .strideOut || moment == .kicks { return .run }
+        return moment
+    }
+
+    /// Whether the runner stops for this moment.
+    public var stops: Bool { self == .quadStretch || self == .reachUp }
+}
+
+// MARK: - Motion
+
+/// How a moment moves the runner, `elapsed` seconds into a crossing whose plain run takes
+/// `crossing` seconds. Speed changes go through the cadence only: the stride length is the
+/// figure's own, so position and stride phase both integrate one cadence curve and the stance
+/// foot never skates. `travel` is that integral in plain-run seconds (cadence × travel is the
+/// stride count, stride length × that is the distance).
+public struct RunnerMotion: Equatable, Sendable {
+    /// Plain-run seconds covered: equals `elapsed` on a plain run.
+    public var travel: Double = 0
+    /// Cadence as a share of the plain run's: 1 running, 0 stopped.
+    public var pace: Double = 1
+    public var sprint: Double = 0
+    public var kick: Double = 0
+    public var watch: Double = 0
+    public var wave: Double = 0
+    /// Standing still in the moment's stretch.
+    public var stand: Double = 0
+
+    /// A smoothstep ramp up over `ramp`, held for `hold`, down over `ramp`: its value and its
+    /// integral since `start`, both exact.
+    static func bump(at time: Double, start: Double, ramp: Double, hold: Double) -> (value: Double, area: Double) {
+        func step(_ unit: Double) -> Double { unit <= 0 ? 0 : unit >= 1 ? 1 : unit * unit * (3 - 2 * unit) }
+        func stepArea(_ unit: Double) -> Double {
+            let clamped = min(max(unit, 0), 1)
+            return pow(clamped, 3) - pow(clamped, 4) / 2
+        }
+        let since = time - start
+        if since <= 0 { return (0, 0) }
+        if since < ramp { return (step(since / ramp), ramp * stepArea(since / ramp)) }
+        if since < ramp + hold { return (1, ramp / 2 + since - ramp) }
+        let down = since - ramp - hold
+        if down < ramp { return (1 - step(down / ramp), ramp / 2 + hold + down - ramp * stepArea(down / ramp)) }
+        return (0, ramp + hold)
+    }
+
+    /// The seconds a stopping moment adds to a crossing, at most.
+    public static let longestPause = 7.2
+
+    public init(moment: RunnerMoment, elapsed: Double, crossing: Double) {
+        var change = 0.0
+        func apply(start: Double, ramp: Double, hold: Double, cadence: Double) -> Double {
+            let bump = Self.bump(at: elapsed, start: start, ramp: ramp, hold: hold)
+            change += cadence * bump.area
+            pace += cadence * bump.value
+            return bump.value
+        }
+        switch moment {
+        case .run: break
+        case .strideOut: sprint = apply(start: 0.3 * crossing, ramp: 1.2, hold: 2.4, cadence: 0.25)
+        case .kicks: kick = apply(start: 0.3 * crossing, ramp: 0.8, hold: 3, cadence: -0.12)
+        case .watch: watch = apply(start: 0.4 * crossing, ramp: 0.45, hold: 1.4, cadence: 0)
+        case .wave: wave = apply(start: 0.45 * crossing, ramp: 0.4, hold: 1.6, cadence: 0)
+        case .quadStretch, .reachUp:
+            // Slow to a stop a little past halfway, hold the stretch, set off again. The pose
+            // eases in once the runner is still and out before they move.
+            let ramp = 1.6
+            let hold = moment == .quadStretch ? 5.5 : 3.5
+            let start = 0.55 * crossing - ramp / 2
+            _ = apply(start: start, ramp: ramp, hold: hold, cadence: -1)
+            stand = Self.bump(at: elapsed, start: start + ramp, ramp: 0.7, hold: hold - 1.4).value
+        }
+        travel = elapsed + change
+    }
+}

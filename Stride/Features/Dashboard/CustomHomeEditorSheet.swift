@@ -51,6 +51,14 @@ struct CustomHomeEditorSheet: View {
                 } footer: {
                     Text("Automatic draws the land where you last ran outdoors. Worked out on your iPhone.")
                 }
+                if AppSettings.isTestBuild {
+                    Section {
+                        NavigationLink("Header debug") { LivingHeaderDebugView() }
+                            .accessibilityIdentifier("customHome.headerDebug")
+                    } footer: {
+                        Text("TestFlight only: force the sky, weather, scenery, day and runner.")
+                    }
+                }
                 Section {
                     CustomHomeCanvas(model: model, available: available, selected: $selected)
                         .listRowInsets(EdgeInsets())
