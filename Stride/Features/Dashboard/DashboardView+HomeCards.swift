@@ -28,6 +28,9 @@ extension DashboardView {
         if homeReadiness != nil { kinds.append(.readiness) }
         if HomeFactsModel.streak(runs: recentWorkouts) != nil { kinds.append(.streak) }
         if HomeFactsModel.month(runs: recentWorkouts) != nil { kinds.append(.month) }
+        if HomeFactsModel.weeklyDistance(runs: recentWorkouts) != nil { kinds.append(.weeklyDistance) }
+        if HomeFactsModel.runDays(runs: recentWorkouts) != nil { kinds.append(.runDays) }
+        if HomeFactsModel.easyPace(runs: recentWorkouts) != nil { kinds.append(.easyPace) }
         return kinds
     }
 
@@ -91,6 +94,14 @@ extension DashboardView {
             if let streak = HomeFactsModel.streak(runs: recentWorkouts) { HomeStreakCard(streak: streak) }
         case .month:
             if let month = HomeFactsModel.month(runs: recentWorkouts) { HomeMonthCard(month: month, unit: unit) }
+        case .weeklyDistance:
+            if let weekly = HomeFactsModel.weeklyDistance(runs: recentWorkouts) {
+                HomeWeeklyDistanceCard(weekly: weekly, unit: unit)
+            }
+        case .runDays:
+            if let days = HomeFactsModel.runDays(runs: recentWorkouts) { HomeRunDaysCard(days: days) }
+        case .easyPace:
+            if let pace = HomeFactsModel.easyPace(runs: recentWorkouts) { HomeEasyPaceCard(pace: pace, unit: unit) }
         }
     }
 }

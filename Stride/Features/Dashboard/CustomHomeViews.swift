@@ -25,6 +25,9 @@ extension HomeCardKind {
         case .readiness: return "Readiness"
         case .streak: return "Streak"
         case .month: return "This month"
+        case .weeklyDistance: return "Weekly distance"
+        case .runDays: return "Run days"
+        case .easyPace: return "Easy pace"
         }
     }
 
@@ -42,6 +45,9 @@ extension HomeCardKind {
         case .readiness: return "This morning's HRV, resting HR and sleep"
         case .streak: return "Days in a row with a run"
         case .month: return "This month against last month"
+        case .weeklyDistance: return "A chart of your last 8 weeks"
+        case .runDays: return "The days you ran, last 4 weeks"
+        case .easyPace: return "Your easy-run pace, week by week"
         }
     }
 
@@ -60,6 +66,9 @@ extension HomeCardKind {
         case .readiness: return "Shows with last night's Health data"
         case .streak: return "Shows from 2 days in a row"
         case .month: return "Shows after a run this month"
+        case .weeklyDistance: return "Shows after 3 weeks of runs"
+        case .runDays: return "Shows after a run in the last 4 weeks"
+        case .easyPace: return "Shows after easy runs in 3 weeks"
         }
     }
 
@@ -76,6 +85,9 @@ extension HomeCardKind {
         case .readiness: return .heart
         case .streak: return .flame
         case .month: return .calendar
+        case .weeklyDistance: return .ruler
+        case .runDays: return .history
+        case .easyPace: return .timer
         }
     }
 }

@@ -851,6 +851,10 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   `pullRefreshCount`, whose task asks for the tip and the line from the next redraw (which holds
   the synced runs). Health warnings stay in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
+- **Chart cards** (`HomeChartCards.swift`, numbers in StrideCore `HomeTrends`): Weekly
+  distance (8 weeks of bars), Run days (4-week dot grid), Easy pace (weekly easy-run pace
+  line, faster is higher). No axes; tap opens Progress. They read Home's newest 60 runs, so
+  each takes `coversFrom` and hides rather than drawing weeks it can't see.
 - Other motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
   cross-fades.
 
