@@ -70,9 +70,10 @@ extension DashboardView {
         } else {
             route = .none
         }
+        let written = homeVoiceLine(for: greeting)
         return LivingHeaderView(
-            title: greeting.title,
-            line: homeVoiceLineText(for: greeting) ?? greeting.line,
+            title: written?.title ?? greeting.title,
+            line: written?.line ?? greeting.line,
             condition: weather.map { HomeSky.Condition(symbol: $0.conditionSymbol) } ?? .clear,
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
@@ -95,8 +96,8 @@ extension DashboardView {
         )
     }
 
-    /// The AI Coach's line when it was written for this moment, voice and day.
-    private func homeVoiceLineText(for greeting: HomeGreeting) -> String? {
+    /// The AI Coach's headline and line when written for this moment, voice and day.
+    private func homeVoiceLine(for greeting: HomeGreeting) -> HomeVoiceLine? {
         guard homeVoiceLineActive else { return nil }
         return homeVoiceLineModel.current(fingerprint: homeVoiceLineFingerprint(for: greeting))
     }

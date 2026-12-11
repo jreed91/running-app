@@ -333,7 +333,7 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
         instructions: String,
         prompt: String,
         useServerModel: Bool
-    ) async throws -> String {
+    ) async throws -> HomeVoiceLineDraft {
         let generated = try await generate(
             instructions: instructions,
             prompt: prompt,
@@ -343,7 +343,7 @@ struct FoundationModelsCoachBackend: OnDeviceCoachGenerating {
             // like the tip rewrites.
             reasoning: .light
         )
-        return generated.line
+        return HomeVoiceLineDraft(title: generated.title, line: generated.line)
     }
 
     // MARK: - Session / model resolution

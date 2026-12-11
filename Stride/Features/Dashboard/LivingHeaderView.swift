@@ -95,6 +95,8 @@ struct LivingHeaderView<Ground: View>: View {
             Text(title)
                 .font(.dsTitle2)
                 .foregroundStyle(.white)
+                .id(title)
+                .transition(.opacity)
             Text(line)
                 .font(.dsSubhead)
                 .foregroundStyle(.white.opacity(0.88))
@@ -102,8 +104,9 @@ struct LivingHeaderView<Ground: View>: View {
                 .id(line)
                 .transition(.opacity)
         }
-        // A new line (the AI Coach's arriving over the rules') cross-fades.
+        // A new headline or line (the AI Coach's arriving over the rules') cross-fades.
         .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: line)
+        .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: title)
         // The trailing column is the sky's: the sun or moon, and today's loop.
         .padding(.trailing, 104)
         .padding([.horizontal, .top], AppSpacing.lg)

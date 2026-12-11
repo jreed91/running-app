@@ -5,7 +5,7 @@ import Foundation
 
 extension AICoachService {
 
-    /// A checked line for the living header, or nil when no model answered with one that
+    /// A checked headline and line for the living header, or nil when no model answered with one that
     /// passes `HomeVoiceLine`'s checks (the header then shows the rules' own line), with
     /// every failure on the way for the log.
     ///
@@ -25,7 +25,7 @@ extension AICoachService {
         }
         let name = "Apple Intelligence"
         do {
-            let draft: String
+            let draft: HomeVoiceLineDraft
             do {
                 draft = try await apple.generateHomeVoiceLine(
                     instructions: instructions,
@@ -42,7 +42,13 @@ extension AICoachService {
             let line = HomeVoiceLine.validated(
                 draft, facts: facts, greeting: greeting, voice: voice, unit: unit, modelName: name
             )
-            return (line, line == nil ? ["\(name): its line failed the checks: \(draft)"] : [])
+            var problems: [String] = []
+            if line == nil {
+                problems.append("\(name): its line failed the checks: \(draft.line)")
+            } else if line?.title == nil {
+                problems.append("\(name): its headline failed the checks: \(draft.title)")
+            }
+            return (line, problems)
         } catch {
             return (nil, ["\(name): \(error)"])
         }

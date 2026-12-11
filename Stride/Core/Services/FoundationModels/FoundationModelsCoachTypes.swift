@@ -219,6 +219,8 @@ struct GeneratedHomeCoachTip: Sendable {
 @available(iOS 26.0, *)
 @Generable
 struct GeneratedHomeVoiceLine: Sendable {
+    @Guide(description: "The headline in place of the app's greeting: one to four words, under 24 characters, no full stop, no exclamation marks or emoji, in the voice asked for. A greeting for this time of day or what today is about")
+    let title: String
     @Guide(description: "One or two short sentences addressed to \"you\", under 110 characters, in the voice asked for. No exclamation marks or emoji. Copy any number exactly as written in the facts, and add no other numbers")
     let line: String
 }

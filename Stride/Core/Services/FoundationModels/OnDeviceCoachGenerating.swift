@@ -138,14 +138,14 @@ protocol OnDeviceCoachGenerating: Sendable {
         useServerModel: Bool
     ) async throws -> HomeCoachTipDraft
 
-    /// Writes the living header's line in the runner's voice, unchecked.
+    /// Writes the living header's headline and line in the runner's voice, unchecked.
     /// `HomeVoiceLine.validated(_:facts:greeting:voice:unit:modelName:calendar:)` decides
-    /// whether it is safe to show.
+    /// whether they are safe to show.
     func generateHomeVoiceLine(
         instructions: String,
         prompt: String,
         useServerModel: Bool
-    ) async throws -> String
+    ) async throws -> HomeVoiceLineDraft
 }
 
 extension OnDeviceCoachGenerating {
@@ -222,7 +222,7 @@ extension OnDeviceCoachGenerating {
         instructions: String,
         prompt: String,
         useServerModel: Bool
-    ) async throws -> String {
+    ) async throws -> HomeVoiceLineDraft {
         throw OnDeviceCoachError.unavailable
     }
 

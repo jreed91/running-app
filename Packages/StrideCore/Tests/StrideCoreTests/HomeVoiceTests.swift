@@ -96,6 +96,55 @@ struct HomeVoiceTests {
         )
     }
 
+    private func check(
+        title: String,
+        line: String = "Six days running now.",
+        voice: HomeVoice = .warm
+    ) -> HomeVoiceLine? {
+        let streakFact = HomeFacts.Streak(days: 6, ranToday: true)
+        let greeting = HomeGreeting.make(
+            now: at(hour: 8), today: .easy, todayDone: true, streak: streakFact, race: nil, voice: voice
+        )
+        return HomeVoiceLine.validated(
+            HomeVoiceLineDraft(title: title, line: line),
+            facts: facts(streak: streakFact),
+            greeting: greeting,
+            voice: voice,
+            unit: .metric,
+            modelName: "Test"
+        )
+    }
+
+    @Test func aGoodHeadlinePassesWithoutItsFullStop() {
+        #expect(check(title: "Morning, streaker.")?.title == "Morning, streaker")
+        #expect(check(title: " \"Day 6, done\" ")?.title == "Day 6, done")
+    }
+
+    @Test func aBadHeadlineFallsBackButKeepsTheLine() {
+        let drafts = [
+            "Up and at it!", "Day 7, done", "Good morning to you, runner", "A very long headline here ok", "", "Hi 🔥"
+        ]
+        for bad in drafts {
+            let checked = check(title: bad)
+            #expect(checked?.line == "Six days running now.")
+            #expect(checked?.title == nil)
+        }
+        #expect(check(title: "Slowpoke", voice: .cheeky)?.title == nil)
+        // A bad line drops both, whatever the headline.
+        #expect(check(title: "Morning", line: "Seven days!") == nil)
+    }
+
+    @Test func theTimeOfDayIsInTheFingerprint() {
+        let greeting = { (hour: Int) in
+            HomeGreeting.make(now: at(hour: hour), today: .easy, todayDone: true, streak: nil, race: nil)
+        }
+        let morning = HomeVoiceLine.fingerprint(facts: facts(), greeting: greeting(8), voice: .warm, unit: .metric)
+        let evening = HomeVoiceLine.fingerprint(facts: facts(), greeting: greeting(19), voice: .warm, unit: .metric)
+        #expect(morning != evening)
+        let prompt = HomeVoiceLine.prompt(facts: facts(), greeting: greeting(8), unit: .metric)
+        #expect(prompt.contains("headline: Good morning"))
+    }
+
     @Test func aGoodLinePassesTrimmedAndUnquoted() {
         let line = check("  \"Six days running now. That easy 5 km was the right call.\"  ")
         #expect(line?.line == "Six days running now. That easy 5 km was the right call.")
