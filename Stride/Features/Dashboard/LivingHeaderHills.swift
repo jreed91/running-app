@@ -71,6 +71,8 @@ struct RunnerStyle {
     let shade: Color
     let rim: Color
     let shoe: Color
+    /// The far foot's shoe: a shade darker, but still a shoe (Jacob: "he seems to only have 1 shoe").
+    let farShoe: Color
     let shadow: Color
     /// Shorts and tights.
     let kit: Color
@@ -80,6 +82,7 @@ struct RunnerStyle {
         shade: hex(0x262a5c),
         rim: hex(0x8b92e6),
         shoe: hex(0xffd2a6),
+        farShoe: hex(0xd39a70),
         shadow: hex(0x262a5c).opacity(0.22),
         kit: hex(0x1b1e3d)
     )
@@ -88,6 +91,7 @@ struct RunnerStyle {
         shade: hex(0x8f96c8),
         rim: .white,
         shoe: .white,
+        farShoe: hex(0xb9bfe6),
         shadow: .black.opacity(0.3),
         kit: hex(0x4a5090)
     )
@@ -252,7 +256,7 @@ struct RunnerFigure {
             rim([joints[0], joints[1]], 2.9, lit, in: &context)
             rim([joints[1], joints[2]], 2.1, lit, in: &context)
         }
-        line([joints[2], joints[3]], 1.9, side.shoe, in: &context)
+        line([joints[2], joints[3]], 2.6, side.shoe, in: &context)
     }
 
     private func drawArm(_ joints: [CGPoint], _ side: Side, in context: inout GraphicsContext) {
@@ -280,7 +284,7 @@ struct RunnerFigure {
         // The far side first, a shade darker.
         let shadedTop = Color.brand.mix(with: .black, by: 0.18)
         let farKit = style.kit.mix(with: .black, by: 0.25)
-        let far = Side(skin: style.shade, kit: farKit, sleeve: shadedTop, shoe: style.shade, rim: nil)
+        let far = Side(skin: style.shade, kit: farKit, sleeve: shadedTop, shoe: style.farShoe, rim: nil)
         let near = Side(skin: style.body, kit: style.kit, sleeve: .brand, shoe: style.shoe, rim: style.rim)
         drawArm(arm(cycle: stride + 0.5), far, in: &context)
         drawLeg(leg(from: hip, cycle: stride + 0.5), far, in: &context)
