@@ -91,6 +91,7 @@ extension DashboardView {
             temperatureCelsius: weather?.temperatureCelsius,
             scenery: homeSceneryChoice.scenery(at: homeFactsModel.runLocation),
             day: RunnerMoment.Day(workout: today?.workoutType, done: customHomeTodayDone(today, now: now)),
+            indoor: today?.workoutLocation == .indoor,
             conditions: weather.map { "\($0.temperatureString(unit: unit)) \($0.conditionDescription)" },
             route: route
         ) {

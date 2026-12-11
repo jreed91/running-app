@@ -893,7 +893,11 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   `LivingHeaderScene+InPlace.swift`) fade in on the hill instead of crossing; on rest days the runner
   only sits (breathing, an occasional sip), never runs. TestFlight "Header debug" (ladybug on Home, or
   Edit Home; `LivingHeaderDebug`, key `debugLivingHeader`) is a short see-through sheet of chip rows
-  with Home live behind it; it forces time, weather, temperature, scenery, day, moment, loop.
+  with Home live behind it; it forces time, weather, temperature, scenery, day, indoors, moment, loop.
+- **Indoor runs** (`LivingHeaderScene+Indoor.swift`): when today's scheduled workout is Indoor
+  (`workoutLocation`), the weather stays outside and the runner is on a treadmill in a lit gym
+  on the near hill, seen through its window. The belt moves one stride length per stride, so feet
+  stay planted; after the run the belt stops and the runner sits on the deck. Rest days win.
 - **Header scenery** (`LivingHeaderScenery`, StrideCore `HomeScenery`): the back layer, far hill
   shape, tint and props follow where the runner usually runs (`HomeFactsModel.runLocation`, the
   weather's spot, classified on device by lat/lon/altitude boxes): hills, prairie, mountains,

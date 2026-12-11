@@ -6,7 +6,7 @@ import StrideCore
 /// Forces any part of the living header so every combination can be tried on a phone (Jacob,
 /// 2026-12-11: "Give me a debug menu in TestFlight for every single combination"): the time of
 /// day, the weather, the temperature (the runner's outfit), today's kind of day (which moments
-/// come up), the runner's moment and today's loop. Scenery has its own row in Edit Home.
+/// come up), indoors or out, the runner's moment and today's loop. Scenery has its own row in Edit Home.
 /// Read only in TestFlight and Debug builds (`AppSettings.isTestBuild`); stored on this device.
 /// Each field is nil for "live".
 struct LivingHeaderDebug: Equatable, RawRepresentable {
@@ -24,6 +24,8 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     var moment: String?
     /// "none", "planned" or "done".
     var route: String?
+    /// Today's run indoors (a treadmill) or out; nil for today's plan.
+    var indoor: Bool?
 
     enum DebugDay: String, CaseIterable {
         case speed, tempo, easy, rest, done
@@ -51,6 +53,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
         var day: String?
         var moment: String?
         var route: String?
+        var indoor: Bool?
     }
 
     init?(rawValue: String) {
@@ -63,6 +66,7 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
         day = stored.day
         moment = stored.moment
         route = stored.route
+        indoor = stored.indoor
     }
 
     var rawValue: String {
@@ -73,7 +77,8 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
             temperature: temperature,
             day: day,
             moment: moment,
-            route: route
+            route: route,
+            indoor: indoor
         )
         let encoder = JSONEncoder()
         // Sorted, so equal settings give equal strings (`==` compares the raw values).
@@ -145,6 +150,11 @@ struct LivingHeaderDebugView: View {
                         (LocalizedStringKey($0.rawValue.capitalized), Optional($0.rawValue))
                     },
                     selection: $debug.day
+                )
+                DebugChips(
+                    title: "Where",
+                    options: [("Live", nil), ("Outdoors", false), ("Indoors", true)],
+                    selection: $debug.indoor
                 )
                 DebugChips(
                     title: "Runner",

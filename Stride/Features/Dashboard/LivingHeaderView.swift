@@ -36,6 +36,8 @@ struct LivingHeaderView<Ground: View>: View {
     var scenery: HomeScenery = .hills
     /// Today's kind of day, for the runner's moments.
     var day: RunnerMoment.Day = .easy
+    /// Today's run is set to Indoor: the runner is on a treadmill.
+    var indoor = false
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
@@ -101,7 +103,8 @@ struct LivingHeaderView<Ground: View>: View {
                     ground: groundHeight,
                     scenery: scenery,
                     day: force?.forcedDay ?? day,
-                    moment: force?.forcedMoment
+                    moment: force?.forcedMoment,
+                    indoor: force?.indoor ?? indoor
                 )
                     .overlay { routeLayer(time: time) }
                     // The sky carries on up behind the title bar and the status bar, and
