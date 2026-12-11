@@ -3,10 +3,13 @@ import SwiftUI
 // MARK: - Scene
 
 /// The painted sky: gradient, sun or moon, stars, weather and hills, in one `Canvas` so
-/// the moving parts are one layer. `time` is 0 when the scene is still.
+/// the moving parts are one layer. `time` is 0 when the scene is still. The bottom
+/// `ground` points are the near hill's dark band, where the week strip sits; weather and
+/// stars stay above it.
 struct LivingHeaderScene: View {
     let sky: HomeSky
     let time: TimeInterval
+    let ground: CGFloat
 
     var body: some View {
         Canvas { context, size in
@@ -20,28 +23,32 @@ struct LivingHeaderScene: View {
                     endPoint: CGPoint(x: 0, y: size.height)
                 )
             )
-            if sky.showsStars { drawStars(in: &context, size: size) }
-            drawSunOrMoon(in: &context, size: size, palette: palette)
+            // Everything above the ground band.
+            let skySize = CGSize(width: size.width, height: max(size.height - ground, 1))
+            if sky.showsStars { drawStars(in: &context, size: skySize) }
+            drawSunOrMoon(in: &context, size: skySize, palette: palette)
             switch sky.condition {
             case .clear: break
-            case .cloudy: drawClouds(in: &context, size: size, palette: palette, count: 3)
-            case .fog: drawFog(in: &context, size: size)
+            case .cloudy: drawClouds(in: &context, size: skySize, palette: palette, count: 3)
+            case .fog: drawFog(in: &context, size: skySize)
             case .rain:
-                drawClouds(in: &context, size: size, palette: palette, count: 3)
-                drawRain(in: &context, size: size)
+                drawClouds(in: &context, size: skySize, palette: palette, count: 3)
+                drawRain(in: &context, size: skySize)
             case .snow:
-                drawClouds(in: &context, size: size, palette: palette, count: 2)
-                drawSnow(in: &context, size: size)
+                drawClouds(in: &context, size: skySize, palette: palette, count: 2)
+                drawSnow(in: &context, size: skySize)
             }
-            drawHills(in: &context, size: size, palette: palette)
+            drawHills(in: &context, size: size, skyHeight: skySize.height, palette: palette)
         }
     }
 
-    /// Where the sun or the moon is: low at the ends of its arc, high in the middle.
+    /// Where the sun or the moon is: a small arc in the trailing column, above today's
+    /// loop, so it never crosses the greeting on the leading side (2026-12-11: the moon
+    /// sat on the eyebrow text). Low at the ends of its arc, high in the middle.
     private func bodyPoint(size: CGSize) -> CGPoint {
         CGPoint(
-            x: size.width * (0.12 + 0.76 * sky.arc),
-            y: size.height * (0.72 - 0.52 * sin(.pi * sky.arc))
+            x: size.width - 108 + 84 * sky.arc,
+            y: 20 + 30 * (1 - sin(.pi * sky.arc))
         )
     }
 
@@ -156,31 +163,37 @@ struct LivingHeaderScene: View {
         }
     }
 
-    /// Two hills in dark tones of the sky, so the scene reads in either appearance.
-    private func drawHills(in context: inout GraphicsContext, size: CGSize, palette: LivingHeaderPalette) {
+    /// Two hills in dark tones of the sky, so the scene reads in either appearance. The
+    /// near one is the ground band under the week strip, dark in every sky.
+    private func drawHills(
+        in context: inout GraphicsContext,
+        size: CGSize,
+        skyHeight: CGFloat,
+        palette: LivingHeaderPalette
+    ) {
         let width = size.width
-        let height = size.height
+        let bottom = size.height
         var far = Path()
-        far.move(to: CGPoint(x: 0, y: height * 0.74))
+        far.move(to: CGPoint(x: 0, y: skyHeight - 18))
         far.addCurve(
-            to: CGPoint(x: width, y: height * 0.70),
-            control1: CGPoint(x: width * 0.3, y: height * 0.58),
-            control2: CGPoint(x: width * 0.6, y: height * 0.84)
+            to: CGPoint(x: width, y: skyHeight - 26),
+            control1: CGPoint(x: width * 0.3, y: skyHeight - 44),
+            control2: CGPoint(x: width * 0.6, y: skyHeight - 4)
         )
-        far.addLine(to: CGPoint(x: width, y: height))
-        far.addLine(to: CGPoint(x: 0, y: height))
+        far.addLine(to: CGPoint(x: width, y: bottom))
+        far.addLine(to: CGPoint(x: 0, y: bottom))
         far.closeSubpath()
         context.fill(far, with: .color(palette.farHill))
 
         var near = Path()
-        near.move(to: CGPoint(x: 0, y: height * 0.88))
+        near.move(to: CGPoint(x: 0, y: skyHeight))
         near.addCurve(
-            to: CGPoint(x: width, y: height * 0.80),
-            control1: CGPoint(x: width * 0.35, y: height * 0.96),
-            control2: CGPoint(x: width * 0.7, y: height * 0.70)
+            to: CGPoint(x: width, y: skyHeight - 6),
+            control1: CGPoint(x: width * 0.35, y: skyHeight + 6),
+            control2: CGPoint(x: width * 0.7, y: skyHeight - 14)
         )
-        near.addLine(to: CGPoint(x: width, y: height))
-        near.addLine(to: CGPoint(x: 0, y: height))
+        near.addLine(to: CGPoint(x: width, y: bottom))
+        near.addLine(to: CGPoint(x: 0, y: bottom))
         near.closeSubpath()
         context.fill(near, with: .color(palette.nearHill))
     }

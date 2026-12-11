@@ -1,36 +1,28 @@
 import Foundation
 
-/// The lines at the top of the customizable Home: a greeting for the time of day and a few
-/// short remarks about the runner's day, written by rules from the app's own numbers. It
-/// is what gives that Home a voice without a model: it notices the run already done, the
-/// session ahead, the race getting close, the streak, the weather.
+/// The line at the top of the customizable Home's living header: a greeting for the time
+/// of day and one short remark about the runner's day, written by rules from the app's own
+/// numbers. It notices the run already done, the session ahead, the race getting close, the
+/// streak.
 ///
 /// The runner's `HomeVoice` (Calm, Warm, Cheeky) changes only the wording, never the facts.
-/// The first line is the moment's; a tap on the living header shows the next (`line(at:)`).
+/// With the AI Coach on, `HomeVoiceLine` writes the line instead and this is its fallback
+/// and its brief (the `topic` and `line` tell the model what today is about).
 /// Pure, so every branch is tested; the view that draws it is `LivingHeaderView`.
 public struct HomeGreeting: Equatable, Sendable {
     public let title: String
-    /// The moment's line first, then the weather's (when known), then a follow-up. Never empty.
-    public let lines: [String]
-    /// What the lines are about, for the header's icon.
+    public let line: String
+    /// What the line is about.
     public let topic: Topic
 
     public enum Topic: String, Sendable {
         case raceDay, done, today, race, streak, idle
     }
 
-    public init(title: String, lines: [String], topic: Topic) {
+    public init(title: String, line: String, topic: Topic) {
         self.title = title
-        self.lines = lines.isEmpty ? [""] : lines
+        self.line = line
         self.topic = topic
-    }
-
-    /// The moment's own line.
-    public var line: String { lines[0] }
-
-    /// The line a tap count lands on, cycling.
-    public func line(at index: Int) -> String {
-        lines[((index % lines.count) + lines.count) % lines.count]
     }
 
     /// The greeting for `now`.
@@ -39,26 +31,19 @@ public struct HomeGreeting: Equatable, Sendable {
     ///   - todayDone: today's session (or a run, without a plan) is done.
     ///   - streak: days in a row with a run, from `HomeFactsModel.streak`.
     ///   - race: the goal race's name and days until it, when one is set.
-    ///   - weather: the sky and the temperature as the runner reads it ("9°"), when known.
-    ///   - voice: how the lines are worded; Calm is the plain, factual one.
+    ///   - voice: how the line is worded; Calm is the plain, factual one.
     public static func make(
         now: Date,
         today: WorkoutType?,
         todayDone: Bool,
         streak: HomeFacts.Streak?,
         race: (name: String, daysOut: Int)?,
-        weather: (condition: HomeSky.Condition, temperature: String)? = nil,
         voice: HomeVoice = .calm,
         calendar: Calendar = .current
     ) -> HomeGreeting {
         let title = Self.title(hour: calendar.component(.hour, from: now))
-        let (topic, first) = moment(today: today, todayDone: todayDone, streak: streak, race: race, voice: voice)
-        var lines = [first]
-        if let weather {
-            lines.append(weatherLine(weather.condition, temperature: weather.temperature, voice: voice))
-        }
-        lines.append(followUp(topic, voice: voice))
-        return HomeGreeting(title: title, lines: lines, topic: topic)
+        let (topic, line) = moment(today: today, todayDone: todayDone, streak: streak, race: race, voice: voice)
+        return HomeGreeting(title: title, line: line, topic: topic)
     }
 
     /// The most important thing about the day, and its line.

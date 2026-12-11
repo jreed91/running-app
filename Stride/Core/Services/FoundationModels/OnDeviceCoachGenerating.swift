@@ -137,6 +137,15 @@ protocol OnDeviceCoachGenerating: Sendable {
         prompt: String,
         useServerModel: Bool
     ) async throws -> HomeCoachTipDraft
+
+    /// Writes the living header's line in the runner's voice, unchecked.
+    /// `HomeVoiceLine.validated(_:facts:greeting:voice:unit:modelName:calendar:)` decides
+    /// whether it is safe to show.
+    func generateHomeVoiceLine(
+        instructions: String,
+        prompt: String,
+        useServerModel: Bool
+    ) async throws -> String
 }
 
 extension OnDeviceCoachGenerating {
@@ -205,6 +214,15 @@ extension OnDeviceCoachGenerating {
         prompt: String,
         useServerModel: Bool
     ) async throws -> HomeCoachTipDraft {
+        throw OnDeviceCoachError.unavailable
+    }
+
+    /// Backends that do not write the header's line leave the rules' own line on screen.
+    func generateHomeVoiceLine(
+        instructions: String,
+        prompt: String,
+        useServerModel: Bool
+    ) async throws -> String {
         throw OnDeviceCoachError.unavailable
     }
 

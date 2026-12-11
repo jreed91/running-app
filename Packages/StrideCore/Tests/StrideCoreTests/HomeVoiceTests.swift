@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import StrideCore
 
-/// The living header's rules: the coach voice's lines (`HomeGreeting`, `HomeVoice`) and the
-/// sky it paints (`HomeSky`).
+/// The living header's rules: the coach voice's rule-written lines (`HomeGreeting`,
+/// `HomeVoice`), the AI-written line's checks (`HomeVoiceLine`) and the sky (`HomeSky`).
 struct HomeVoiceTests {
 
     private func at(hour: Int, minute: Int = 0) -> Date {
@@ -38,40 +38,13 @@ struct HomeVoiceTests {
                 #expect(HomeGreeting.line(for: type, voice: voice)?.isEmpty == false)
             }
             #expect(HomeGreeting.line(for: .walk, voice: voice) == nil)
-            for condition in HomeSky.Condition.allCases {
-                #expect(HomeGreeting.weatherLine(condition, temperature: "9°", voice: voice).contains("9°"))
-            }
         }
-    }
-
-    @Test func linesAreMomentThenWeatherThenFollowUp() {
-        let greeting = HomeGreeting.make(
-            now: at(hour: 8),
-            today: .longRun,
-            todayDone: false,
-            streak: nil,
-            race: nil,
-            weather: (.rain, "12°"),
-            voice: .warm
-        )
-        #expect(greeting.lines.count == 3)
-        #expect(greeting.lines[0].hasPrefix("Long run"))
-        #expect(greeting.lines[1].contains("12°"))
-        #expect(greeting.line(at: 3) == greeting.lines[0])
-        #expect(greeting.line(at: -1) == greeting.lines[2])
-        // Without weather, two lines.
-        let noWeather = HomeGreeting.make(now: at(hour: 8), today: .longRun, todayDone: false, streak: nil, race: nil)
-        #expect(noWeather.lines.count == 2)
     }
 
     @Test func linesHaveNoExclamationMarksOrEmoji() {
         var all: [String] = []
         for voice in HomeVoice.allCases {
             all += WorkoutType.allCases.compactMap { HomeGreeting.line(for: $0, voice: voice) }
-            all += HomeSky.Condition.allCases.map { HomeGreeting.weatherLine($0, temperature: "9°", voice: voice) }
-            all += [HomeGreeting.Topic.raceDay, .done, .today, .race, .streak, .idle].map {
-                HomeGreeting.followUp($0, voice: voice)
-            }
             all += [
                 HomeGreeting.doneLine(streak: 4, voice: voice), HomeGreeting.doneLine(streak: nil, voice: voice),
                 HomeGreeting.raceWeekLine(name: "Half", daysOut: 1, voice: voice),
@@ -94,6 +67,80 @@ struct HomeVoiceTests {
         #expect(HomeVoiceStore.load(from: defaults) == .cheeky)
         defaults.set("shouty", forKey: HomeVoiceStore.key)
         #expect(HomeVoiceStore.load(from: defaults) == .warm)
+    }
+
+    // MARK: AI-written line
+
+    private func facts(streak: HomeFacts.Streak? = nil) -> HomeFacts {
+        HomeFacts(
+            now: at(hour: 8),
+            runs: [HomeFacts.Run(date: at(hour: 7), type: .easy, meters: 5_000, seconds: 1_800, feel: .easy)],
+            week: [],
+            race: nil,
+            weather: nil,
+            breakNote: nil,
+            coachTip: nil,
+            offered: [],
+            streak: streak,
+            month: nil
+        )
+    }
+
+    private func check(_ draft: String, voice: HomeVoice = .warm, streak: Int = 6) -> HomeVoiceLine? {
+        let streakFact = HomeFacts.Streak(days: streak, ranToday: true)
+        let greeting = HomeGreeting.make(
+            now: at(hour: 8), today: .easy, todayDone: true, streak: streakFact, race: nil, voice: voice
+        )
+        return HomeVoiceLine.validated(
+            draft, facts: facts(streak: streakFact), greeting: greeting, voice: voice, unit: .metric, modelName: "Test"
+        )
+    }
+
+    @Test func aGoodLinePassesTrimmedAndUnquoted() {
+        let line = check("  \"Six days running now. That easy 5 km was the right call.\"  ")
+        #expect(line?.line == "Six days running now. That easy 5 km was the right call.")
+    }
+
+    @Test func numbersMustComeFromTheFacts() {
+        #expect(check("6 days straight. Lovely.") != nil)
+        #expect(check("7 days straight. Lovely.") == nil)
+        #expect(check("That was 12 km of good work.") == nil)
+    }
+
+    @Test func shapeRulesDropALine() {
+        #expect(check("Six in a row!") == nil)
+        #expect(check("Six in a row 🔥") == nil)
+        #expect(check("Six in a row.\nNice.") == nil)
+        #expect(check(String(repeating: "Run on. ", count: 20)) == nil)
+        #expect(check("   ") == nil)
+    }
+
+    @Test func cheekyNeverJokesAboutTheRunner() {
+        #expect(check("The couch has filed a missing persons report.", voice: .cheeky) != nil)
+        #expect(check("Not bad for someone so slow.", voice: .cheeky) == nil)
+        #expect(check("Burning off that belly, are we.", voice: .cheeky) == nil)
+        #expect(check("Better than the run you skipped.", voice: .cheeky) == nil)
+        // The list is Cheeky's: a Warm line may say "body".
+        #expect(check("Your body did good work today.", voice: .warm) != nil)
+    }
+
+    @Test func instructionsAndPromptCarryTheVoiceAndTheBrief() {
+        #expect(HomeVoiceLine.instructions(for: .cheeky).contains("never the runner"))
+        #expect(HomeVoiceLine.instructions(for: .calm).contains("No jokes"))
+        let greeting = HomeGreeting.make(now: at(hour: 8), today: .tempo, todayDone: false, streak: nil, race: nil)
+        let prompt = HomeVoiceLine.prompt(facts: facts(), greeting: greeting, unit: .metric)
+        #expect(prompt.contains("today's planned session"))
+        #expect(prompt.contains(greeting.line))
+    }
+
+    @Test func aNewVoiceOrDayAsksAgain() throws {
+        let line = try #require(check("Six days running now."))
+        #expect(!HomeVoiceLine.needsRefresh(line, fingerprint: line.fingerprint, now: at(hour: 20)))
+        #expect(HomeVoiceLine.needsRefresh(line, fingerprint: line.fingerprint + "x", now: at(hour: 20)))
+        let tomorrow = at(hour: 8).addingTimeInterval(86_400)
+        #expect(HomeVoiceLine.needsRefresh(line, fingerprint: line.fingerprint, now: tomorrow))
+        let cheeky = try #require(check("Six days. The couch is in mourning.", voice: .cheeky))
+        #expect(cheeky.fingerprint != line.fingerprint)
     }
 
     // MARK: Sky

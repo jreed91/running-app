@@ -2,12 +2,15 @@ import SwiftUI
 import Combine
 
 // The living header at the top of the customizable Home (experiment): the sky of the
-// moment, the weather, two hills and today's route, with the greeting and one coach line
-// over it. A tap shows the coach's next line. Designed in the Route Loop design system's
+// moment, the weather, two hills and today's route, with the greeting and the coach's line
+// over it and the week strip on its ground. Designed in the Route Loop design system's
 // HomeLayout component ("Living header"), where it is a written exception to Motion's
 // "nothing loops for decoration": only clouds, rain, snow, stars and the riding pin move,
 // slowly, and they stop under Reduce Motion, in Low Power Mode, off screen and in the
-// background. The rules (the sky, the lines) are StrideCore's `HomeSky` and `HomeGreeting`.
+// background. The rules are StrideCore's `HomeSky`, `HomeGreeting` and `HomeVoiceLine`.
+//
+// 2026-12-11: the week calendar moved onto the header's ground (Jacob: the two cards
+// "seem to be competing"), and "Tap for another" went: the line is the AI Coach's, one a day.
 
 /// Today's route in the scene.
 enum LivingHeaderRoute: Equatable {
@@ -19,20 +22,25 @@ enum LivingHeaderRoute: Equatable {
     case done
 }
 
-struct LivingHeaderView: View {
-    let greeting: HomeGreeting
+struct LivingHeaderView<Ground: View>: View {
+    let title: String
+    /// The AI Coach's line in the runner's voice, or the rules' line.
+    let line: String
     let condition: HomeSky.Condition
     /// "9°C Clear", the Weather card's reading; nil before it lands.
     let conditions: String?
     let route: LivingHeaderRoute
+    /// The week strip, drawn on the scene's dark ground band.
+    @ViewBuilder let ground: Ground
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @State private var lineIndex = 0
     @State private var isVisible = true
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     /// How much of the loop is drawn in the route gradient, 0 to 1.
     @State private var drawn: CGFloat = 0
+    /// The ground band's height: the week strip's, measured.
+    @State private var groundHeight: CGFloat = 96
 
     /// The scene moves only while someone can see it and it costs nothing they'd miss.
     private var animates: Bool {
@@ -40,36 +48,29 @@ struct LivingHeaderView: View {
     }
 
     var body: some View {
-        Button(action: nextLine) {
-            ZStack(alignment: .topLeading) {
-                // Thirty frames a second while moving; once a minute when still, so the
-                // sky still follows the clock.
-                TimelineView(.animation(minimumInterval: animates ? 1.0 / 30 : 60)) { timeline in
-                    let date = timeline.date
-                    let sky = HomeSky.at(date, condition: condition)
-                    let time = animates ? date.timeIntervalSinceReferenceDate : 0
-                    LivingHeaderScene(sky: sky, time: time)
-                        .overlay { routeLayer(time: time) }
-                }
-                .accessibilityHidden(true)
-                text
-            }
-            .frame(maxWidth: .infinity, minHeight: 168)
-            .clipShape(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
+        VStack(spacing: 0) {
+            text
+            ground
+                .padding(.horizontal, AppSpacing.xs)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { groundHeight = $0 }
         }
-        .buttonStyle(LivingHeaderPressStyle(reduceMotion: reduceMotion))
-        .sensoryFeedback(.selection, trigger: lineIndex)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Coach greeting"))
-        .accessibilityValue(Text("\(greeting.title). \(greeting.line(at: lineIndex))"))
-        .accessibilityHint(Text("Tap for another line"))
+        .background {
+            // Thirty frames a second while moving; once a minute when still, so the sky
+            // still follows the clock.
+            TimelineView(.animation(minimumInterval: animates ? 1.0 / 30 : 60)) { timeline in
+                let date = timeline.date
+                let time = animates ? date.timeIntervalSinceReferenceDate : 0
+                LivingHeaderScene(sky: HomeSky.at(date, condition: condition), time: time, ground: groundHeight)
+                    .overlay { routeLayer(time: time) }
+            }
+            .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.lg, style: .continuous))
         .accessibilityIdentifier("customHome.livingHeader")
         .onScrollVisibilityChange(threshold: 0.05) { isVisible = $0 }
         .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
-        .onChange(of: greeting.lines) { lineIndex = 0 }
         .onAppear { drawn = route == .done ? 1 : 0 }
         .onChange(of: route) { _, newRoute in
             guard newRoute == .done else {
@@ -79,10 +80,6 @@ struct LivingHeaderView: View {
             // The run just landed: the loop draws itself once.
             withAnimation(reduceMotion ? AppAnimation.reduced : AppAnimation.routeDraw) { drawn = 1 }
         }
-    }
-
-    private func nextLine() {
-        withAnimation(reduceMotion ? AppAnimation.reduced : AppAnimation.entrance) { lineIndex += 1 }
     }
 
     // MARK: Text
@@ -95,29 +92,25 @@ struct LivingHeaderView: View {
                     .tracking(0.6)
                     .foregroundStyle(.white.opacity(0.75))
             }
-            Text(greeting.title)
+            Text(title)
                 .font(.dsTitle2)
                 .foregroundStyle(.white)
-            Text(greeting.line(at: lineIndex))
+            Text(line)
                 .font(.dsSubhead)
                 .foregroundStyle(.white.opacity(0.88))
                 .fixedSize(horizontal: false, vertical: true)
-                .id(lineIndex)
-                .transition(
-                    reduceMotion
-                        ? .opacity
-                        : .asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity)
-                )
-            Spacer(minLength: AppSpacing.sm)
-            Text("Tap for another")
-                .font(.dsCaption2)
-                .foregroundStyle(.white.opacity(0.7))
+                .id(line)
+                .transition(.opacity)
         }
-        // Room on the trailing side for today's loop.
-        .padding(.trailing, 96)
-        .padding(AppSpacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // A new line (the AI Coach's arriving over the rules') cross-fades.
+        .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.quick, value: line)
+        // The trailing column is the sky's: the sun or moon, and today's loop.
+        .padding(.trailing, 104)
+        .padding([.horizontal, .top], AppSpacing.lg)
+        .padding(.bottom, AppSpacing.md)
+        .frame(maxWidth: .infinity, minHeight: 148, alignment: .topLeading)
         .sceneTextShadow()
+        .accessibilityElement(children: .combine)
     }
 
     private func eyebrow(at date: Date) -> String {
@@ -133,10 +126,11 @@ struct LivingHeaderView: View {
     /// day with nothing to run.
     private func routeLayer(time: TimeInterval) -> some View {
         GeometryReader { proxy in
-            let side: CGFloat = 92
+            let side: CGFloat = 84
+            // On the far hill, just above the ground band.
             let rect = CGRect(
-                x: proxy.size.width - side - AppSpacing.lg,
-                y: proxy.size.height - side - AppSpacing.sm,
+                x: proxy.size.width - side - AppSpacing.md,
+                y: proxy.size.height - groundHeight - side + 8,
                 width: side,
                 height: side
             )
@@ -166,16 +160,5 @@ struct LivingHeaderView: View {
         let start = loop.trimmedPath(from: 0, to: 0.0001).currentPoint ?? .zero
         guard progress > 0.0001 else { return start }
         return loop.trimmedPath(from: 0, to: progress).currentPoint ?? start
-    }
-}
-
-/// The header presses to 98% with `snappy`, like a card.
-private struct LivingHeaderPressStyle: ButtonStyle {
-    let reduceMotion: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-            .animation(reduceMotion ? AppAnimation.reduced : AppAnimation.snappy, value: configuration.isPressed)
     }
 }

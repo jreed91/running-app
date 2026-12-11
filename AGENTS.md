@@ -830,17 +830,22 @@ and a `homeCard` branch. (An AI-arranged Home was tried from PR #599 and removed
   in Edit Home's *Start from* row keeps the current cards under a name (up to six, one per
   name, case-insensitive). A tap applies one; a long press updates, renames or deletes it.
   Applying copies the cards: later edits to Home don't change the saved layout.
-- **Living header** (`LivingHeaderView`): a painted sky (time of day, WeatherKit conditions,
-  hills) with today's route (dashed before the run, drawn once in the route gradient after
-  it, the start pin riding it) under the greeting. Rules are StrideCore's `HomeSky` and
-  `HomeGreeting` (tested). It is the design system's one written exception to "nothing
-  loops": only clouds, rain, snow, stars and the pin move, and they stop under Reduce Motion,
-  in Low Power Mode, off screen and in the background. Don't add looping motion elsewhere.
+- **Living header** (`LivingHeaderView`, `LivingHeaderScene`): the top of the customizable
+  Home, replacing the week calendar card there. A painted sky (time of day, WeatherKit
+  conditions, hills) with today's route (dashed before the run, drawn once in the route
+  gradient after it, the start pin riding it), the greeting and one coach line, and the week
+  strip (`WeekCalendarView(onScene: true)`) on the dark ground band. The sun/moon and the
+  loop keep to a trailing column so they never cross the text. It is the design system's one
+  written exception to "nothing loops": only clouds, rain, snow, stars and the pin move, and
+  they stop under Reduce Motion, in Low Power Mode, off screen and in the background. Don't
+  add looping motion elsewhere. Not a button: no tap-to-cycle (removed 2026-12-11).
 - **Coach voice** (`HomeVoice`, `HomeVoicePicker`, device-local `HomeVoiceStore.key`):
-  Calm / Warm (default) / Cheeky changes only the wording of `HomeGreeting`'s rule-written
-  lines; a tap on the header shows the next line. Cheeky never jokes about the runner's body,
-  weight, pace or a missed run, and never gives advice; no emoji or exclamation marks
-  (`HomeVoiceTests` checks the last two). Health warnings stay in the alert slot, always Calm.
+  Calm / Warm (default) / Cheeky. With the AI Coach on, Apple Intelligence writes the line in
+  that voice (`HomeVoiceLine`: prompt, checks, cache; `AICoachService.writeHomeVoiceLine`,
+  `HomeVoiceLineModel`), with `HomeGreeting`'s rule line as its brief and fallback. Checks:
+  ≤110 characters, one line, no emoji or `!`, numbers only from the facts, and a Cheeky word
+  list (body, weight, pace, missed runs). Cached per moment/voice/situation/day; failures wait
+  30 minutes; pull to refresh asks again. Health warnings stay in the alert slot, always Calm.
   Not the AI Coach's `CoachVoice`, which follows fitness level.
 - Other motion follows Route Loop: cards fade and rise to new places (`gentle`), Reduce Motion
   cross-fades.

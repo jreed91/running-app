@@ -66,7 +66,7 @@ struct HomeExperimentPicker: View {
         case .customizable:
             return """
                 Use Edit Home at the top of Home, or long-press a card to move or remove it. \
-                Tap the sky at the top for the coach's next line.
+                With the AI Coach on, it writes the line at the top in the voice below.
                 """
         }
     }
