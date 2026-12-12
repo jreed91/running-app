@@ -90,9 +90,10 @@ struct LivingHeaderView<Ground: View>: View {
         // Full width: the scene runs edge to edge and its content keeps Home's margin.
         .padding(.horizontal, AppSpacing.lg)
         .background {
-            // Thirty frames a second while moving; once a minute when still, so the sky
-            // still follows the clock.
-            TimelineView(.animation(minimumInterval: animates ? 1.0 / 30 : 60)) { timeline in
+            // Sixty frames a second while moving (thirty looked stepped on the runner's legs,
+            // Jacob: "more fluid"); once a minute when still, so the sky follows the clock.
+            // Low Power Mode already stops it (`animates`).
+            TimelineView(.animation(minimumInterval: animates ? 1.0 / 60 : 60)) { timeline in
                 let force = debug.active
                 let date = force?.date(from: timeline.date) ?? timeline.date
                 let time = animates ? timeline.date.timeIntervalSinceReferenceDate : 0

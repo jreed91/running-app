@@ -55,11 +55,18 @@ struct RunnerFigure {
     static func strideLength(scale: CGFloat) -> CGFloat { unitStrideLength * scale }
 
     /// Where the stance foot is, ahead of (+) or behind (-) the hip, so the step lands on the
-    /// hill under the foot rather than under the hip.
+    /// hill under the foot rather than under the hip. The weight passes from foot to foot
+    /// over the moment both are down, rather than all at once: on a slope a hard switch
+    /// dropped the runner by a step's rise in one frame (Jacob: "more fluid").
     static func stanceOffset(stride: Double, scale: CGFloat) -> CGFloat {
         let near = ankle(cycle: stride), far = ankle(cycle: stride + 0.5)
-        return (near.y >= far.y ? near.x : far.x) * scale
+        let nearShare = 1 / (1 + exp(-Double(near.y - far.y) / 0.6))
+        return (near.x * CGFloat(nearShare) + far.x * CGFloat(1 - nearShare)) * scale
     }
+
+    /// `max(0, value)` without the corner at 0, so a joint eases out of a pause instead of
+    /// starting with a jerk. Same peak of 1 for a sine.
+    private static func soft(_ value: Double) -> Double { pow(max(0, value), 1.6) }
 
     /// One side's limb: its joints, its colours, and whether it catches the light.
     private struct Side {
@@ -91,9 +98,9 @@ struct RunnerFigure {
         let turn = 2 * Double.pi
         var thighAngle = 0.1 + 0.55 * cos(turn * cycle)
         let swingFold = pow(max(0, sin(turn * (cycle - 0.5))), 1.4)
-        let kneeBend = 0.3 + 0.25 * max(0, sin(turn * cycle)) + 1.55 * (1 + 0.45 * pose.kick) * swingFold
+        let kneeBend = 0.3 + 0.25 * Self.soft(sin(turn * cycle)) + 1.55 * (1 + 0.45 * pose.kick) * swingFold
         var shinAngle = thighAngle - kneeBend
-        var toeAngle = shinAngle + 1.45 + 0.35 * max(0, sin(turn * (cycle - 0.55)))
+        var toeAngle = shinAngle + 1.45 + 0.35 * Self.soft(sin(turn * (cycle - 0.55)))
         if pose.stand > 0 {
             // Standing, the near heel easing up to the glute for a quad stretch.
             let fold = near && !pose.reachUp ? pose.ease : 0
@@ -125,9 +132,10 @@ struct RunnerFigure {
         toe = mix(mix(mix(toe, 1.57, pose.squat), near ? 1.57 : 0.35, pose.lunge), 1.05, pose.raise)
     }
 
-    /// 0 at a foot strike, 1 at the top of the flight between steps.
+    /// 0 at a foot strike, 1 at the top of the flight between steps. Squared so the body
+    /// settles into each landing and lifts out of it, with no bounce at the strike.
     private var flight: Double {
-        max(0, cos(2 * Double.pi * 2 * (stride - 0.12))) * (1 - pose.stand) * (1 - pose.sit)
+        pow(max(0, cos(2 * Double.pi * 2 * (stride - 0.12))), 2) * (1 - pose.stand) * (1 - pose.sit)
     }
 
     private func mix(_ from: Double, _ toward: Double, _ share: Double) -> Double { from + (toward - from) * share }
@@ -135,7 +143,12 @@ struct RunnerFigure {
     private var hip: CGPoint {
         let near = leg(from: .zero, cycle: stride, near: true)
         let far = leg(from: .zero, cycle: stride + 0.5, near: false)
-        let lowest = max(near[2].y, near[3].y, far[2].y, far[3].y)
+        // The lowest foot point, blended near the top so the hip doesn't jolt as the
+        // weight passes from heel to toe or from foot to foot.
+        let points = [near[2].y, near[3].y, far[2].y, far[3].y]
+        let top = points.max() ?? 0, softness = 0.3 * scale
+        let blend = points.reduce(0) { $0 + exp(Double(($1 - top) / softness)) }
+        let lowest = top + softness * CGFloat(log(blend) - log(2.0))
         let standing = ground.y - lowest - 1.2 * scale * flight
         // Sitting, the seat rests on the hill.
         return CGPoint(x: ground.x, y: standing + (ground.y - 1.2 * scale - standing) * pose.sit)
