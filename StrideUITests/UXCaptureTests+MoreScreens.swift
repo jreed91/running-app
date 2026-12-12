@@ -191,16 +191,7 @@ extension UXCaptureTests {
             sleep(2)
             captureScrollingScreen(named: name, screens: 2)
             scrollToTop()
-            // The page's own Back button. The first navigation bar's first button can be
-            // Home's, under the Settings sheet: since Home's bar got Edit Home (#633), that
-            // opened Edit Home over Settings and the next row was never found.
-            let systemBack = app.navigationBars.buttons["BackButton"].firstMatch
-            let back = systemBack.waitForExistence(timeout: 3) ? systemBack : app.buttons["Back"].firstMatch
-            if back.waitForExistence(timeout: 3) {
-                back.tap()
-            } else {
-                XCTFail("No Back button on \(name)")
-            }
+            goBack()
             sleep(1)
         }
     }
