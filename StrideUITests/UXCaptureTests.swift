@@ -113,9 +113,15 @@ final class UXCaptureTests: XCTestCase {
 
     /// Back one page. On the iPhone Duo the Back button stacks down the side of the
     /// display instead of sitting in the navigation bar, so it is also looked for by label.
+    /// The system Back button first: a sheet's page sits over Home, whose bar now leads with
+    /// Edit Home, so "the first bar's first button" opened the Home editor (CI run 48901054405).
     func goBack() {
+        let systemBack = app.navigationBars.buttons["BackButton"].firstMatch
+        if systemBack.exists, systemBack.isHittable {
+            return systemBack.tap()
+        }
         let barButton = app.navigationBars.firstMatch.buttons.element(boundBy: 0)
-        if barButton.exists, barButton.isHittable {
+        if barButton.exists, barButton.isHittable, barButton.identifier != "home.editHome" {
             return barButton.tap()
         }
         let back = app.buttons["Back"].firstMatch

@@ -191,7 +191,7 @@ extension UXCaptureTests {
             sleep(2)
             captureScrollingScreen(named: name, screens: 2)
             scrollToTop()
-            app.navigationBars.element(boundBy: 0).buttons.element(boundBy: 0).tap()
+            goBack()
             sleep(1)
         }
     }
