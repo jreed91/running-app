@@ -191,8 +191,20 @@ extension UXCaptureTests {
             sleep(2)
             captureScrollingScreen(named: name, screens: 2)
             scrollToTop()
-            app.navigationBars.element(boundBy: 0).buttons.element(boundBy: 0).tap()
+            goBack()
             sleep(1)
+            reopenSettingsIfDismissed(settingsButton)
+        }
+    }
+
+    /// The sheet's page can hide its bar from XCTest, so goBack() may end on its edge swipe,
+    /// which can close the whole Settings sheet (CI run 48929722855 ended back on Home).
+    /// Open Settings again so the next row is there.
+    private func reopenSettingsIfDismissed(_ settingsButton: XCUIElement) {
+        guard !app.buttons["settings.done"].waitForExistence(timeout: 3) else { return }
+        if settingsButton.exists, settingsButton.isHittable {
+            settingsButton.tap()
+            sleep(2)
         }
     }
 
