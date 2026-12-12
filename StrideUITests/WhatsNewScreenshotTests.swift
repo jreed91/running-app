@@ -36,37 +36,45 @@ final class WhatsNewScreenshotTests: XCTestCase {
 
     // One capture per headline feature of the current release only: the workflow writes
     // every PNG as `whatsnew-<current version>-<name>`, so a capture for an older
-    // release's feature would only add an unused image set to the app. 1.2's six are in
-    // the catalog already, from before 2.0.
+    // release's feature would only add an unused image set to the app. 1.2's six and
+    // 2.0's two are in the catalog already.
 
-    /// 2.0: a training group with friends in it (the demo launch's made-up group).
-    func testCaptureFriends() throws {
+    /// 2.1: Edit Home, the canvas of tiles with the presets above it.
+    func testCaptureHome() throws {
         launchToHome()
-        guard openPlanTool("plan.friendsRow", title: "Train with friends") else { return }
-        let group = app.buttons["friends.group"].firstMatch
-        guard group.waitForExistence(timeout: 10) else {
-            return XCTFail("The demo training group did not load")
-        }
-        group.tap()
-        guard app.navigationBars["Saturday long run crew"].waitForExistence(timeout: 8) else {
-            return XCTFail("The group's page did not open")
-        }
-        capture("friends")
+        guard openEditHome() else { return }
+        capture("home")
     }
 
-    /// 2.0: one of the runner's own workouts.
-    func testCaptureCustomWorkouts() throws {
+    /// 2.1: the living header at the top of Home, on the demo history's day.
+    func testCaptureLivingHeader() throws {
         launchToHome()
-        guard openPlanTool("plan.myWorkoutsRow", title: "My workouts") else { return }
-        let workout = app.buttons["myWorkouts.workout"].firstMatch
-        guard workout.waitForExistence(timeout: 10) else {
-            return XCTFail("The demo history has no saved workouts")
+        let header = app.descendants(matching: .any)["customHome.livingHeader"]
+        guard header.waitForExistence(timeout: 15) else {
+            return XCTFail("No living header on Home")
         }
-        workout.tap()
-        guard app.buttons["savedWorkout.edit"].waitForExistence(timeout: 8) else {
-            return XCTFail("The workout's page did not open")
+        // The runner settles into its moment and the AI's line replaces the placeholder.
+        sleep(4)
+        capture("living-header")
+    }
+
+    /// 2.1: the Numbers preset's chart cards on Home.
+    func testCaptureHomeCharts() throws {
+        launchToHome()
+        guard openEditHome() else { return }
+        let numbers = app.buttons["customHome.preset.numbers"]
+        guard numbers.waitForExistence(timeout: 8) else {
+            return XCTFail("No Numbers preset in Edit Home")
         }
-        capture("custom-workouts")
+        numbers.tap()
+        app.buttons["Done"].firstMatch.tap()
+        let weekly = app.buttons["Weekly distance"].firstMatch
+        guard scrollTo(weekly) else {
+            return XCTFail("No Weekly distance card on Home after picking Numbers")
+        }
+        // Bring the three chart cards up under the header.
+        app.swipeUp(velocity: .slow)
+        capture("home-charts")
     }
 
     /// The sheet itself, for reviewing the layout. Not bundled.
@@ -96,7 +104,7 @@ final class WhatsNewScreenshotTests: XCTestCase {
     /// A fresh launch on the demo history, through onboarding on its defaults, to Home.
     private func launchToHome(extraArguments: [String] = []) {
         app.terminate()
-        app.launchArguments = ["--uitesting", "--seed-demo-data"] + extraArguments
+        app.launchArguments = ["--uitesting", "--seed-demo-data", "--morning-header"] + extraArguments
         app.launch()
         // The first launch on a freshly booted simulator can fail ("Failed to launch");
         // one more try, so a cold simulator doesn't cost the capture.
@@ -126,6 +134,21 @@ final class WhatsNewScreenshotTests: XCTestCase {
         } else {
             XCTFail("No \(name) tab")
         }
+    }
+
+    /// Opens Edit Home from Home's top-left button. Returns whether it opened.
+    private func openEditHome() -> Bool {
+        let edit = app.buttons["home.editHome"]
+        guard edit.waitForExistence(timeout: 15) else {
+            XCTFail("No Edit Home button on Home")
+            return false
+        }
+        edit.tap()
+        guard app.descendants(matching: .any)["customHome.editor"].waitForExistence(timeout: 8) else {
+            XCTFail("Edit Home did not open")
+            return false
+        }
+        return true
     }
 
     /// Opens a Plan tools tile's page. Returns whether it opened; fails the test if not.

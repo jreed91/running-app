@@ -29,7 +29,7 @@ extension DashboardView {
     /// The rules' greeting for now, in the runner's voice: the header's fallback line and
     /// the AI Coach's brief. See `HomeGreeting`.
     var customHomeGreeting: HomeGreeting {
-        let now = Date()
+        let now = LivingHeaderDebug.now()
         let today = workoutOnDay(now)
         return HomeGreeting.make(
             now: now,

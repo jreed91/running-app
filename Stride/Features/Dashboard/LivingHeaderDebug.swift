@@ -95,6 +95,15 @@ struct LivingHeaderDebug: Equatable, RawRepresentable {
     /// The overrides in force: none outside test builds or while switched off.
     @MainActor var active: Self? { isOn && AppSettings.isTestBuild ? self : nil }
 
+    /// Now, at the forced time of day when the debug menu forces one, for the greeting and
+    /// the header's time as well as the sky. App Store and What's New captures set it with
+    /// a `-debugLivingHeader` launch argument so their Home reads as a morning.
+    @MainActor static func now(_ date: Date = Date(), defaults: UserDefaults = .standard) -> Date {
+        guard let raw = defaults.string(forKey: key),
+              let debug = LivingHeaderDebug(rawValue: raw)?.active else { return date }
+        return debug.date(from: date)
+    }
+
     /// `date` moved to the forced time of day, keeping its seconds so the scene still moves.
     func date(from date: Date, calendar: Calendar = .current) -> Date {
         guard let minutes else { return date }

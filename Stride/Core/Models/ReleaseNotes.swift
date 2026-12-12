@@ -74,13 +74,63 @@ struct ReleaseFeature: Identifiable, Hashable, Sendable {
 /// can't ship without one by accident.
 enum ReleaseNotes {
 
-    static let all: [Release] = [v2point0, v1point2, v1point1, v1point0]
+    static let all: [Release] = [v2point1, v2point0, v1point2, v1point1, v1point0]
 
     /// The notes for a marketing version ("1.2.1" finds 1.2), or `nil` if it has none.
     static func release(forMarketingVersion version: String) -> Release? {
         let key = Release.key(forMarketingVersion: version)
         return all.first { $0.version == key }
     }
+
+    // MARK: 2.1
+
+    /// 2.1: Home becomes the runner's own, under a living header that shows the day,
+    /// the weather and where they run. `releaseDate` stays nil until it is live.
+    static let v2point1 = Release(
+        version: "2.1",
+        releaseDate: nil,
+        headline: "A Home that's yours, under a sky that knows your day.",
+        features: [
+            ReleaseFeature(
+                id: "home",
+                title: "Make Home yours",
+                body: "Tap Edit Home to pick the cards you want, drag them into your order, and set them side by side or full width. Save a few layouts and switch between them.",
+                icon: .home,
+                hasScreenshot: true
+            ),
+            ReleaseFeature(
+                id: "living-header",
+                title: "A sky that knows your day",
+                body: "Home's header follows the real sun and the weather where you run, from prairie to mountains to coast. Your runner heads out on run days, sits it out on rest days and hits the mat on strength days. Your week sits right in the sky.",
+                icon: .cloud,
+                hasScreenshot: true
+            ),
+            ReleaseFeature(
+                id: "home-charts",
+                title: "Your numbers at a glance",
+                body: "Weekly distance, run days and easy pace cards on Home. Tap one for a full-screen graph you can drag through.",
+                icon: .chart,
+                hasScreenshot: true
+            ),
+            ReleaseFeature(
+                id: "coach-voice",
+                title: "A coach line written for today",
+                body: "Apple Intelligence writes Home's headline and coach tip from your training. Pick a Calm, Warm or Cheeky voice, and pull down to refresh.",
+                icon: .sparkles
+            ),
+        ],
+        improvements: [
+            "Runs from your Watch reach your iPhone through iCloud, even when it wasn't nearby.",
+            "Your plan reaches your Watch through iCloud too, so today's run is there without your phone.",
+            "Opening a run is much faster with a long run history.",
+            "Clearer text in light mode, and new Stride icons across the app.",
+        ],
+        fixes: [
+            "The Watch shows today's run, not a missed strength session from earlier.",
+            "The run page and the coach agree on how hard a run was.",
+            "Pace reads min/mi everywhere.",
+        ]
+    )
 
     // MARK: 2.0
 
