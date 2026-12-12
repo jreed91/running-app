@@ -100,7 +100,9 @@ struct LivingHeaderView<Ground: View>: View {
                     date,
                     condition: force?.forcedCondition ?? condition,
                     temperatureCelsius: force?.temperature ?? temperatureCelsius,
-                    sun: sunLocation.flatMap {
+                    // UI tests: the fallback 6:00–20:00, since the simulator's location and the
+                    // CI runner's UTC clock put a Californian sunrise at 15:00.
+                    sun: UITestingSupport.isEnabled ? .fallback : sunLocation.flatMap {
                         HomeSky.SunTimes.on(date, latitude: $0.latitude, longitude: $0.longitude)
                     } ?? .fallback,
                     christmas: force?.christmas
