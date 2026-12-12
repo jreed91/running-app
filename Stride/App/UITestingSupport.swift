@@ -54,12 +54,12 @@ enum UITestingSupport {
             KeychainStore.delete(account)
         }
 
-        // App Store and What's New captures: Home's living header on a clear morning on an
+        // App Store and What's New captures: Home's living header on a clear mid-morning on an
         // easy day, whatever the time on the CI runner (night made the listing read "Still up?").
         if ProcessInfo.processInfo.arguments.contains("--morning-header") {
             var header = LivingHeaderDebug()
             header.isOn = true
-            header.minutes = 7 * 60 + 30
+            header.minutes = 10 * 60 + 30
             header.condition = "clear"
             header.temperature = 12
             header.day = "easy"
