@@ -29,7 +29,7 @@ final class AppStoreScreenshotTests: XCTestCase {
             try FileManager.default.createDirectory(at: outputDirectory, withIntermediateDirectories: true)
         }
         app = XCUIApplication()
-        app.launchArguments = ["--uitesting", "--seed-demo-data"]
+        app.launchArguments = ["--uitesting", "--seed-demo-data", "--morning-header"]
         app.launch()
     }
 
@@ -252,7 +252,7 @@ final class AppStoreScreenshotTests: XCTestCase {
     /// A fresh launch on the demo history, through onboarding, to Home.
     private func relaunchToHome() {
         app.terminate()
-        app.launchArguments = ["--uitesting", "--seed-demo-data"]
+        app.launchArguments = ["--uitesting", "--seed-demo-data", "--morning-header"]
         app.launch()
         completeOnboarding(capturingWelcome: false)
     }

@@ -146,7 +146,7 @@ struct LivingHeaderView<Ground: View>: View {
     private var text: some View {
         VStack(alignment: .leading, spacing: AppSpacing.xxs) {
             TimelineView(.everyMinute) { timeline in
-                Text(eyebrow(at: timeline.date))
+                Text(eyebrow(at: debug.active?.date(from: timeline.date) ?? timeline.date))
                     .font(.dsCaption2.weight(.semibold))
                     .tracking(0.6)
                     .foregroundStyle(.white.opacity(0.75))

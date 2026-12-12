@@ -104,7 +104,7 @@ final class WhatsNewScreenshotTests: XCTestCase {
     /// A fresh launch on the demo history, through onboarding on its defaults, to Home.
     private func launchToHome(extraArguments: [String] = []) {
         app.terminate()
-        app.launchArguments = ["--uitesting", "--seed-demo-data"] + extraArguments
+        app.launchArguments = ["--uitesting", "--seed-demo-data", "--morning-header"] + extraArguments
         app.launch()
         // The first launch on a freshly booted simulator can fail ("Failed to launch");
         // one more try, so a cold simulator doesn't cost the capture.
